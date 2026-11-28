@@ -1,4 +1,4 @@
-FROM nginx:1.30.4-alpine3.24
+FROM nginx:1.30.8-alpine3.24
 
 # **Take the distribution's published fixes at build time.** Gate 6 fails on findings that have a
 # fix available, and this base lags its own repository: measured on 2026-08-27, five installed
@@ -10,6 +10,14 @@ FROM nginx:1.30.4-alpine3.24
 # 1.31.4 — has the identical 71 packages at the identical versions; the *only* difference from this
 # pinned tag is the nginx package itself. So the fix cannot come from following the tag; it has to
 # come from asking apk for what the repository already has.
+#
+# **Raised to 1.30.8 on 2026-11-28, and this time a tag bump is the only thing that helps.** The
+# finding is the nginx package itself — 1.30.4-r1 against 1.30.6-r0 and 1.30.7-r0, with CRITICAL
+# advisories among them — and the `apk upgrade` below does not move it: measured, the 1.30.4 base
+# still carries nginx 1.30.4-r1 after it runs. 1.30.8 is the newest release on this stable line,
+# and on it the same line leaves no HIGH or CRITICAL finding with a published fix. The two
+# mechanisms answer different findings: the tag carries nginx, the upgrade carries everything
+# around it.
 #
 # The pinned base stays. It fixes nginx's own version and the alpine release, which is what makes an
 # image reviewable; this line keeps the packages inside it patched. Gate 8 records the resulting
