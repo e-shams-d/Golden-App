@@ -28,7 +28,7 @@ tests                  Cross-application contract, E2E, and security tests
 - PostgreSQL 16.14
 - Redis 7.4.9 as a non-authoritative broker/support store
 - Node.js 24.18 LTS, pnpm workspace, and Next.js App Router
-- Nginx 1.30.4 stable as the only local/pilot ingress
+- Nginx 1.30.8 stable as the only local/pilot ingress
 - integer IRR money, UTC persistence, and `Asia/Tehran` business time
 
 The repository layout, PostgreSQL 16, money/time rules, and business timezone are
