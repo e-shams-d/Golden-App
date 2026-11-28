@@ -262,13 +262,43 @@ export default function TraderRequestPage() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-2">
-                    {revision.beneficiary_name_snapshot} —{" "}
-                    <span dir="ltr">
-                      {toPersianDigits(amount.value)}{" "}
-                      {amount.unit === "TOMAN" ? t("money.unit.TOMAN") : t("money.unit.IRR")}
-                    </span>
-                  </p>
+                  <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-sm text-[var(--ink-600)]">
+                        {t("trader.requests.beneficiary")}
+                      </dt>
+                      <dd className="mt-1 break-words font-bold">
+                        {revision.beneficiary_name_snapshot}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-[var(--ink-600)]">
+                        {t("trader.requests.amount")}
+                      </dt>
+                      {/* No `dir="ltr"` here, unlike the IBAN below: a number and its Persian
+                          unit inside a left-to-right box read backwards ("تومان ۱۲۰"). */}
+                      <dd className="mt-1 font-bold">
+                        {toPersianDigits(amount.value)}{" "}
+                        {amount.unit === "TOMAN" ? t("money.unit.TOMAN") : t("money.unit.IRR")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-[var(--ink-600)]">
+                        {t("trader.request.destinationIban")}
+                      </dt>
+                      <dd className="mt-1 break-all font-mono text-sm" dir="ltr">
+                        {revision.beneficiary_iban_snapshot}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-[var(--ink-600)]">
+                        {t("trader.request.canonicalAmount")}
+                      </dt>
+                      <dd className="mt-1 font-bold" dir="ltr">
+                        {toPersianDigits(revision.amount_irr)}
+                      </dd>
+                    </div>
+                  </dl>
                   {revision.description ? (
                     <p className="mt-1 text-[var(--ink-600)]">{revision.description}</p>
                   ) : null}
@@ -291,12 +321,13 @@ export default function TraderRequestPage() {
                 void act("correct");
               }}
             >
-              <div className="flex flex-wrap items-end gap-4">
-                <label className="flex flex-1 flex-col gap-2">
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <label className="flex min-w-0 flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.amount")}</span>
                   <input
-                    className="rounded-lg border border-[var(--border)] px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                     dir="ltr"
+                    disabled={busy}
                     inputMode="numeric"
                     onChange={(event) => setValue(event.target.value)}
                     type="text"
@@ -306,7 +337,8 @@ export default function TraderRequestPage() {
                 <label className="flex flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.unit")}</span>
                   <select
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    disabled={busy}
                     onChange={(event) => setUnit(event.target.value as AmountUnit)}
                     value={unit}
                   >
@@ -318,7 +350,8 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>
                 <textarea
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  disabled={busy}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={2}
                   value={description}
@@ -327,7 +360,8 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.request.reason")}</span>
                 <input
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  disabled={busy}
                   onChange={(event) => setReason(event.target.value)}
                   type="text"
                   value={reason}
@@ -335,7 +369,8 @@ export default function TraderRequestPage() {
               </label>
               <div>
                 <button
-                  className="rounded-lg border border-[var(--border)] px-6 py-3 font-bold disabled:opacity-60"
+                  aria-busy={busy}
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[var(--border)] px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   type="submit"
                 >
@@ -349,7 +384,8 @@ export default function TraderRequestPage() {
         {maySubmit ? (
           <div className="mt-6">
             <button
-              className="rounded-lg bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60"
+              aria-busy={busy}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
               disabled={busy}
               onClick={() => void act("submit")}
               type="button"

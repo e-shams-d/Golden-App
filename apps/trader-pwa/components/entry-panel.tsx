@@ -47,15 +47,38 @@ export function EntryPanel() {
 
   if (session.kind === "signed-in") {
     return (
-      <section className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-5">
+      <section className="mt-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6">
         <h2 className="text-xl font-black">{t("trader.entry.signedInTitle")}</h2>
         <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("trader.entry.signedInBody")}</p>
-        <Link
-          className="mt-4 inline-block rounded-lg bg-[var(--ink-950)] px-5 py-3 font-bold text-white"
-          href="/profile"
-        >
-          {t("trader.entry.openAccount")}
-        </Link>
+
+        <div className="mt-6 border-t border-[var(--border)] pt-5">
+          <h3 className="text-lg font-black">{t("trader.home.quickActions")}</h3>
+          <p className="mt-1 text-sm leading-7 text-[var(--ink-600)]">
+            {t("trader.home.quickActionsDescription")}
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <QuickAction
+              description={t("trader.home.newPaymentDescription")}
+              href="/requests/new"
+              title={t("trader.requests.new")}
+            />
+            <QuickAction
+              description={t("trader.home.goldDescription")}
+              href="/gold-orders"
+              title={t("gold.listTitle")}
+            />
+            <QuickAction
+              description={t("trader.home.beneficiariesDescription")}
+              href="/beneficiaries"
+              title={t("trader.beneficiaries.title")}
+            />
+            <QuickAction
+              description={t("trader.home.evidenceDescription")}
+              href="/evidence"
+              title={t("trader.nav.evidence")}
+            />
+          </div>
+        </div>
       </section>
     );
   }
@@ -82,5 +105,21 @@ export function EntryPanel() {
         </Link>
       </div>
     </section>
+  );
+}
+
+function QuickAction({
+  description,
+  href,
+  title,
+}: Readonly<{ description: string; href: string; title: string }>) {
+  return (
+    <Link
+      className="group rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 transition-colors hover:border-[var(--gold-500)] hover:bg-[var(--gold-50)] focus-visible:border-[var(--focus)]"
+      href={href}
+    >
+      <span className="block font-black text-[var(--ink-950)]">{title}</span>
+      <span className="mt-1 block text-sm leading-6 text-[var(--ink-600)]">{description}</span>
+    </Link>
   );
 }

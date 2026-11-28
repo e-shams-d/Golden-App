@@ -32,6 +32,26 @@ type Phase =
   | { readonly kind: "ready"; readonly beneficiaries: readonly Beneficiary[] }
   | { readonly kind: "failed" };
 
+function beneficiaryStatusLabel(status: string): string {
+  const labels: Readonly<Record<string, string>> = {
+    active: t("trader.beneficiaries.status.active"),
+    inactive: t("trader.beneficiaries.status.inactive"),
+    blocked: t("trader.beneficiaries.status.blocked"),
+    superseded: t("trader.beneficiaries.status.superseded"),
+  };
+  return labels[status] ?? status;
+}
+
+function beneficiaryVerificationLabel(status: string): string {
+  const labels: Readonly<Record<string, string>> = {
+    not_checked: t("trader.beneficiaries.verification.not_checked"),
+    verified: t("trader.beneficiaries.verification.verified"),
+    mismatch: t("trader.beneficiaries.verification.mismatch"),
+    failed: t("trader.beneficiaries.verification.failed"),
+  };
+  return labels[status] ?? status;
+}
+
 export default function TraderBeneficiariesPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [fullName, setFullName] = useState("");
@@ -91,7 +111,7 @@ export default function TraderBeneficiariesPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+            className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7 text-[var(--danger-700)]"
             role="alert"
           >
             {notice}
@@ -131,7 +151,8 @@ export default function TraderBeneficiariesPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.beneficiaries.fullName")}</span>
               <input
-                className="rounded-lg border border-[var(--border)] px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                disabled={busy}
                 onChange={(event) => setFullName(event.target.value)}
                 required
                 type="text"
@@ -143,8 +164,11 @@ export default function TraderBeneficiariesPage() {
               {/* Latin-digit identifier inside a right-to-left page: without `dir="ltr"` the
                   `IR` prefix renders at the wrong end and the account reads as another one. */}
               <input
-                className="rounded-lg border border-[var(--border)] px-3 py-2 font-mono"
+                autoCapitalize="characters"
+                autoComplete="off"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3 font-mono"
                 dir="ltr"
+                disabled={busy}
                 onChange={(event) => setIban(event.target.value)}
                 required
                 type="text"
@@ -154,8 +178,9 @@ export default function TraderBeneficiariesPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.beneficiaries.nationalId")}</span>
               <input
-                className="rounded-lg border border-[var(--border)] px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                 dir="ltr"
+                disabled={busy}
                 inputMode="numeric"
                 onChange={(event) => setNationalId(event.target.value)}
                 type="text"
@@ -164,7 +189,8 @@ export default function TraderBeneficiariesPage() {
             </label>
             <div>
               <button
-                className="rounded-lg bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60"
+                aria-busy={busy}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
                 disabled={busy}
                 type="submit"
               >
@@ -203,6 +229,37 @@ export default function TraderBeneficiariesPage() {
           ) : null}
 
           {phase.kind === "ready" && phase.beneficiaries.length > 0 ? (
+            <>
+            <ul className="space-y-3 sm:hidden">
+              {phase.beneficiaries.map((one) => (
+                <li
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4"
+                  key={one.id}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 break-words font-black">{one.full_name}</p>
+                    <span className="shrink-0 rounded-full bg-[var(--gold-50)] px-3 py-1 text-xs font-bold">
+                      {beneficiaryStatusLabel(one.status)}
+                    </span>
+                  </div>
+                  <dl className="mt-3">
+                    <dt className="text-sm text-[var(--ink-600)]">
+                      {t("trader.beneficiaries.iban")}
+                    </dt>
+                    <dd className="mt-1 break-all font-mono text-sm" dir="ltr">
+                      {one.iban}
+                    </dd>
+                    <dt className="mt-3 text-sm text-[var(--ink-600)]">
+                      {t("trader.beneficiaries.verification")}
+                    </dt>
+                    <dd className="mt-1 text-sm font-bold">
+                      {beneficiaryVerificationLabel(one.verification_status)}
+                    </dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full border-collapse text-start">
               <caption className="sr-only">{t("trader.beneficiaries.title")}</caption>
               <thead>
@@ -216,20 +273,28 @@ export default function TraderBeneficiariesPage() {
                   <th className="p-3 text-start" scope="col">
                     {t("trader.beneficiaries.status")}
                   </th>
+                  <th className="p-3 text-start" scope="col">
+                    {t("trader.beneficiaries.verification")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {phase.beneficiaries.map((one) => (
                   <tr className="border-b border-[var(--border)]" key={one.id}>
                     <td className="p-3 font-bold">{one.full_name}</td>
-                    <td className="p-3 font-mono" dir="ltr">
+                    <td className="break-all p-3 font-mono" dir="ltr">
                       {one.iban}
                     </td>
-                    <td className="p-3">{one.status}</td>
+                    <td className="p-3">{beneficiaryStatusLabel(one.status)}</td>
+                    <td className="p-3">
+                      {beneficiaryVerificationLabel(one.verification_status)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
+            </>
           ) : null}
         </div>
       </section>

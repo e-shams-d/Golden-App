@@ -8,7 +8,7 @@ export default function ErrorBoundary({
   reset,
 }: Readonly<{ error: Error & { digest?: string }; reset: () => void }>) {
   return (
-    <div className="p-[var(--space-page)]">
+    <main className="trader-standalone-page">
       <StateView
         actions={
           <button
@@ -24,6 +24,6 @@ export default function ErrorBoundary({
         requestId={error.digest}
         title={t("state.error.title")}
       />
-    </div>
+    </main>
   );
 }

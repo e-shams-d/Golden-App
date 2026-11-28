@@ -42,14 +42,14 @@ export function NotificationBell() {
           ? t("notifications.nav")
           : `${t("notifications.nav")} — ${t("notifications.unreadCount")}: ${unread}`
       }
-      className="flex items-center gap-1"
+      className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] transition-colors hover:bg-[var(--gold-50)]"
       href="/notifications"
     >
       <Icon name="notifications" />
       {unread !== null && unread > 0 ? (
         <span
           aria-hidden="true"
-          className="rounded-full bg-[var(--gold-500)] px-2 text-xs font-bold"
+          className="absolute -end-1 -top-1 min-w-5 rounded-full bg-[var(--gold-700)] px-1.5 text-center text-xs font-bold leading-5 text-white"
         >
           {unread}
         </span>

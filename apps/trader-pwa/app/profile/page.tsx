@@ -139,22 +139,22 @@ export default function TraderProfilePage() {
             </div>
 
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
                 <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.name")}</dt>
-                <dd className="mt-1 font-bold">{phase.profile.display_name}</dd>
+                <dd className="mt-1 break-words font-bold">{phase.profile.display_name}</dd>
               </div>
-              <div>
+              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
                 <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.legalName")}</dt>
-                <dd className="mt-1 font-bold">
+                <dd className="mt-1 break-words font-bold">
                   {phase.profile.legal_name ?? t("trader.profile.notProvided")}
                 </dd>
               </div>
-              <div>
+              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
                 <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.phone")}</dt>
                 {/* Latin digits inside a right-to-left page: without the isolation the
                     leading `+` renders at the wrong end and the number reads as a
                     different one. */}
-                <dd className="mt-1 font-bold" dir="ltr">
+                <dd className="mt-1 break-all font-bold" dir="ltr">
                   {phase.profile.primary_phone}
                 </dd>
               </div>

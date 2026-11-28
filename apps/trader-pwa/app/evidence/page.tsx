@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@gold/localization";
 import { FileUploadPanel, SecureFileViewer, type UploadOutcome } from "@gold/ui";
 import { useCallback, useState } from "react";
 
@@ -39,34 +40,41 @@ export default function EvidencePage() {
 
   return (
     <TraderShell>
-      {/* A `div`, not a `main`: `packages/ui/src/application-shell.tsx:107` already renders
+      {/* A `section`, not a `main`: `packages/ui/src/application-shell.tsx:167` already renders
           the page's one `<main id="main-content">`, and a second inside it gives the page two
           main landmarks — a screen reader's "skip to main" then has two destinations and the
           document outline no single body. `/login` and `/register` keep their own `main`
           correctly, because neither is inside the shell. */}
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
-        <h1 className="text-xl font-semibold">رسید پرداخت</h1>
+      <section className="mx-auto w-full max-w-2xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6">
+        <h1 className="text-3xl font-black">بارگذاری رسید پرداخت</h1>
+        <p className="mt-3 leading-8 text-[var(--ink-600)]">
+          {t("trader.evidence.description")}
+        </p>
 
-        <FileUploadPanel
-          acceptedMediaTypes={RECEIPT_LIMITS.acceptedMediaTypes}
-          maxBytes={RECEIPT_LIMITS.maxBytes}
-          upload={upload}
-          labels={{
-            choose: "انتخاب فایل",
-            uploading: "در حال ارسال…",
-            cancel: "انصراف",
-            retry: "تلاش دوباره",
-            available: "رسید ثبت شد.",
-            quarantined: "رسید ثبت شد و برای بررسی نگه داشته شده است. کاری لازم نیست.",
-            failed: "ارسال انجام نشد.",
-            tooLarge: "حجم فایل بیش از حد مجاز است.",
-            guidance: (types, megabytes) => `فرمت‌های مجاز: ${types} — حداکثر ${megabytes} مگابایت`,
-          }}
-        />
+        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 sm:p-5">
+          <FileUploadPanel
+            acceptedMediaTypes={RECEIPT_LIMITS.acceptedMediaTypes}
+            maxBytes={RECEIPT_LIMITS.maxBytes}
+            upload={upload}
+            labels={{
+              choose: "انتخاب فایل",
+              uploading: "در حال ارسال…",
+              cancel: "انصراف",
+              retry: "تلاش دوباره",
+              available: "فایل رسید با موفقیت بارگذاری شد.",
+              quarantined:
+                "فایل رسید بارگذاری شد و برای بررسی امنیتی نگه داشته شده است. این پیام به معنی تأیید پرداخت نیست.",
+              failed: "ارسال انجام نشد.",
+              tooLarge: "حجم فایل بیش از حد مجاز است.",
+              guidance: (types, megabytes) =>
+                `فرمت‌های مجاز: ${types} — حداکثر ${megabytes} مگابایت`,
+            }}
+          />
+        </div>
 
         {uploaded !== null && (
-          <section className="flex flex-col gap-2">
-            <h2 className="text-lg">پیش‌نمایش</h2>
+          <section className="mt-6 flex flex-col gap-3 border-t border-[var(--border)] pt-6">
+            <h2 className="text-xl font-black">پیش‌نمایش</h2>
             <SecureFileViewer
               fileId={uploaded}
               load={loadFileBytes}
@@ -76,11 +84,14 @@ export default function EvidencePage() {
                 expired: "این فایل در دسترس نیست.",
                 retry: "تلاش دوباره",
                 alt: "رسید بارگذاری‌شده",
+                downloadOnly:
+                  "برای حفظ امنیت، این نوع فایل داخل برنامه نمایش داده نمی‌شود.",
+                download: "دریافت فایل رسید",
               }}
             />
           </section>
         )}
-      </div>
+      </section>
     </TraderShell>
   );
 }

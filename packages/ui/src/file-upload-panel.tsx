@@ -107,7 +107,7 @@ export function FileUploadPanel({
       try {
         const outcome = await upload(file, abort.signal);
         setPhase({ name: "done", outcome });
-      } catch (error) {
+      } catch {
         // An aborted upload is not a failure to report: the person cancelled it.
         if (abort.signal.aborted) {
           setPhase({ name: "idle" });
@@ -115,13 +115,15 @@ export function FileUploadPanel({
         }
         setPhase({
           name: "done",
-          outcome: { status: "failed", message: (error as Error).message },
+          // Network and API exceptions may contain internal/English diagnostics. The caller's
+          // reviewed copy is the only safe message for an unknown failure.
+          outcome: { status: "failed", message: labels.failed },
         });
       } finally {
         controller.current = null;
       }
     },
-    [labels.tooLarge, maxBytes, upload],
+    [labels.failed, labels.tooLarge, maxBytes, upload],
   );
 
   const cancel = useCallback(() => {
@@ -138,7 +140,7 @@ export function FileUploadPanel({
       </p>
 
       {phase.name === "idle" && (
-        <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-white">
+        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-[var(--ink-950)] px-4 py-2 font-bold text-white transition-colors hover:bg-[var(--ink-800)]">
           <Icon name="upload" />
           <span>{labels.choose}</span>
           <input
@@ -157,46 +159,74 @@ export function FileUploadPanel({
       )}
 
       {phase.name === "uploading" && (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
           <span role="status">{labels.uploading}</span>
           {/* Cancel is available only before the server has decided, which is what
               "cancel before finalization" means: afterwards there is a row to account
               for and withdrawing it is a different act. */}
-          <button type="button" onClick={cancel} className="underline">
+          <button
+            type="button"
+            onClick={cancel}
+            className="inline-flex min-h-11 items-center rounded-lg px-3 font-bold underline"
+          >
             {labels.cancel}
           </button>
         </div>
       )}
 
       {phase.name === "done" && phase.outcome.status === "available" && (
-        <p className="text-emerald-700" data-testid="upload-available">
+        <p
+          className="rounded-xl border border-[var(--success)] bg-[var(--surface)] p-3 font-bold text-[var(--success)]"
+          data-testid="upload-available"
+          role="status"
+        >
           {labels.available}
         </p>
       )}
 
       {phase.name === "done" && phase.outcome.status === "quarantined" && (
-        <p className="text-amber-700" data-testid="upload-quarantined">
+        <p
+          className="rounded-xl border border-[var(--warning)] bg-[var(--surface)] p-3 leading-7 text-[var(--warning)]"
+          data-testid="upload-quarantined"
+          role="status"
+        >
           {labels.quarantined}
         </p>
       )}
 
       {phase.name === "done" && phase.outcome.status === "failed" && (
-        <div className="flex items-center gap-3">
-          <p className="text-danger-700" data-testid="upload-failed">
-            {labels.failed}
+        <div className="rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4">
+          <p
+            className="leading-7 text-[var(--danger-700)]"
+            data-testid="upload-failed"
+            role="alert"
+          >
+            {phase.outcome.message || labels.failed}
           </p>
           {/* Retry only here. A quarantined file would send the same bytes and get the
               same answer, and offering the button would teach somebody to keep pressing
               it. */}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => {
-              if (chosen) void start(chosen);
-            }}
-          >
-            {labels.retry}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {chosen !== null && !exceedsCeiling(chosen.size, maxBytes) ? (
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--danger-500)] bg-[var(--surface)] px-4 font-bold"
+                onClick={() => void start(chosen)}
+              >
+                {labels.retry}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center rounded-lg px-4 font-bold underline"
+              onClick={() => {
+                setChosen(null);
+                setPhase({ name: "idle" });
+              }}
+            >
+              {labels.choose}
+            </button>
+          </div>
         </div>
       )}
     </section>

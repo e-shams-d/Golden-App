@@ -135,7 +135,7 @@ export default function TraderRegisterPage() {
 
   if (phase.kind === "submitted") {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-10" dir="rtl">
+      <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
         <StateView
           actions={
             <Link
@@ -157,7 +157,7 @@ export default function TraderRegisterPage() {
   const listed = Object.values(problems).filter(Boolean);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10" dir="rtl">
+    <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
       <form
         className="mx-auto w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)] sm:p-8"
         noValidate

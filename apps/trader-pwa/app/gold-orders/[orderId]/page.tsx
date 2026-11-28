@@ -1,6 +1,12 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import {
+  goldOrderStatusLabel,
+  goldWeightUnitLabel,
+  normalizeDigits,
+  t,
+  toPersianDigits,
+} from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -40,6 +46,28 @@ type Phase =
     }
   | { readonly kind: "failed" };
 
+type Feedback = Readonly<{
+  kind: "success" | "error";
+  message: string;
+}>;
+
+function FeedbackMessage({ feedback }: Readonly<{ feedback: Feedback }>) {
+  const isError = feedback.kind === "error";
+  return (
+    <p
+      aria-live={isError ? "assertive" : "polite"}
+      className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
+        isError
+          ? "border-[var(--danger-500)] bg-[var(--danger-50)] text-[var(--danger-700)]"
+          : "border-[var(--success)] bg-[var(--surface-raised)] text-[var(--success)]"
+      }`}
+      role={isError ? "alert" : "status"}
+    >
+      {feedback.message}
+    </p>
+  );
+}
+
 /** The one status from which a trader may hand the order over. `06_Workflows` §8.1. */
 const SUBMITTABLE = "draft";
 
@@ -49,16 +77,16 @@ export default function TraderGoldOrderPage() {
 
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Feedback | null>(null);
 
   // M11 Screens slice 6. The payment claim.
   const [claimAmount, setClaimAmount] = useState("");
   const [tracking, setTracking] = useState("");
   const [sourceBank, setSourceBank] = useState("");
-  const [claimNotice, setClaimNotice] = useState<string | null>(null);
+  const [claimNotice, setClaimNotice] = useState<Feedback | null>(null);
 
   // M11 Screens slice 7. Confirming the gold arrived.
-  const [acknowledgeNotice, setAcknowledgeNotice] = useState<string | null>(null);
+  const [acknowledgeNotice, setAcknowledgeNotice] = useState<Feedback | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal): Promise<Phase> => {
@@ -86,23 +114,34 @@ export default function TraderGoldOrderPage() {
     setNotice(null);
     try {
       await submitOrder(orderId, ifMatch);
-      setPhase(await load());
     } catch (error) {
       // 412 here means the centre moved the order while this person was reading — the exact event
       // the precondition exists for, and worth its own sentence.
       const status = (error as { status?: number }).status;
-      setNotice(
-        status === 412
-          ? t("gold.stale")
-          : status === 403
-            ? t("common.forbiddenAction")
-            : t("gold.refused"),
-      );
+      setNotice({
+        kind: "error",
+        message:
+          status === 412
+            ? t("gold.stale")
+            : status === 403
+              ? t("common.forbiddenAction")
+              : t("gold.refused"),
+      });
       try {
         setPhase(await load());
       } catch {
         setPhase({ kind: "failed" });
       }
+      setBusy(false);
+      return;
+    }
+
+    setNotice({ kind: "success", message: t("gold.submitted") });
+    try {
+      setPhase(await load());
+    } catch {
+      // Submission already committed. A read failure must not be presented as refusal.
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -133,10 +172,18 @@ export default function TraderGoldOrderPage() {
       setClaimAmount("");
       setTracking("");
       setSourceBank("");
-      setClaimNotice(t("receipt.submitted"));
+      setClaimNotice({ kind: "success", message: t("receipt.submitted") });
+    } catch {
+      setClaimNotice({ kind: "error", message: t("receipt.failed") });
+      setBusy(false);
+      return;
+    }
+
+    try {
       setPhase(await load());
     } catch {
-      setClaimNotice(t("receipt.failed"));
+      // The claim exists even if its refreshed order cannot be read yet.
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -158,22 +205,32 @@ export default function TraderGoldOrderPage() {
     setAcknowledgeNotice(null);
     try {
       await acknowledgeDispatch(orderId, pending.id, ifMatch);
-      setAcknowledgeNotice(t("dispatch.acknowledged"));
-      setPhase(await load());
+      setAcknowledgeNotice({ kind: "success", message: t("dispatch.acknowledged") });
     } catch (error) {
       const status = (error as { status?: number }).status;
-      setAcknowledgeNotice(
-        status === 412
-          ? t("gold.stale")
-          : status === 403
-            ? t("common.forbiddenAction")
-            : t("dispatch.refused"),
-      );
+      setAcknowledgeNotice({
+        kind: "error",
+        message:
+          status === 412
+            ? t("gold.stale")
+            : status === 403
+              ? t("common.forbiddenAction")
+              : t("dispatch.refused"),
+      });
       try {
         setPhase(await load());
       } catch {
         setPhase({ kind: "failed" });
       }
+      setBusy(false);
+      return;
+    }
+
+    try {
+      setPhase(await load());
+    } catch {
+      // A committed acknowledgement stays successful even if the follow-up read fails.
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -181,15 +238,33 @@ export default function TraderGoldOrderPage() {
 
   return (
     <TraderShell>
-      <section aria-labelledby="order-heading" className="space-y-4">
+      <section
+        aria-labelledby="order-heading"
+        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="order-heading">
+          <h1 className="text-3xl font-black" id="order-heading">
             {t("gold.detailTitle")}
           </h1>
-          <Link className="rounded border px-3 py-1 text-sm" href="/gold-orders">
+          <Link
+            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-bold"
+            href="/gold-orders"
+          >
             {t("gold.backToList")}
           </Link>
         </div>
+
+        {/* Fallback placement when the follow-up read fails. In the ready state each message is
+            kept beside the action that produced it so a mobile user does not have to scroll up. */}
+        {phase.kind !== "ready" && notice !== null ? (
+          <FeedbackMessage feedback={notice} />
+        ) : null}
+        {phase.kind !== "ready" && acknowledgeNotice !== null ? (
+          <FeedbackMessage feedback={acknowledgeNotice} />
+        ) : null}
+        {phase.kind !== "ready" && claimNotice !== null ? (
+          <FeedbackMessage feedback={claimNotice} />
+        ) : null}
 
         {phase.kind === "loading" ? (
           <StateView
@@ -211,72 +286,65 @@ export default function TraderGoldOrderPage() {
 
         {phase.kind === "ready" ? (
           <>
-            <dl className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-sm font-medium">{t("gold.orderNumber")}</dt>
-                <dd>
+            <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.orderNumber")}</dt>
+                <dd className="mt-1 font-black">
                   <BidiText>{phase.order.order_number}</BidiText>
                 </dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium">{t("gold.status")}</dt>
-                <dd>
-                  <BidiText>{phase.order.status}</BidiText>
-                </dd>
+              <div className="rounded-2xl bg-[var(--gold-50)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.status")}</dt>
+                <dd className="mt-1 font-black">{goldOrderStatusLabel(phase.order.status)}</dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium">{t("gold.type")}</dt>
-                <dd>
+              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.type")}</dt>
+                <dd className="mt-1 font-black">
                   <BidiText>{phase.order.gold_type}</BidiText>
                 </dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium">{t("gold.weight")}</dt>
-                <dd>
-                  <BidiText>
-                    {phase.order.gold_weight} {phase.order.weight_unit}
-                  </BidiText>
+              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.weight")}</dt>
+                {/* These boxes stay right-to-left. A number and its Persian unit inside
+                    `dir="ltr"` read backwards ("گرم ۱۲"), and the amounts below are already
+                    isolated by `BidiText`, so the box direction only moved them to the left edge. */}
+                <dd className="mt-1 font-black">
+                  {toPersianDigits(phase.order.gold_weight)} {goldWeightUnitLabel(phase.order.weight_unit)}
                 </dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium">{t("gold.purity")}</dt>
-                <dd>
-                  <BidiText>{phase.order.gold_purity}</BidiText>
-                </dd>
+              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.purity")}</dt>
+                <dd className="mt-1 font-black">{toPersianDigits(phase.order.gold_purity)}</dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium">{t("gold.expectedAmount")}</dt>
-                <dd>
+              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+                <dt className="text-sm text-[var(--ink-600)]">{t("gold.expectedAmount")}</dt>
+                <dd className="mt-1 font-black">
                   {phase.order.expected_amount_irr === null ? (
                     <span>{t("gold.notPricedYet")}</span>
                   ) : (
-                    <BidiText>{phase.order.expected_amount_irr}</BidiText>
+                    <BidiText>{toPersianDigits(phase.order.expected_amount_irr)}</BidiText>
                   )}
                 </dd>
               </div>
               {phase.order.final_amount_irr !== null ? (
-                <div>
-                  <dt className="text-sm font-medium">{t("gold.finalAmount")}</dt>
-                  <dd>
-                    <BidiText>{phase.order.final_amount_irr}</BidiText>
+                <div className="rounded-2xl border border-[var(--success)] bg-[var(--surface-raised)] p-4">
+                  <dt className="text-sm text-[var(--ink-600)]">{t("gold.finalAmount")}</dt>
+                  <dd className="mt-1 font-black text-[var(--success)]">
+                    <BidiText>{toPersianDigits(phase.order.final_amount_irr)}</BidiText>
                   </dd>
                 </div>
               ) : null}
             </dl>
 
-            {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
-                {notice}
-              </p>
-            ) : null}
+            {notice !== null ? <FeedbackMessage feedback={notice} /> : null}
 
             {/* Absent, not disabled, once the order has been handed over: there is nothing a
                 trader can do to make a submitted order submittable again. */}
             {phase.order.status === SUBMITTABLE ? (
-              <div className="space-y-2">
-                <p className="text-sm">{t("gold.submitExplains")}</p>
+              <div className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4">
+                <p className="text-sm leading-7">{t("gold.submitExplains")}</p>
                 <button
-                  className="rounded border px-3 py-1 font-bold"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   onClick={() => hand_over(phase.ifMatch)}
                   type="button"
@@ -284,6 +352,10 @@ export default function TraderGoldOrderPage() {
                   {t("gold.submit")}
                 </button>
               </div>
+            ) : null}
+
+            {acknowledgeNotice !== null ? (
+              <FeedbackMessage feedback={acknowledgeNotice} />
             ) : null}
 
             {/*
@@ -298,20 +370,15 @@ export default function TraderGoldOrderPage() {
               acknowledge, and the section is absent rather than disabled.
             */}
             {phase.dispatches.some((row) => row.status === "dispatched") ? (
-              <section aria-labelledby="acknowledge-heading" className="space-y-2 rounded border p-4">
-                <h2 className="font-semibold" id="acknowledge-heading">
+              <section aria-labelledby="acknowledge-heading" className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 sm:p-5">
+                <h2 className="text-xl font-black" id="acknowledge-heading">
                   {t("dispatch.acknowledgeTitle")}
                 </h2>
                 {/* Before the button. Once acknowledged the order moves on, and a person should
                     know that raising a problem happens *before* they press it. */}
-                <p className="text-sm">{t("dispatch.acknowledgeExplains")}</p>
-                {acknowledgeNotice !== null ? (
-                  <p aria-live="polite" className="rounded border p-3 text-sm">
-                    {acknowledgeNotice}
-                  </p>
-                ) : null}
+                <p className="mt-2 text-sm leading-7">{t("dispatch.acknowledgeExplains")}</p>
                 <button
-                  className="rounded border px-3 py-1 font-bold"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   onClick={() => acknowledge(phase.ifMatch)}
                   type="button"
@@ -335,21 +402,22 @@ export default function TraderGoldOrderPage() {
             {phase.order.expected_amount_irr !== null ? (
               <form
                 aria-labelledby="claim-heading"
-                className="space-y-3 rounded border p-4"
+                className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void claim();
                 }}
               >
-                <h2 className="font-semibold" id="claim-heading">
+                <h2 className="text-xl font-black" id="claim-heading">
                   {t("receipt.claimTitle")}
                 </h2>
-                <p className="text-sm">{t("receipt.claimExplains")}</p>
+                <p className="mt-2 text-sm leading-7 text-[var(--ink-600)]">{t("receipt.claimExplains")}</p>
 
-                <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{t("receipt.amount")}</span>
+                <label className="mt-4 flex flex-col gap-2">
+                  <span className="font-bold">{t("receipt.amount")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
                     onChange={(event) => setClaimAmount(event.target.value)}
@@ -361,39 +429,36 @@ export default function TraderGoldOrderPage() {
                 {/* Everything below is optional, and the hint says so: a person who has just
                     transferred money should not be blocked from telling the centre because they
                     cannot find the tracking number on their bank's receipt. */}
-                <p className="text-xs opacity-80" id="claim-optional-hint">
+                <p className="mt-4 text-sm text-[var(--ink-600)]" id="claim-optional-hint">
                   {t("receipt.optionalHelps")}
                 </p>
 
-                <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{t("receipt.tracking")}</span>
+                <label className="mt-4 flex flex-col gap-2">
+                  <span className="font-bold">{t("receipt.tracking")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="rounded border px-2 py-1"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    dir="ltr"
                     disabled={busy}
                     onChange={(event) => setTracking(event.target.value)}
                     value={tracking}
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{t("receipt.sourceBank")}</span>
+                <label className="mt-4 flex flex-col gap-2">
+                  <span className="font-bold">{t("receipt.sourceBank")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="rounded border px-2 py-1"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setSourceBank(event.target.value)}
                     value={sourceBank}
                   />
                 </label>
 
-                {claimNotice !== null ? (
-                  <p aria-live="polite" className="rounded border p-3 text-sm">
-                    {claimNotice}
-                  </p>
-                ) : null}
+                {claimNotice !== null ? <FeedbackMessage feedback={claimNotice} /> : null}
 
-                <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
+                <button className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit" disabled={busy} type="submit">
                   {t("receipt.submit")}
                 </button>
               </form>

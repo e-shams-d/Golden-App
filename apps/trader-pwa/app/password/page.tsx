@@ -35,6 +35,7 @@ export default function TraderPasswordPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const submit = async () => {
+    setPhase({ kind: "idle" });
     setNotice(null);
     if (next !== again) {
       // The one check this screen owns: the server has no second field to compare against, so a
@@ -59,33 +60,40 @@ export default function TraderPasswordPage() {
 
   return (
     <TraderShell>
-      <section aria-labelledby="password-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="password-heading">
+      <section
+        aria-labelledby="password-heading"
+        className="mx-auto max-w-2xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+      >
+        <h1 className="text-3xl font-black" id="password-heading">
           {t("password.title")}
         </h1>
-        <p className="text-sm">{t("password.explains")}</p>
+        <p className="mt-3 leading-8 text-[var(--ink-600)]">{t("password.explains")}</p>
 
         {phase.kind === "done" ? (
-          <StateView
-            description={t("password.doneDescription")}
-            headingLevel={2}
-            kind="success"
-            title={t("password.doneTitle")}
-          />
+          <div className="mt-6">
+            <StateView
+              description={t("password.doneDescription")}
+              headingLevel={2}
+              kind="success"
+              title={t("password.doneTitle")}
+            />
+          </div>
         ) : null}
 
         <form
-          className="space-y-3"
+          className="mt-6 flex flex-col gap-5"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();
           }}
         >
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.current")}</span>
+          <label className="flex flex-col gap-2">
+            <span className="font-bold">{t("password.current")}</span>
             <input
+              aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="current-password"
-              className="rounded border px-2 py-1"
+              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              dir="ltr"
               disabled={busy}
               onChange={(event) => setCurrent(event.target.value)}
               required
@@ -94,11 +102,13 @@ export default function TraderPasswordPage() {
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.next")}</span>
+          <label className="flex flex-col gap-2">
+            <span className="font-bold">{t("password.next")}</span>
             <input
+              aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="rounded border px-2 py-1"
+              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              dir="ltr"
               disabled={busy}
               onChange={(event) => setNext(event.target.value)}
               required
@@ -107,11 +117,13 @@ export default function TraderPasswordPage() {
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.again")}</span>
+          <label className="flex flex-col gap-2">
+            <span className="font-bold">{t("password.again")}</span>
             <input
+              aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="rounded border px-2 py-1"
+              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              dir="ltr"
               disabled={busy}
               onChange={(event) => setAgain(event.target.value)}
               required
@@ -121,13 +133,23 @@ export default function TraderPasswordPage() {
           </label>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+            <p
+              aria-live="assertive"
+              className="rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 text-sm leading-7 text-[var(--danger-700)]"
+              id="password-notice"
+              role="alert"
+            >
               {notice}
             </p>
           ) : null}
 
-          <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
-            {t("password.submit")}
+          <button
+            aria-busy={busy}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--ink-950)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+            disabled={busy}
+            type="submit"
+          >
+            {busy ? t("password.working") : t("password.submit")}
           </button>
         </form>
       </section>

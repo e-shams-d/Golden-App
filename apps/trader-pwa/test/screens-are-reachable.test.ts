@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { STATE_KINDS } from "@gold/ui";
 import { describe, expect, it } from "vitest";
 
 import { traderNavigation } from "../src/navigation";
@@ -28,6 +29,19 @@ import { traderNavigation } from "../src/navigation";
  */
 
 const APP_ROOT = join(import.meta.dirname, "..");
+const SWEEP = join(APP_ROOT, "tests", "a11y", "shell.spec.ts");
+
+/**
+ * The design-system state fixture: the one route that is direct-only on purpose.
+ *
+ * It renders each `StateView` kind so the accessibility sweep can hold every one of them to the
+ * standard; it is not a trader workflow. The home page used to link `/states/empty`, which made
+ * internal scaffolding look like a help feature, so the link went and the page is reached the
+ * way it was always meant to be — by the sweep. The last test in this file is what makes that
+ * a fact rather than a sentence: every kind has its sweep entry, or the exemption is excusing a
+ * page nobody opens.
+ */
+const STATES_FIXTURE = "/states/[kind]";
 
 function files(directory: string, suffix: RegExp): readonly string[] {
   if (!existsSync(directory)) return [];
@@ -99,12 +113,14 @@ describe("every screen is reachable (UI-REQ-004)", () => {
     const unreachable = routes().filter((route) => {
       if (navigable.has(route) || route === "/") return false;
 
+      // Direct-only by design. The last test below holds it to the sweep that reaches it instead.
+      if (route === STATES_FIXTURE) return false;
+
       if (route.includes("[")) {
         // A dynamic route is reached from whatever lists its instances, and that link can be
         // spelled two ways: a template for a value known at runtime — `` `/requests/${id}` ``
-        // — or a literal for a known one, which is how `/states/[kind]` is reached
-        // (`href="/states/empty"`). Both contain the static prefix, so the prefix is what is
-        // looked for. Checking for the bracketed path itself found neither.
+        // — or a literal for a known one. Both contain the static prefix, so the prefix is
+        // what is looked for. Checking for the bracketed path itself found neither.
         return !source.includes(route.slice(0, route.indexOf("[")));
       }
 
@@ -160,6 +176,23 @@ describe("every screen is reachable (UI-REQ-004)", () => {
     expect(
       orphans,
       "these components are in the bundle and no route imports them:\n" + orphans.join("\n"),
+    ).toEqual([]);
+  });
+
+  it("reaches the state fixture through the sweep instead, one entry per kind", () => {
+    // The exemption in "leaves no page unreachable" names its mechanism, and this asserts it.
+    // Without it a new `StateView` kind would ship a page no link and no sweep ever opens —
+    // and a renamed fixture route would leave the exemption excusing nothing, silently.
+    expect(routes()).toContain(STATES_FIXTURE);
+    expect(STATE_KINDS.length).toBeGreaterThan(5);
+
+    const sweep = readFileSync(SWEEP, "utf8");
+    const unswept = STATE_KINDS.filter((kind) => !sweep.includes(`"/states/${kind}"`));
+
+    expect(
+      unswept,
+      `these state kinds render a page and have no entry in ${relative(APP_ROOT, SWEEP)}, so ` +
+        "nothing opens them:\n" + unswept.join("\n"),
     ).toEqual([]);
   });
 });

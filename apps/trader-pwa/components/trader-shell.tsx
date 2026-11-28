@@ -2,6 +2,7 @@
 
 import { t } from "@gold/localization";
 import { ApplicationShell } from "@gold/ui";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { traderNavigation } from "../src/navigation";
@@ -22,6 +23,7 @@ import { SignOutButton } from "./sign-out-button";
  * same reason: a session revoked a minute ago must stop looking signed in now.
  */
 export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
+  const currentPath = usePathname();
   const [session, setSession] = useState<TraderSession>({ kind: "loading" });
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
 
   return (
     <ApplicationShell
-      appName={t("trader.appName")}
+      appName={t("trader.appShortName")}
       // Only when there is a session to end. An anonymous visitor offered "sign out" would
       // press a button that either does nothing or logs a 401 — and the bell is gated on the
       // same condition for the same reason: its count request would answer 401 too.
@@ -48,8 +50,10 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
           </div>
         ) : null
       }
-      navigation={traderNavigation}
+      navigation={session.kind === "signed-in" ? traderNavigation : []}
       navigationLabel="ناوبری اصلی طلافروش"
+      currentPath={currentPath}
+      moreNavigationLabel={t("trader.nav.more")}
       skipToContentLabel={t("common.skipToContent")}
       variant="trader"
     >
