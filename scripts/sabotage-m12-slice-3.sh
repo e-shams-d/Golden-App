@@ -47,7 +47,7 @@ nginx_parses() {
       -v "$PWD/infra/nginx/deployment/trader-host.conf:/etc/nginx/deployment/trader-host.conf:ro" \
       -v "$PWD/infra/nginx/deployment/admin-host.conf:/etc/nginx/deployment/admin-host.conf:ro" \
       -v "$tls:/etc/nginx/tls:ro" \
-      nginx:1.30.4-alpine3.24 nginx -t >/dev/null 2>&1
+      nginx:1.30.8-alpine3.24 nginx -t >/dev/null 2>&1
   local outcome=$?
   rm -rf "$tls"
   return $outcome

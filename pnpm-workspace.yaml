@@ -28,8 +28,9 @@ catalog:
   # on 2026-10-01 for GHSA-vcvr-r3jv-pc5j. `eslint-config-next` tracks the framework version by
   # design; leaving it a minor behind is how the lint rules and the framework come to disagree
   # about what an app may do.
-  "eslint-config-next": "16.3.8"
-  "next": "16.3.8"
+  # Raised again on 2026-11-28, to 16.4.6; the note above `overrides` says why.
+  "eslint-config-next": "16.4.6"
+  "next": "16.4.6"
   "postcss": "8.5.18"
   "react": "19.2.7"
   "react-dom": "19.2.7"
@@ -160,6 +161,26 @@ allowBuilds:
 # malformed indexed source map. It reaches the tree through postcss (both copies) and
 # `@tailwindcss/node`, all build tooling; nothing this project ships reads a source map from a
 # request. Pinned rather than excepted, because a fixed release exists.
+#
+# --- 2026-11-28: Next.js 16.3.8 -> 16.4.6, and why nothing flagged it for six weeks ---
+#
+# Three advisories against 16.3.8, all fixed in 16.4.1: GHSA-2464-fhr4-w9xw, unauthenticated remote
+# code execution in the image optimization API when SVG files are used; GHSA-673q-mjm6-r5xr,
+# unauthenticated remote code execution in `use cache` functions returning typed arrays; and
+# CVE-2026-94482, a denial of service through crafted Server Actions requests. **Measured against
+# this deployment, none of the three describes it today:** neither app imports `next/image`,
+# neither `next.config` configures `images`, and no file in either app says `use cache` or
+# `use server`. Raised anyway, for the reason the 16.3.8 entry gives: "we do not call it today" is
+# a property of the current tree, not of the dependency.
+#
+# **16.4.6, not the advisory's 16.4.1**, as with 16.3.8 over 16.3.6: five further patch releases
+# exist on the line and the newest is more than two weeks old, so the release-age policy needs no
+# exclusion. The twelve `minimumReleaseAgeExclude` entries for 16.3.8 are removed with it: an
+# exclusion for a version no longer in the tree reads as current while excluding nothing.
+#
+# Nothing flagged these for six weeks because `m1-verify.yml` runs only on pull requests and on
+# pushes to main, and main had no push between 2026-10-14 and this change. The first pull request
+# after the gap (#207) met them in gate 6.
 overrides:
   "postcss@<8.5.18": "8.5.18"
   "nanoid@<3.3.18": "3.3.18"
@@ -169,17 +190,3 @@ overrides:
   "js-yaml@<4.3.2": "4.3.2"
   "browserslist@<4.28.7": "4.28.7"
   "source-map-js@<1.2.2": "1.2.2"
-
-minimumReleaseAgeExclude:
-  - '@next/env@16.3.8'
-  - '@next/eslint-plugin-next@16.3.8'
-  - '@next/swc-darwin-arm64@16.3.8'
-  - '@next/swc-darwin-x64@16.3.8'
-  - '@next/swc-linux-arm64-gnu@16.3.8'
-  - '@next/swc-linux-arm64-musl@16.3.8'
-  - '@next/swc-linux-x64-gnu@16.3.8'
-  - '@next/swc-linux-x64-musl@16.3.8'
-  - '@next/swc-win32-arm64-msvc@16.3.8'
-  - '@next/swc-win32-x64-msvc@16.3.8'
-  - eslint-config-next@16.3.8
-  - next@16.3.8

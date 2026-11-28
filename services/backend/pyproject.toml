@@ -50,7 +50,14 @@ dependencies = [
   "pypdfium2==5.13.0",
   # Raster crop and rotation. HPND, and the only image library this project needs: PDFium produces a
   # bitmap, Pillow cuts the rectangle out of it and writes the PNG.
-  "pillow==12.3.0",
+  #
+  # **13.0.0 on 2026-11-28, a major, for 29 HIGH and CRITICAL advisories against 12.3.0** — among
+  # them a JPEG decoder buffer overflow and several decompression-bomb bypasses, and this project
+  # opens images people upload. None of the 13.0 removals touches an API used here. The change
+  # worth knowing is that every wheel now links HarfBuzz, which the release notes say may slightly
+  # change how Arabic-script text renders — the share card's Persian. `RENDERER_VERSION` carries
+  # the Pillow version, so a card rendered before stays attributable to the renderer that drew it.
+  "pillow==13.0.0",
   "pydantic==2.11.10",
   "pydantic-settings==2.10.1",
   "psycopg[binary]==3.2.12",
