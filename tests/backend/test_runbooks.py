@@ -244,3 +244,31 @@ def test_the_restore_runbook_names_the_ownership_step() -> None:
         "the runbook does not say what the failure looks like, which is how an operator recognises "
         "they skipped the step"
     )
+
+
+def test_every_image_build_a_runbook_runs_skips_the_cache() -> None:
+    """F-41. A cached `apt-get upgrade` layer ships operating-system packages without their fixes.
+
+    Every Dockerfile here upgrades its packages at build time, and Docker skips that line whenever
+    the lines before it are unchanged and a cached layer exists. Measured on 2026-11-28: built with
+    the cache, the backend image carried 17 fixed HIGH and CRITICAL Debian advisories, and built
+    with `--pull --no-cache` it carried none. CI builds on fresh runners, so gate 6 never sees it;
+    the server these runbooks run on is the only place it can happen.
+    """
+
+    builds = [
+        (name, line.strip())
+        for name, text in runbook_text().items()
+        for line in text.splitlines()
+        if re.search(r"\bdocker compose\b.*\sbuild\b", line)
+    ]
+    # Guard the guard: both runbooks build, so a reader that missed either is not reading.
+    assert {"deployment.md", "rollback.md"} <= {name for name, _ in builds}, builds
+
+    cached = [
+        f"{name}: {line}"
+        for name, line in builds
+        if "--no-cache" not in line.split() or "--pull" not in line.split()
+    ]
+    assert cached == [], "these builds can reuse a stale upgrade layer:\n" + "\n".join(cached)
+
