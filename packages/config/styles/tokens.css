@@ -56,8 +56,13 @@
    * Defined rather than rewritten at the call sites: the components' names are the better
    * ones — a tint for a background and a mid tone for a border are two different jobs, and
    * a single `--danger` cannot do both. `-700` is the text weight, dark enough to carry a
-   * message on the `-50` tint at AA. */
-  --danger-50: #fdf1f1;
+   * message on the `-50` tint at AA.
+   *
+   * The tint was first #fdf1f1, which could not be told from the page canvas (OKLab dE 1.3;
+   * about 2 is the smallest difference most people see), so an error box on the canvas showed
+   * no tint at all. #fde2df is dE 4.3 from the canvas and 7.3 from white. Every text colour
+   * used on it passes AA: --danger-700 is 8.5:1 and --danger-500 6.1:1. */
+  --danger-50: #fde2df;
   --danger-500: #9f2727;
   --danger-700: #7a1c1c;
   --info: #175c8b;
