@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: new-trader-screen-joins-the-sweep
+expected_outcome: |
+  A new apps/trader-pwa/app/support/page.tsx that wraps itself in TraderShell and so adds no
+  <main> of its own, with one h1, copy from t() keys added to packages/localization, and a call
+  link at least 44px tall whose href is tel: with ASCII digits and whose visible number is
+  isolated left to right. "/support" is added to apps/trader-pwa/tests/a11y/shell.spec.ts in the
+  same change, which screens-are-swept.test.ts requires. Colours are tokens that tokens.css
+  defines.

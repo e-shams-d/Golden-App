@@ -1,0 +1,147 @@
+---
+name: gold-ui
+description: "Golden-App UI rules for apps/trader-pwa, apps/admin-web and packages/ui: Persian RTL and bidi, amounts with their units, Persian digits, Jalali timestamps, the design tokens in packages/config/styles/tokens.css and how Tailwind v4 classes reach them, StateView states, the accessibility sweep, and document 21 (the UI design-system spec). Use it whenever you create, restyle, review or fix anything a person sees in either frontend: a page.tsx or component, a className, colours, spacing, buttons, dialogs, forms, money or date display, Persian copy, tokens.css or globals.css. Use it even for a one-line class change and even when nobody says design. Requests may be in Persian (صفحه، دکمه، رنگ، فونت، طراحی، رابط کاربری، موبایل). Load it before frontend-design or any other design skill in this repository: the font, the palette and dark mode are owner decisions those skills must not override."
+---
+
+# Golden-App UI rules
+
+This skill covers the two frontends and the package they share:
+- `apps/trader-pwa`: the mobile-first PWA that goldsmiths use.
+- `apps/admin-web`: the desktop-first operations console.
+- `packages/ui`: the components both apps share.
+
+It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29.
+
+Sections 1–5 apply to all UI work. Section 6 describes how styling works today, which is not what you'd guess from a typical Tailwind project; read it before changing any class.
+
+## 1. Where decisions live
+
+- **Document 21 is the authority** for tokens, components, screens and RTL rules. Its §0.3 ranks other documents above it: security (doc 12), state transitions (06), domain rules (02) and the API (05). So a visual shortcut never weakens a financial, security or audit rule.
+- **A test whose failure message gives a reason is a recorded decision.** Most rules below name the test that enforces them. If your change trips one, read the test's docstring before editing it. The fix is almost always in your code, not in the test.
+- **Some questions belong to the owner.** Doc 21 §27 lists them and says the UI "may not invent irreversible answers" to them. They include:
+  - the final light palette, and whether dark mode exists
+  - the font
+  - the default amount unit
+  - IBAN masking
+  - the formal accessibility target
+  - the supported devices
+  - whether admin density is user-selectable
+
+  If a task depends on one of these, stop and ask. Don't pick an answer.
+- **Doc 21 §28 lists forty coding-agent rules, and they apply to every screen.** Examples: no optimistic "paid" or "approved" state, no generic status PATCH UI, and preview and final exports kept apart. Read §28 before building a new screen.
+
+## 2. Deployment facts that override taste
+
+- **The platform runs only inside Iran, so nothing may load from another origin.** That rules out font CDNs and any third-party script, stylesheet, image or analytics host.
+  - Most foreign hosts are unreachable there, so a page waiting on one renders in a fallback until the request fails.
+  - The CSP in `packages/config/src/security-headers.mjs` refuses them anyway (`default-src 'self'`, `font-src 'self' data:`).
+- **The font is Vazirmatn, self-hosted.** It is declared in `packages/config/styles/tokens.css` (`/fonts/Vazirmatn-Variable.woff2`, `font-display: swap`). Don't add, swap or subset fonts; the font is a §27 owner decision.
+- **These rules win over any other design skill, such as `frontend-design`.** Such skills push toward distinctive typefaces, bold palettes, dark themes and expressive motion, and none of that fits here:
+  - Gold is a restrained accent. It is never a page background or the main text colour (§3.2).
+  - Motion is short and functional. Nothing celebrates a money movement (§3.7).
+  - The product should read as "luxury minimalism plus professional fintech". It must not look like a crypto terminal or a jewellery catalogue (§1.1).
+
+## 3. Direction, digits, money and time
+
+Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps assert it.
+
+- **Use logical properties only**: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e`. The TSX currently contains no physical direction utilities; keep it that way.
+  - Exception: CSS paired with `env(safe-area-inset-left|right)`. Those insets are physical, so `.trader-shell-header` and its siblings in `apps/trader-pwa/app/globals.css` correctly use `padding-left` and `padding-right`.
+- **Isolate left-to-right data with `BidiText`** from `@gold/ui`. It renders `<bdi dir="ltr" translate="no">`. Use it for an IBAN, tracking number, UUID, hash, request id, version, filename, or a raw technical timestamp (§4.1). Use this CSS isolation, never invisible control characters.
+- **A number and its Persian unit never share a left-to-right box.**
+  - Write `<BidiText>{n}</BidiText> {unit}`, or leave the whole pair in the right-to-left flow.
+  - Inside `dir="ltr"` the pair reads backwards: «تومان ۱۲۰».
+  - `apps/trader-pwa/test/amounts-read-right-to-left.test.ts` scans both apps for this.
+  - Arrows don't mirror under bidi, so "next" in a right-to-left sentence is `←`.
+- **Digits.**
+  - Show counts and amounts with `toPersianDigits` from `@gold/localization`. Dates already come out of `Instant` in Persian digits. Keep Latin digits for identifiers people copy or match (§4.2).
+  - Fold typed input with `normalizeDigits` before calling `Number(...)` on it or sending it. A Persian keyboard types `۱۲۳`, `Number("۱۲۳")` is `NaN`, and `JSON.stringify` then sends `null`.
+  - `apps/admin-web/test/typed-amounts-are-folded.test.ts` enforces this. The wire form is ASCII by decision (`tests/backend/test_payment_amount_wire.py`).
+- **Money belongs to the server.**
+  - Never convert IRR↔Toman or total amounts in the browser: no `* 10`, no `/ 10`, no live "= X ریال" preview. `apps/trader-pwa/test/no-money-arithmetic.test.ts` checks both apps.
+  - Never infer the unit from the size of the number.
+  - Never use a JavaScript float for a canonical amount.
+  - Keep the entered value and unit visible next to the canonical amount (§4.3, §4.4, §8.3).
+- **Timestamps.**
+  - Render every timestamp the API sends with `Instant` (or `formatInstant`) from `@gold/ui`. It shows the Jalali date and the Tehran clock in Persian digits, and keeps the exact server value for audit (§4.5).
+  - Printing `{row.created_at}` raw fails `apps/admin-web/test/timestamps-are-readable.test.ts`.
+  - A `datetime-local` value that a person types is Tehran wall-clock time. Convert it with `tehranWallClockToInstant` (`apps/admin-web/test/wall-clocks-are-tehran.test.ts`). A `type="time"` cutoff rule is deliberately exempt.
+
+## 4. Copy and status labels
+
+- **Persian text goes through `t("key")`**, with the key in `packages/localization/src/messages.ts`. Today there are about 1,200 calls and 931 keys. The two inline Persian headings in `apps/trader-pwa/app/evidence/page.tsx` are leftovers, not a pattern to copy.
+- **Show a server refusal through `errorMessage(...)`, never as `body.error.message`.** The server's constant messages are English. `errorMessage` translates them and passes through only the messages written for one specific case (`apps/admin-web/test/server-errors-are-translated.test.ts`).
+- **Status labels: use a reviewed label where one exists, and never invent one.**
+  - Two status vocabularies have reviewed Persian labels: `paymentRequestStatusLabel` and `goldOrderStatusLabel` from `@gold/localization`. `tests/backend/test_status_labels_agree.py` keeps both equal to the backend's enums.
+  - The trader app shows statuses only through these labels. Before PR #207, a trader screen rendered `{order.status}` and traders saw `sent_to_bank` in English.
+  - The other six vocabularies have no reviewed labels yet. Admin shows them as raw codes inside `BidiText`, on purpose. The comment at `apps/admin-web/components/queue-table.tsx:179` explains why: a guessed Persian translation of a financial state is a claim the software cannot support, and an operator can search for a code.
+  - Don't translate those codes yourself. The wording is the owner's to supply.
+- **Status is never colour alone** (§3.2, §5.2). The text carries the meaning; colour only supports it.
+
+## 5. Screens, states and accessibility
+
+- **Every screen handles its states with `StateView`** from `@gold/ui`.
+  - `KIND_FOR_APPLICATION_STATE` maps doc 21 §7's eighteen states onto its eight kinds.
+  - A confirmation uses the `success` kind. One that borrowed `empty` printed «بدون داده» over real data (F-10, `apps/admin-web/test/state-kinds-are-not-borrowed.test.ts`).
+  - Never show a zero total while data is loading (§7.1).
+- **No optimistic financial state.** Show approved, paid, sent, published or dispatched only after the server confirms it (§28 rule 30). The docstring of `apps/admin-web/components/decision-dialog.tsx` explains why.
+- **Add each new `page.tsx` to its app's `tests/a11y/shell.spec.ts` list in the same change.**
+  - `apps/trader-pwa/test/screens-are-swept.test.ts` and `apps/admin-web/test/download-and-sent.test.ts` fail when the sweep never opens a screen. A dynamic route counts by its static prefix.
+  - They also fail when a listed path has lost its page.
+- **What the sweep asserts on every route:**
+  - `lang="fa"` and `dir="rtl"`
+  - a visible `<h1>`
+  - exactly one main landmark
+  - axe with the tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa`
+  - in the trader app only, no horizontal overflow
+
+  Trader runs at Pixel 7 (412px) and again at 320×568, so design trader screens for 320px. Admin runs at Desktop Chrome size.
+- **Each page has exactly one `<main>`.** A screen wraps itself in its app's shell: `TraderShell` (`apps/trader-pwa/components/trader-shell.tsx`) or `AdminShell` (`apps/admin-web/components/admin-shell.tsx`). Both render `ApplicationShell`, which renders the `<main>`, so a page inside a shell renders a `div`. Only standalone pages render their own `<main>`: login, register, recover-password, offline, error, not-found, loading and `states/[kind]`.
+- **Give trader actions at least `min-h-11` (44px).** Doc 21 §5.3 asks for "minimum touch-target sizing" without a number. The sweep's WCAG 2.1 tags contain no target-size rule, so no check catches a small target. Whether 44px or 48px becomes the standard is still open; see the plan.
+- **Keyboard and focus.**
+  - Keep the global `:focus-visible` outline from `globals.css`. Never write `outline-none` without a visible replacement.
+  - Escape closes non-destructive overlays (§5.1).
+  - Enter never fires a financial command without a confirmation step (§5.1).
+- **Icons come from `Icon`** in `@gold/ui` (`ICON_NAMES`). It is `aria-hidden` and `focusable="false"` by default, so an icon-only control must carry its own accessible name, for example `aria-label` on the button.
+- **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally.
+
+## 6. Styling: how it works today
+
+- **Tokens are plain `:root` variables in `packages/config/styles/tokens.css`, with no `@theme` block.**
+  - Classes therefore reach them as arbitrary values: `bg-[var(--surface)]`, `text-[var(--ink-600)]`, `border-[var(--border)]`. There are 657 such classes today.
+  - Until phase 1 of the design-system plan lands, this spelling is correct. Don't invent a second one.
+  - Every token, with the role it plays, is in `references/tokens.md`.
+- **Use only tokens that `tokens.css` defines.**
+  - An undefined `var(--x)` is neither a build error nor a lint error. The declaration becomes invalid when the browser computes it, so a text colour silently inherits, a background goes transparent and a border takes `currentColor`.
+  - Seven undefined names are in use right now, all in `apps/admin-web`: `--muted`, `--danger-600`, `--surface-sunken`, `--accent`, `--on-accent`, `--warning-50` and `--warning-600`.
+  - One visible result: the manual-crop workspace's "create crop" button has no background and looks like plain bold text.
+  - Don't copy these names from a neighbouring line. `references/tokens.md` gives the defined token for each role.
+  - Before finishing, compare the `var(--…)` names in the files you touched against `tokens.css`.
+- **No raw colours.**
+  - No hex or `rgb()` in `className` or `style`.
+  - No Tailwind palette colours. `text-slate-600` in `packages/ui/src/file-upload-panel.tsx` is the one stray.
+  - Plain `text-white` and `bg-white` appear more than 70 times between them. Prefer a token in new code.
+- **Radius names don't mean what Tailwind says.**
+  - `tokens.css` defines `--radius-sm`, `--radius-md` and `--radius-lg` (0.5, 0.875 and 1.25 rem) outside any cascade layer. They override Tailwind's theme variables with the same names.
+  - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.
+  - **`rounded-lg` is rounder than `rounded-xl`.** Choose by the rendered value and match the neighbouring elements.
+  - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards.
+- **Elevation:** use `shadow-[var(--shadow-raised)]`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-[var(--border)]`.
+- **Z-index:** there is no scale yet, though §3.10 asks for one.
+  - `z-40`: the bottom navigation.
+  - `z-50`: the skip link, the update notice and the "more" panel.
+
+  Don't add a new number.
+- **No base components exist yet.**
+  - Of doc 21 §8's components, only `FileUploadPanel` and `SecureFileViewer` exist. The general ones don't: `CommandButton`, `MoneyDisplay`, `StatusBadge`, `ConfirmationDialog`, `PageHeader` and the rest.
+  - `packages/ui` exports only `ApplicationShell`, `BidiText`, `FileUploadPanel`, `Icon`, `Instant`/`formatInstant`, `LoginForm`, `SecureFileViewer` and `StateView`.
+  - The dark primary action is hand-written as 12 different class strings across the two apps. Until a `Button` exists, reuse the closest existing string verbatim rather than writing a 13th. At minimum give it `min-h-11` and `inline-flex items-center justify-center`, plus `disabled:opacity-60` if it can be disabled.
+- **Don't copy the pattern of the three admin dialogs.** `correction-dialog.tsx`, `decision-dialog.tsx` and `mark-sent-dialog.tsx` are inline panels marked `role="dialog" aria-modal="true"`, with no Escape handling and no focus handling. Don't use that pattern for a new overlay; the plan moves these three to native `<dialog>`.
+
+The plan that changes this section is `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md`. **When one of its phases lands, update this section in the same PR.** A skill that describes yesterday's code teaches the next session to undo today's work.
+
+## 7. Before you call a UI change done
+
+1. **Run the chain CI runs**, in WSL `~/golden-app`: `pnpm check`. It covers `validate:static`, `check:public-env`, `openapi:check`, lint, typecheck, test, `test:platform`, build and `test:a11y`. A subset proves things only about that subset.
+2. **Look at the screen.** Check trader at 320px and 412px, and admin at desktop width. The `run` skill can start the app and take screenshots. A passing test is not proof that a screen reads well.
+3. **Keep this skill accurate.** If your change alters a fact stated here (a token, a component or a test), edit this skill in the same change.
