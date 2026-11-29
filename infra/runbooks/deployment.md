@@ -45,10 +45,19 @@ git -C /srv/gold/app checkout main
 git -C /srv/gold/app pull --ff-only origin main
 
 cd /srv/gold/app
-docker compose -f infra/compose/compose.local.yml -f infra/compose/compose.prod.yml build
+docker compose -f infra/compose/compose.local.yml -f infra/compose/compose.prod.yml build --pull --no-cache
 ```
 
 `--ff-only` refuses to merge. A server is not where a merge is resolved.
+
+**`--pull --no-cache` on every build, and it is not optional.** Each Dockerfile runs `apt-get upgrade`
+or `apk upgrade`, so the operating-system packages carry their published fixes — but Docker reuses a
+cached layer whenever the lines before it are unchanged, and then the upgrade does not run at all.
+Measured on 2026-11-28: built with the cache, the backend image carried 17 fixed HIGH and CRITICAL
+Debian advisories that the same commit built without it did not (F-41). CI builds on a fresh runner
+every time, so its image gate never sees the difference; this server is the only place it can
+happen. `--pull` takes the newest build of each pinned base for the same reason. It costs a few
+minutes per deployment.
 
 ---
 

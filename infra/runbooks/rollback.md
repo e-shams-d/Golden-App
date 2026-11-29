@@ -35,11 +35,15 @@ cd /srv/gold/app
 git log --oneline -3                      # note the commit you are leaving
 git checkout <previous-commit>
 
-docker compose -f infra/compose/compose.local.yml -f infra/compose/compose.prod.yml build
+docker compose -f infra/compose/compose.local.yml -f infra/compose/compose.prod.yml build --pull --no-cache
 docker compose -f infra/compose/compose.local.yml -f infra/compose/compose.prod.yml up -d
 ```
 
 Then `deployment.md` section 4: check **both** hosts and open one real page.
+
+**`--pull --no-cache` for the reason `deployment.md` section 2 gives.** Without it the previous commit
+can come back on whatever upgrade layer the cache still holds; with it, the older code comes back on
+today's operating-system fixes, which is the only rollback worth having.
 
 **Write down the commit you rolled back from.** The next person to deploy needs to know that `main`
 contains something that failed, or they will deploy it again.
