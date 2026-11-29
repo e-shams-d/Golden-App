@@ -27,9 +27,10 @@ import { describe, expect, it } from "vitest";
  * safely needs a parser (`accept="image/*"` would open one for a regular expression), and a
  * comment that shows an undefined name is one somebody will copy.
  *
- * **Why it lives here.** It reads both apps, and `@gold/admin-web#test` is the one task turbo
- * never replays from its cache (`gates-are-not-replayed.test.ts`). Beside `tokens.css`, a change
- * confined to an app would have replayed the old green result.
+ * **Why it lives here.** It reads both apps, so it has to run where turbo never replays an old
+ * result from its cache. This app's test task is such a place (`gates-are-not-replayed.test.ts`);
+ * when this was written, `packages/config`'s was not, so beside `tokens.css` a change confined to
+ * an app would have replayed the old green result.
  *
  * Covers: phase 0 of `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md`.
  */

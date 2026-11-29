@@ -88,8 +88,8 @@ Phases 0–2 can proceed without the decisions below. Phase 0 fixes defects towa
 
 **Done on 2026-11-29**, with two changes from what was first written here:
 - **The gate's home.** It is `apps/admin-web/test/tokens-are-defined.test.ts`, not a file in `packages/config/test/`.
-  - The gate reads both apps. `@gold/admin-web#test` is the one task that turbo never replays from its cache (`gates-are-not-replayed.test.ts`).
-  - In `packages/config`, a change confined to an app would have replayed the old green result locally.
+  - The gate reads both apps, so it has to run where turbo never replays an old result from its cache. Admin-web's test task is such a place (`gates-are-not-replayed.test.ts`).
+  - When phase 0 was written, `packages/config`'s test task was not. There, a change confined to an app would have replayed the old green result locally.
 - **The current-item mark.** It gained a `--gold-500` border; see decision 1.
 
 - **A gate.** Every `var(--name)` that UI source reads must be declared in `tokens.css`.
