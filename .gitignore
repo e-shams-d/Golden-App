@@ -60,4 +60,10 @@ Thumbs.db
 
 # Claude Code local permission allowlist. Machine-specific absolute paths, so it
 # is local state rather than shared project configuration.
-/.claude/
+#
+# Project skills are the exception: `.claude/skills/` holds guidance every session in
+# this repository should read (the UI rules in `gold-ui`), so it is tracked. The
+# directory pattern became `/*` because git cannot re-include a path inside an
+# ignored directory, only inside a directory whose contents are ignored.
+/.claude/*
+!/.claude/skills/

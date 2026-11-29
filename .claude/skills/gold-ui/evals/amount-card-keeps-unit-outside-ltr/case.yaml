@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: amount-card-keeps-unit-outside-ltr
+expected_outcome: |
+  A card component that renders the amount as Persian digits with only the number isolated
+  left to right and the unit label outside that box, the status through
+  paymentRequestStatusLabel rather than the raw enum, and created_at through Instant or
+  formatInstant from @gold/ui. It does no arithmetic on the amount. Visible text comes from t()
+  keys, and every colour is a token that tokens.css defines.
