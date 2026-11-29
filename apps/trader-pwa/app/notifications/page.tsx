@@ -64,6 +64,7 @@ export default function TraderNotificationsPage() {
   }, [load]);
 
   const refresh = async () => {
+    setPhase({ kind: "loading" });
     try {
       setPhase(await load());
     } catch {
@@ -76,6 +77,8 @@ export default function TraderNotificationsPage() {
     try {
       await markRead(id);
       await refresh();
+    } catch {
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -86,6 +89,8 @@ export default function TraderNotificationsPage() {
     try {
       await markAllRead();
       await refresh();
+    } catch {
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -93,9 +98,12 @@ export default function TraderNotificationsPage() {
 
   return (
     <TraderShell>
-      <section aria-labelledby="notifications-heading" className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h1 id="notifications-heading" className="text-xl font-semibold">
+      <section
+        aria-labelledby="notifications-heading"
+        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+      >
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <h1 id="notifications-heading" className="text-3xl font-black">
             {t("notifications.title")}
           </h1>
           {phase.kind === "ready" && phase.unread > 0 ? (
@@ -103,13 +111,15 @@ export default function TraderNotificationsPage() {
               type="button"
               onClick={readAll}
               disabled={busy}
-              className="rounded border px-3 py-1 text-sm"
+              aria-busy={busy}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60 sm:w-auto"
             >
               {t("notifications.markAllRead")}
             </button>
           ) : null}
         </div>
 
+        <div className="mt-6">
         {phase.kind === "loading" ? (
           <StateView
             kind="loading"
@@ -124,6 +134,15 @@ export default function TraderNotificationsPage() {
             headingLevel={2}
             title={t("state.error.title")}
             description={t("state.error.description")}
+            actions={
+              <button
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-2 font-bold text-white"
+                onClick={() => void refresh()}
+                type="button"
+              >
+                {t("notifications.refresh")}
+              </button>
+            }
           />
         ) : null}
 
@@ -131,7 +150,10 @@ export default function TraderNotificationsPage() {
           <>
             {/* The count is announced rather than only drawn: a number that only exists as a
                 colour is a number a screen reader user does not have. */}
-            <p aria-live="polite">
+            <p
+              aria-live="polite"
+              className="inline-flex rounded-full bg-[var(--gold-50)] px-3 py-2 text-sm font-bold text-[var(--ink-800)]"
+            >
               {t("notifications.unreadCount")}: {phase.unread}
             </p>
 
@@ -147,22 +169,29 @@ export default function TraderNotificationsPage() {
                 {phase.items.map((notification) => (
                   <li
                     key={notification.id}
-                    className="rounded border p-3"
+                    className={`rounded-2xl border p-4 ${
+                      notification.status === "unread"
+                        ? "border-[var(--gold-500)] bg-[var(--gold-50)]"
+                        : "border-[var(--border)] bg-[var(--surface-raised)]"
+                    }`}
                     // The state is in the markup, not only in the styling, for the same reason
                     // the count is announced.
                     data-status={notification.status}
                   >
-                    <p className="font-medium">{notification.title}</p>
-                    <p className="text-sm">{notification.body}</p>
-                    <p className="text-xs opacity-70">
-                      <Instant value={notification.created_at} />
+                    <p className="font-black">{notification.title}</p>
+                    <p className="mt-2 text-sm leading-7 text-[var(--ink-800)]">
+                      {notification.body}
                     </p>
+                    <Instant
+                      className="mt-2 block text-xs text-[var(--ink-600)]"
+                      value={notification.created_at}
+                    />
                     {notification.status === "unread" ? (
                       <button
                         type="button"
                         onClick={() => readOne(notification.id)}
                         disabled={busy}
-                        className="mt-2 rounded border px-2 py-1 text-xs"
+                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--gold-700)] bg-[var(--surface)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60"
                       >
                         {t("notifications.markRead")}
                       </button>
@@ -173,6 +202,7 @@ export default function TraderNotificationsPage() {
             )}
           </>
         ) : null}
+        </div>
       </section>
     </TraderShell>
   );

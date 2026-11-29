@@ -4,13 +4,20 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="p-[var(--space-page)]">
+    <main className="trader-standalone-page">
       <StateView
-        actions={<Link href="/">{t("common.backToHome")}</Link>}
-        description={t("state.empty.description")}
+        actions={
+          <Link
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-3 font-bold text-white"
+            href="/"
+          >
+            {t("common.backToHome")}
+          </Link>
+        }
+        description={t("notFound.description")}
         kind="empty"
-        title={t("state.empty.title")}
+        title={t("notFound.title")}
       />
-    </div>
+    </main>
   );
 }

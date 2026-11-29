@@ -50,6 +50,22 @@ export type ApplicationShellProps = Readonly<{
   children: ReactNode;
   headerContext?: ReactNode;
   skipToContentLabel: string;
+  /**
+   * The pathname currently being shown, when the host application has one available.
+   *
+   * Optional so this shared, framework-agnostic component stays usable in server-rendered
+   * tests and by the admin application without importing a router. When supplied, the
+   * matching destination receives both a visible selected state and `aria-current="page"`.
+   */
+  currentPath?: string;
+  /**
+   * Label for the trader navigation's overflow control.
+   *
+   * Supplying it opts a trader with more than five destinations into four primary actions
+   * plus an accessible overflow list. Keeping the opt-in explicit avoids baking one locale
+   * into this shared package and leaves existing callers unchanged.
+   */
+  moreNavigationLabel?: string;
 }>;
 
 export function ApplicationShell({
@@ -60,27 +76,71 @@ export function ApplicationShell({
   children,
   headerContext,
   skipToContentLabel,
+  currentPath,
+  moreNavigationLabel,
 }: ApplicationShellProps) {
   const isTrader = variant === "trader";
+  const hasTraderNavigation = isTrader && navigation.length > 0;
+  const usesOverflowNavigation =
+    hasTraderNavigation && moreNavigationLabel !== undefined && navigation.length > 5;
+  const primaryNavigation = usesOverflowNavigation ? navigation.slice(0, 4) : navigation;
+  const overflowNavigation = usesOverflowNavigation ? navigation.slice(4) : [];
+  const overflowContainsCurrent = overflowNavigation.some((item) =>
+    isCurrentNavigationItem(item.href, currentPath),
+  );
 
   return (
     <div className="min-h-dvh bg-[var(--surface-subtle)] text-[var(--ink-950)]">
       <a
-        className="fixed start-4 top-3 z-50 -translate-y-24 rounded-lg bg-[var(--ink-950)] px-4 py-2 text-white focus:translate-y-0"
+        className={
+          isTrader
+            ? "trader-skip-link fixed z-50 -translate-y-24 rounded-lg bg-[var(--ink-950)] px-4 py-2 text-white focus:translate-y-0"
+            : "fixed start-4 top-3 z-50 -translate-y-24 rounded-lg bg-[var(--ink-950)] px-4 py-2 text-white focus:translate-y-0"
+        }
         href="#main-content"
       >
         {skipToContentLabel}
       </a>
-      <header className="border-b border-[var(--border)] bg-[var(--surface)] px-[var(--space-page)] py-4">
-        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-4">
-          <p className="text-lg font-black">{appName}</p>
-          {headerContext ? <div className="text-sm text-[var(--ink-600)]">{headerContext}</div> : null}
+      <header
+        className={
+          isTrader
+            ? "trader-shell-header border-b border-[var(--border)] bg-[var(--surface)]"
+            : "border-b border-[var(--border)] bg-[var(--surface)] px-[var(--space-page)] py-4"
+        }
+      >
+        <div
+          className={
+            isTrader
+              ? "mx-auto flex max-w-3xl items-center justify-between gap-3"
+              : "mx-auto flex max-w-screen-2xl items-center justify-between gap-4"
+          }
+        >
+          <p
+            className={
+              isTrader
+                ? "min-w-0 flex-1 text-base leading-6 font-black sm:text-lg"
+                : "text-lg font-black"
+            }
+          >
+            {appName}
+          </p>
+          {headerContext ? (
+            <div
+              className={
+                isTrader
+                  ? "trader-shell-header-context shrink-0 text-sm text-[var(--ink-600)]"
+                  : "text-sm text-[var(--ink-600)]"
+              }
+            >
+              {headerContext}
+            </div>
+          ) : null}
         </div>
       </header>
       <div
         className={
           isTrader
-            ? "mx-auto max-w-3xl pb-24"
+            ? "mx-auto max-w-3xl"
             : "mx-auto grid max-w-screen-2xl gap-0 lg:grid-cols-[17rem_1fr]"
         }
       >
@@ -104,30 +164,98 @@ export function ApplicationShell({
             </ul>
           </nav>
         ) : null}
-        <main className="p-[var(--space-page)]" id="main-content" tabIndex={-1}>
+        <main
+          className={
+            isTrader
+              ? `trader-shell-main ${
+                  !hasTraderNavigation
+                    ? "trader-shell-main--without-navigation"
+                    : usesOverflowNavigation
+                      ? "trader-shell-main--compact-navigation"
+                      : ""
+                }`
+              : "p-[var(--space-page)]"
+          }
+          id="main-content"
+          tabIndex={-1}
+        >
           {children}
         </main>
       </div>
-      {isTrader ? (
+      {hasTraderNavigation ? (
         <nav
           aria-label={navigationLabel}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] px-2 py-2"
+          className="trader-bottom-navigation fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]"
         >
-          <ul className="mx-auto flex max-w-3xl items-stretch justify-around gap-1">
-            {navigation.map((item) => (
-              <li key={item.href}>
-                <a
-                  className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 text-center text-xs font-bold hover:bg-[var(--gold-50)] focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
-                  href={item.href}
-                >
-                  {item.icon ? <Icon name={item.icon} size={22} /> : null}
-                  <span>{item.label}</span>
-                </a>
+          <ul
+            className={`trader-bottom-navigation-list mx-auto max-w-3xl ${
+              usesOverflowNavigation ? "trader-bottom-navigation-list--compact" : ""
+            }`}
+          >
+            {primaryNavigation.map((item) => {
+              const isCurrent = isCurrentNavigationItem(item.href, currentPath);
+              return (
+                <li className="min-w-0" key={item.href}>
+                  <a
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-[var(--gold-50)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] ${
+                      isCurrent ? "trader-bottom-navigation-link--current" : ""
+                    }`}
+                    href={item.href}
+                  >
+                    {item.icon ? <Icon name={item.icon} size={22} /> : null}
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+            {usesOverflowNavigation ? (
+              <li className="min-w-0">
+                <details className="trader-navigation-more h-full">
+                  <summary
+                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-[var(--gold-50)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] ${
+                      overflowContainsCurrent ? "trader-bottom-navigation-link--current" : ""
+                    }`}
+                  >
+                    <span aria-hidden="true" className="text-xl leading-[1.1] tracking-widest">
+                      •••
+                    </span>
+                    <span>{moreNavigationLabel}</span>
+                  </summary>
+                  <div className="trader-navigation-more-panel">
+                    <ul className="grid grid-cols-2 gap-2">
+                      {overflowNavigation.map((item) => {
+                        const isCurrent = isCurrentNavigationItem(item.href, currentPath);
+                        return (
+                          <li key={item.href}>
+                            <a
+                              aria-current={isCurrent ? "page" : undefined}
+                              className={`trader-navigation-more-link flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-[var(--focus)] ${
+                                isCurrent ? "trader-navigation-more-link--current" : ""
+                              }`}
+                              href={item.href}
+                            >
+                              {item.icon ? <Icon name={item.icon} size={20} /> : null}
+                              <span>{item.label}</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </details>
               </li>
-            ))}
+            ) : null}
           </ul>
         </nav>
       ) : null}
     </div>
   );
+}
+
+/** Root destinations must not appear selected on every route; sections own their descendants. */
+function isCurrentNavigationItem(href: string, currentPath: string | undefined): boolean {
+  if (currentPath === undefined) return false;
+  if (href === "/") return currentPath === href;
+  return currentPath === href || currentPath.startsWith(`${href}/`);
 }

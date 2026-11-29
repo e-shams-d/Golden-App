@@ -126,8 +126,10 @@ export default function TraderRequestsPage() {
                           </dt>
                           {/* Persian digits for a quantity a person reads, and the unit
                               beside it. `amountForDisplay` chose which pair to show and did
-                              no arithmetic; this only renders it. */}
-                          <dd className="font-bold" dir="ltr">
+                              no arithmetic; this only renders it. Right-to-left, not
+                              `dir="ltr"`: in a left-to-right box the unit lands on the
+                              number's right and the pair reads "تومان ۱۲۰". */}
+                          <dd className="font-bold">
                             {toPersianDigits(amount.value)} {unitLabel(amount.unit)}
                           </dd>
                         </div>

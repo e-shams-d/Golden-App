@@ -37,6 +37,7 @@ const paths = [
   // most likely to be built without a heading or a live region.
   "/requests",
   "/requests/new",
+  "/requests/00000000-0000-4000-8000-000000000001",
   "/beneficiaries",
   // M11 Screens slice 1. The notification list, in the sweep from the moment it exists.
   //
@@ -99,6 +100,18 @@ for (const path of paths) {
       `${path} renders ${mains} main landmarks; the shell in packages/ui already provides ` +
         "the one, so a page inside it should render a div",
     ).toBe(1);
+
+    // Reflow is part of the trader contract. Axe cannot report a page whose long identifier or
+    // card makes the document wider than a small phone, so assert the rendered geometry too.
+    // The `small-mobile-chromium` project in `playwright.config.ts` is what puts this at 320px.
+    const { documentWidth, viewportWidth } = await page.evaluate(() => ({
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    expect(
+      documentWidth,
+      `${path} is ${documentWidth}px wide in a ${viewportWidth}px viewport, so it scrolls sideways`,
+    ).toBeLessThanOrEqual(viewportWidth);
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

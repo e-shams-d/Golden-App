@@ -1,6 +1,12 @@
 "use client";
 
-import { t } from "@gold/localization";
+import {
+  goldOrderStatusLabel,
+  goldWeightUnitLabel,
+  normalizeDigits,
+  t,
+  toPersianDigits,
+} from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -29,6 +35,11 @@ type Phase =
   | { readonly kind: "ready"; readonly orders: readonly GoldOrder[] }
   | { readonly kind: "failed" };
 
+type Feedback = Readonly<{
+  kind: "success" | "warning" | "error";
+  message: string;
+}>;
+
 // **`MITHQAL`, not `KILOGRAM`.** `db/models/gold_sale.py:106` approves `GRAM` and
 // `MITHQAL` and nothing else, and the comment above it records why: mithqal is the
 // traditional Iranian measure gold is quoted in, and an early draft of that list invented
@@ -39,12 +50,15 @@ type Phase =
 //
 // `tests/backend/test_weight_units_agree.py` compares the two lists, because writing an
 // enumeration in two languages is what let half of one fix land.
+//
+// The machine values stay on the wire; `goldWeightUnitLabel` names them in Persian at the
+// boundary, so a trader never reads `MITHQAL` as a code.
 const UNITS = ["GRAM", "MITHQAL"] as const;
 
 export default function TraderGoldOrdersPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Feedback | null>(null);
 
   const [goldType, setGoldType] = useState("");
   const [weight, setWeight] = useState("");
@@ -73,16 +87,26 @@ export default function TraderGoldOrdersPage() {
         goldType,
         // The string as typed. Parsing it to a number here would round a weight the person
         // entered to three decimal places, which is the thing the string type exists to prevent.
-        goldWeight: weight,
+        goldWeight: normalizeDigits(weight),
         weightUnit: unit,
-        goldPurity: purity,
+        goldPurity: normalizeDigits(purity),
       });
-      setGoldType("");
-      setWeight("");
-      setPurity("");
+    } catch {
+      setNotice({ kind: "error", message: t("gold.createFailed") });
+      setBusy(false);
+      return;
+    }
+
+    setGoldType("");
+    setWeight("");
+    setPurity("");
+    setNotice({ kind: "success", message: t("gold.created") });
+    try {
       setPhase(await load());
     } catch {
-      setNotice(t("gold.createFailed"));
+      // The create already committed. Calling this a create failure would invite a duplicate.
+      setNotice({ kind: "warning", message: t("gold.createdRefreshFailed") });
+      setPhase({ kind: "failed" });
     } finally {
       setBusy(false);
     }
@@ -90,93 +114,122 @@ export default function TraderGoldOrdersPage() {
 
   return (
     <TraderShell>
-      <section aria-labelledby="gold-heading" className="space-y-6">
-        <h1 className="text-xl font-semibold" id="gold-heading">
+      <section
+        aria-labelledby="gold-heading"
+        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+      >
+        <h1 className="text-3xl font-black" id="gold-heading">
           {t("gold.listTitle")}
         </h1>
+        <p className="mt-3 leading-8 text-[var(--ink-600)]">{t("gold.listDescription")}</p>
 
         <form
           aria-labelledby="new-order-heading"
-          className="space-y-3 rounded border p-4"
+          className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 sm:p-5"
           onSubmit={(event) => {
             event.preventDefault();
             void file();
           }}
         >
-          <h2 className="font-semibold" id="new-order-heading">
+          <h2 className="text-xl font-black" id="new-order-heading">
             {t("gold.createTitle")}
           </h2>
-          <p className="text-sm">{t("gold.createExplains")}</p>
+          <p className="mt-2 text-sm leading-7 text-[var(--ink-600)]">
+            {t("gold.createExplains")}
+          </p>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("gold.type")}</span>
-            <span className="text-xs opacity-80" id="gold-type-hint">
-              {t("gold.typeHint")}
-            </span>
-            <input
-              aria-describedby="gold-type-hint"
-              className="rounded border px-2 py-1"
-              disabled={busy}
-              onChange={(event) => setGoldType(event.target.value)}
-              required
-              value={goldType}
-            />
-          </label>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="flex flex-col gap-2">
+              <span className="font-bold">{t("gold.type")}</span>
+              <span className="text-sm text-[var(--ink-600)]" id="gold-type-hint">
+                {t("gold.typeHint")}
+              </span>
+              <input
+                aria-describedby="gold-type-hint"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                disabled={busy}
+                onChange={(event) => setGoldType(event.target.value)}
+                required
+                value={goldType}
+              />
+            </label>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("gold.weight")}</span>
-            <span className="text-xs opacity-80" id="gold-weight-hint">
-              {t("gold.weightHint")}
-            </span>
-            <input
-              aria-describedby="gold-weight-hint"
-              className="rounded border px-2 py-1"
-              disabled={busy}
-              inputMode="decimal"
-              onChange={(event) => setWeight(event.target.value)}
-              required
-              value={weight}
-            />
-          </label>
+            <label className="flex flex-col gap-2">
+              <span className="font-bold">{t("gold.purity")}</span>
+              <input
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                dir="ltr"
+                disabled={busy}
+                inputMode="decimal"
+                onChange={(event) => setPurity(event.target.value)}
+                required
+                value={purity}
+              />
+            </label>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("gold.unit")}</span>
-            <select
-              className="rounded border px-2 py-1"
-              disabled={busy}
-              onChange={(event) => setUnit(event.target.value)}
-              value={unit}
-            >
-              {UNITS.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
+            <label className="flex flex-col gap-2">
+              <span className="font-bold">{t("gold.weight")}</span>
+              <span className="text-sm text-[var(--ink-600)]" id="gold-weight-hint">
+                {t("gold.weightHint")}
+              </span>
+              <input
+                aria-describedby="gold-weight-hint"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                dir="ltr"
+                disabled={busy}
+                inputMode="decimal"
+                onChange={(event) => setWeight(event.target.value)}
+                required
+                value={weight}
+              />
+            </label>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("gold.purity")}</span>
-            <input
-              className="rounded border px-2 py-1"
-              disabled={busy}
-              onChange={(event) => setPurity(event.target.value)}
-              required
-              value={purity}
-            />
-          </label>
+            <label className="flex flex-col gap-2 self-end">
+              <span className="font-bold">{t("gold.unit")}</span>
+              <select
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                disabled={busy}
+                onChange={(event) => setUnit(event.target.value)}
+                value={unit}
+              >
+                {UNITS.map((value) => (
+                  <option key={value} value={value}>
+                    {goldWeightUnitLabel(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
-              {notice}
+            <p
+              aria-live={notice.kind === "error" ? "assertive" : "polite"}
+              className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
+                notice.kind === "error"
+                  ? "border-[var(--danger-500)] bg-[var(--danger-50)] text-[var(--danger-700)]"
+                  : notice.kind === "warning"
+                    ? "border-[var(--warning)] bg-[var(--gold-50)] text-[var(--warning)]"
+                    : "border-[var(--success)] bg-[var(--surface)] text-[var(--success)]"
+              }`}
+              role={notice.kind === "error" ? "alert" : "status"}
+            >
+              {notice.message}
             </p>
           ) : null}
 
-          <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
-            {t("gold.create")}
+          <button
+            aria-busy={busy}
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+            disabled={busy}
+            type="submit"
+          >
+            {busy ? t("gold.creating") : t("gold.create")}
           </button>
         </form>
 
+        <div className="mt-8">
+          <h2 className="text-xl font-black">{t("gold.ordersHeading")}</h2>
+          <div className="mt-4">
         {phase.kind === "loading" ? (
           <StateView
             description={t("state.loading.description")}
@@ -204,40 +257,88 @@ export default function TraderGoldOrdersPage() {
               title={t("gold.listEmptyTitle")}
             />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <ul className="space-y-3 sm:hidden">
+                {phase.orders.map((order) => (
+                  <li
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4"
+                    data-status={order.status}
+                    key={order.id}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm text-[var(--ink-600)]">{t("gold.orderNumber")}</p>
+                        <p className="mt-1 font-black">
+                          <BidiText>{order.order_number}</BidiText>
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-[var(--gold-50)] px-3 py-1 text-xs font-bold">
+                        {goldOrderStatusLabel(order.status)}
+                      </span>
+                    </div>
+                    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <dt className="text-[var(--ink-600)]">{t("gold.weight")}</dt>
+                        {/* No `dir="ltr"` around a number and its Persian unit: in a left-to-right
+                            box the unit lands on the number's right and the pair reads "گرم ۱۲".
+                            Persian digits keep their own order inside right-to-left text. */}
+                        <dd className="mt-1 font-bold">
+                          {toPersianDigits(order.gold_weight)} {goldWeightUnitLabel(order.weight_unit)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[var(--ink-600)]">{t("gold.expectedAmount")}</dt>
+                        <dd className="mt-1 font-bold">
+                          {order.expected_amount_irr === null
+                            ? t("gold.notPricedYet")
+                            : toPersianDigits(order.expected_amount_irr)}
+                        </dd>
+                      </div>
+                    </dl>
+                    <Link
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--gold-700)] px-4 font-bold text-[var(--gold-700)]"
+                      href={`/gold-orders/${order.id}`}
+                    >
+                      {t("gold.open")}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-start text-sm">
                 <thead>
-                  <tr>
-                    <th scope="col">{t("gold.orderNumber")}</th>
-                    <th scope="col">{t("gold.status")}</th>
-                    <th scope="col">{t("gold.weight")}</th>
-                    <th scope="col">{t("gold.expectedAmount")}</th>
+                  <tr className="border-b border-[var(--border)] text-[var(--ink-600)]">
+                    <th className="p-3 text-start" scope="col">{t("gold.orderNumber")}</th>
+                    <th className="p-3 text-start" scope="col">{t("gold.status")}</th>
+                    <th className="p-3 text-start" scope="col">{t("gold.weight")}</th>
+                    <th className="p-3 text-start" scope="col">{t("gold.expectedAmount")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {phase.orders.map((order) => (
-                    <tr data-status={order.status} key={order.id}>
-                      <td>
-                        <Link href={`/gold-orders/${order.id}`}>
+                    <tr className="border-b border-[var(--border)]" data-status={order.status} key={order.id}>
+                      <td className="p-3 font-bold">
+                        <Link className="underline" href={`/gold-orders/${order.id}`}>
                           <BidiText>{order.order_number}</BidiText>
                         </Link>
                       </td>
-                      <td>
-                        <BidiText>{order.status}</BidiText>
+                      <td className="p-3">
+                        {goldOrderStatusLabel(order.status)}
                       </td>
-                      <td>
-                        {/* The weight as the server holds it — a string, never re-formatted. */}
-                        <BidiText>
-                          {order.gold_weight} {order.weight_unit}
-                        </BidiText>
+                      <td className="p-3">
+                        {/* The weight as the server holds it — a string, never re-formatted. Only
+                            the number is isolated: the unit inside the isolate would read
+                            backwards (see the card above). */}
+                        <BidiText>{toPersianDigits(order.gold_weight)}</BidiText>{" "}
+                        {goldWeightUnitLabel(order.weight_unit)}
                       </td>
-                      <td>
+                      <td className="p-3">
                         {/* `null` is "not yet priced", which is not zero. Rendering 0 would tell a
                             trader the centre had quoted them nothing. */}
                         {order.expected_amount_irr === null ? (
                           <span>{t("gold.notPricedYet")}</span>
                         ) : (
-                          <BidiText>{order.expected_amount_irr}</BidiText>
+                          <BidiText>{toPersianDigits(order.expected_amount_irr)}</BidiText>
                         )}
                       </td>
                     </tr>
@@ -245,8 +346,11 @@ export default function TraderGoldOrdersPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )
         ) : null}
+          </div>
+        </div>
       </section>
     </TraderShell>
   );

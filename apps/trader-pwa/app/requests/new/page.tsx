@@ -100,7 +100,7 @@ export default function NewTraderRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+            className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7 text-[var(--danger-700)]"
             role="alert"
           >
             {notice}
@@ -130,7 +130,7 @@ export default function NewTraderRequestPage() {
             headingLevel={2}
             actions={
               <Link
-                className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
+                className="inline-flex min-h-11 items-center rounded-xl bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
                 href="/beneficiaries"
               >
                 {t("trader.newRequest.addBeneficiary")}
@@ -153,7 +153,8 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.beneficiary")}</span>
               <select
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                disabled={busy}
                 onChange={(event) => setBeneficiaryId(event.target.value)}
                 required
                 value={beneficiaryId}
@@ -161,7 +162,7 @@ export default function NewTraderRequestPage() {
                 <option value="">—</option>
                 {phase.beneficiaries.map((one) => (
                   <option key={one.id} value={one.id}>
-                    {one.full_name}
+                    {one.full_name} — •••• {one.iban.slice(-4)}
                   </option>
                 ))}
               </select>
@@ -170,16 +171,17 @@ export default function NewTraderRequestPage() {
               </span>
             </label>
 
-            <div className="flex flex-wrap items-end gap-4">
-              <label className="flex flex-1 flex-col gap-2">
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <label className="flex min-w-0 flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.amount")}</span>
                 {/* `inputMode="numeric"` rather than `type="number"`: a number input
                     rejects Persian digits outright, and these amounts are longer than a
                     float can carry without rounding. The value stays a string all the way
                     to the wire. */}
                 <input
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                   dir="ltr"
+                  disabled={busy}
                   inputMode="numeric"
                   onChange={(event) => setValue(event.target.value)}
                   required
@@ -191,7 +193,8 @@ export default function NewTraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.unit")}</span>
                 <select
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  disabled={busy}
                   onChange={(event) => setUnit(event.target.value as AmountUnit)}
                   value={unit}
                 >
@@ -204,7 +207,8 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.note")}</span>
               <textarea
-                className="rounded-lg border border-[var(--border)] px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                disabled={busy}
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
                 value={description}
@@ -213,7 +217,8 @@ export default function NewTraderRequestPage() {
 
             <div>
               <button
-                className="rounded-lg bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60"
+                aria-busy={busy}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
                 disabled={busy || !beneficiaryId}
                 type="submit"
               >

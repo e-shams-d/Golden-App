@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -81,6 +81,136 @@ type Phase =
   | { readonly kind: "absent" }
   | { readonly kind: "failed" };
 
+type PublishedAttempt = Readonly<{
+  attemptNumber: string;
+  status: string;
+  amountIrr: string;
+  bankName: string | null;
+  trackingNumber: string | null;
+}>;
+
+function payloadString(payload: Readonly<Record<string, unknown>>, key: string): string | null {
+  const value = payload[key];
+  return typeof value === "string" ? value : null;
+}
+
+function publishedAttempts(payload: Readonly<Record<string, unknown>>): readonly PublishedAttempt[] {
+  const value = payload.attempts;
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((candidate) => {
+    if (candidate === null || typeof candidate !== "object") return [];
+    const row = candidate as Readonly<Record<string, unknown>>;
+    const status = typeof row.status === "string" ? row.status : null;
+    const amountIrr = typeof row.amount_irr === "string" ? row.amount_irr : null;
+    const attemptNumber =
+      typeof row.attempt_number === "string" || typeof row.attempt_number === "number"
+        ? String(row.attempt_number)
+        : null;
+    if (status === null || amountIrr === null || attemptNumber === null) return [];
+    return [
+      {
+        attemptNumber,
+        status,
+        amountIrr,
+        bankName: typeof row.bank_name === "string" ? row.bank_name : null,
+        trackingNumber:
+          typeof row.bank_tracking_number === "string" ? row.bank_tracking_number : null,
+      },
+    ];
+  });
+}
+
+function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, unknown>> }>) {
+  const requestNumber = payloadString(payload, "request_number");
+  const beneficiaryName = payloadString(payload, "beneficiary_name");
+  const beneficiaryIban = payloadString(payload, "beneficiary_iban_masked");
+  const amountIrr = payloadString(payload, "amount_irr");
+  const paidTotalIrr = payloadString(payload, "paid_total_irr");
+  const attempts = publishedAttempts(payload);
+
+  return (
+    <section aria-labelledby="payment-summary-heading" className="mt-6">
+      <h2 className="text-xl font-black" id="payment-summary-heading">
+        {t("result.paymentSummary")}
+      </h2>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        {requestNumber !== null ? (
+          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+            <dt className="text-sm text-[var(--ink-600)]">{t("result.requestNumber")}</dt>
+            <dd className="mt-1 font-black" dir="ltr">{requestNumber}</dd>
+          </div>
+        ) : null}
+        {beneficiaryName !== null ? (
+          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+            <dt className="text-sm text-[var(--ink-600)]">{t("result.beneficiary")}</dt>
+            <dd className="mt-1 break-words font-black">{beneficiaryName}</dd>
+          </div>
+        ) : null}
+        {beneficiaryIban !== null ? (
+          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+            <dt className="text-sm text-[var(--ink-600)]">{t("result.destinationIban")}</dt>
+            <dd className="mt-1 break-all font-mono font-bold" dir="ltr">{beneficiaryIban}</dd>
+          </div>
+        ) : null}
+        {amountIrr !== null ? (
+          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
+            <dt className="text-sm text-[var(--ink-600)]">{t("result.requestedAmount")}</dt>
+            <dd className="mt-1 font-black" dir="ltr">{toPersianDigits(amountIrr)}</dd>
+          </div>
+        ) : null}
+        {paidTotalIrr !== null ? (
+          <div className="rounded-2xl border border-[var(--success)] bg-[var(--surface-raised)] p-4 sm:col-span-2">
+            <dt className="text-sm text-[var(--ink-600)]">{t("result.paidAmount")}</dt>
+            <dd className="mt-1 text-xl font-black text-[var(--success)]" dir="ltr">
+              {toPersianDigits(paidTotalIrr)}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+
+      {attempts.length > 0 ? (
+        <div className="mt-6">
+          <h3 className="font-black">{t("result.transferAttempts")}</h3>
+          <ul className="mt-3 space-y-3">
+            {attempts.map((attempt) => (
+              <li
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4"
+                key={`${attempt.attemptNumber}-${attempt.status}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-black">
+                    {t("attempt.number")} {toPersianDigits(attempt.attemptNumber)}
+                  </span>
+                  <span className="rounded-full bg-[var(--gold-50)] px-3 py-1 text-xs font-bold">
+                    {attempt.status === "paid" ? t("result.attemptPaid") : t("result.attemptFailed")}
+                  </span>
+                </div>
+                {/* Right-to-left, like the sentence it is: inside `dir="ltr"` the unit lands on
+                    the number's right and the amount reads "ریال ۱۲۰". The published attempts are
+                    only ever `paid` or `failed` (`REPORTABLE_ATTEMPT_STATUSES`), which is why the
+                    badge above has two words and no third. */}
+                <p className="mt-3 font-bold">
+                  {toPersianDigits(attempt.amountIrr)} {t("money.unit.IRR")}
+                </p>
+                {attempt.bankName !== null ? (
+                  <p className="mt-2 text-sm text-[var(--ink-600)]">
+                    {t("result.bank")}: {attempt.bankName}
+                  </p>
+                ) : null}
+                {attempt.trackingNumber !== null ? (
+                  <p className="mt-1 break-all text-sm text-[var(--ink-600)]">
+                    {t("result.trackingNumber")}: <BidiText>{attempt.trackingNumber}</BidiText>
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export default function TraderResultPage() {
   const parameters = useParams<{ requestId: string }>();
   const requestId = typeof parameters.requestId === "string" ? parameters.requestId : "";
@@ -101,11 +231,14 @@ export default function TraderResultPage() {
       try {
         const publication = await readPublication(requestId, signal);
         return { kind: "ready", publication, detail, ifMatch };
-      } catch {
+      } catch (error) {
         // A request with no published result answers 404, and so does another trader's request.
         // Both are "there is nothing here for you", which is the only thing this screen can
         // honestly say — distinguishing them would confirm somebody else's request exists.
-        return { kind: "absent" };
+        if ((error as { status?: number }).status === 404) return { kind: "absent" };
+        // Connectivity, authentication, and server failures are not evidence that no result
+        // exists. Let the outer load handler render the truthful retryable error state.
+        throw error;
       }
     },
     [requestId],
@@ -170,12 +303,18 @@ export default function TraderResultPage() {
 
   return (
     <TraderShell>
-      <section aria-labelledby="result-heading" className="space-y-4">
+      <section
+        aria-labelledby="result-heading"
+        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="result-heading">
+          <h1 className="text-3xl font-black" id="result-heading">
             {t("result.title")}
           </h1>
-          <Link className="rounded border px-3 py-1 text-sm" href={`/requests/${requestId}`}>
+          <Link
+            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-bold"
+            href={`/requests/${requestId}`}
+          >
             {t("result.backToRequest")}
           </Link>
         </div>
@@ -209,7 +348,13 @@ export default function TraderResultPage() {
 
         {phase.kind === "ready" ? (
           <>
-            <dl className="grid gap-3 sm:grid-cols-2">
+            <ResultSummary payload={phase.publication.summary_payload} />
+
+            <details className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4">
+              <summary className="min-h-11 cursor-pointer font-bold">
+                {t("result.technicalDetails")}
+              </summary>
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
                 <dt className="text-sm font-medium">{t("result.publishedAt")}</dt>
                 <dd>
@@ -222,9 +367,7 @@ export default function TraderResultPage() {
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("result.requestStatus")}</dt>
-                <dd>
-                  <BidiText>{phase.publication.request_status}</BidiText>
-                </dd>
+                <dd>{paymentRequestStatusLabel(phase.publication.request_status)}</dd>
               </div>
               <div>
                 {/* The content hash, shown rather than hidden. It is what makes a downloaded card
@@ -236,6 +379,7 @@ export default function TraderResultPage() {
                 </dd>
               </div>
             </dl>
+            </details>
 
             {/*
               A version above 1 means the centre corrected a result this trader may already have
@@ -243,27 +387,27 @@ export default function TraderResultPage() {
               the trader their active publication only.
             */}
             {phase.publication.publication_version > 1 ? (
-              <p className="rounded border p-3 text-sm">{t("result.corrected")}</p>
+              <p className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 text-sm leading-7">{t("result.corrected")}</p>
             ) : null}
 
             {phase.publication.acknowledged_at !== null ? (
-              <p aria-live="polite" className="rounded border p-3 text-sm">
+              <p aria-live="polite" className="mt-4 rounded-xl border border-[var(--success)] p-4 text-sm leading-7">
                 {t("result.acknowledgedAlready")}{" "}
                 <Instant value={phase.publication.acknowledged_at} />
               </p>
             ) : null}
             {phase.publication.disputed_at !== null ? (
-              <p aria-live="polite" className="rounded border p-3 text-sm">
+              <p aria-live="polite" className="mt-4 rounded-xl border border-[var(--warning)] p-4 text-sm leading-7">
                 {t("result.disputedAlready")}{" "}
                 <Instant value={phase.publication.disputed_at} />
               </p>
             ) : null}
 
-            <p>
+            <p className="mt-5">
               {/* A link, not a fetch: the file is a stream and the browser saves one better than
                   this screen would. */}
               <a
-                className="rounded border px-3 py-1 text-sm"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--gold-700)] px-4 py-2 text-sm font-bold text-[var(--gold-700)]"
                 href={shareFilePath(phase.publication.id)}
               >
                 {t("result.downloadCard")}
@@ -271,7 +415,7 @@ export default function TraderResultPage() {
             </p>
 
             {refused !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm">
+              <p aria-live="assertive" className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 text-sm leading-7 text-[var(--danger-700)]">
                 {refused}
               </p>
             ) : null}
@@ -282,10 +426,10 @@ export default function TraderResultPage() {
               answerable again. `UI-PUB-001` asks for exactly this distinction.
             */}
             {mayAcknowledge || mayDispute ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 {mayAcknowledge ? (
                   <button
-                    className="rounded border px-3 py-1"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60"
                     disabled={busy}
                     onClick={() => act(() => acknowledgeResult(requestId, phase.ifMatch))}
                     type="button"
@@ -295,7 +439,7 @@ export default function TraderResultPage() {
                 ) : null}
                 {mayDispute ? (
                   <button
-                    className="rounded border px-3 py-1"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--danger-500)] px-5 py-3 font-bold text-[var(--danger-700)] disabled:opacity-60"
                     disabled={busy}
                     onClick={() => setShowDispute(true)}
                     type="button"
@@ -308,7 +452,7 @@ export default function TraderResultPage() {
 
             {showDispute ? (
               <form
-                className="space-y-3 rounded border p-4"
+                className="mt-5 space-y-4 rounded-2xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -322,12 +466,12 @@ export default function TraderResultPage() {
               >
                 {/* Before the fields, not after the button. What a dispute does — and does not
                     do — is the thing a person needs to know before writing one. */}
-                <p className="text-sm">{t("result.disputeReversesNothing")}</p>
+                  <p className="text-sm leading-7">{t("result.disputeReversesNothing")}</p>
 
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("result.disputeReason")}</span>
                   <select
-                    className="rounded border px-2 py-1"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setReasonCode(event.target.value)}
                     value={reasonCode}
@@ -349,7 +493,7 @@ export default function TraderResultPage() {
                   </span>
                   <textarea
                     aria-describedby="dispute-description-hint"
-                    className="rounded border px-2 py-1"
+                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setDescription(event.target.value)}
                     required
@@ -358,12 +502,12 @@ export default function TraderResultPage() {
                   />
                 </label>
 
-                <div className="flex gap-2">
-                  <button className="rounded border px-3 py-1" disabled={busy} type="submit">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--danger-700)] px-5 py-3 font-bold text-white disabled:opacity-60" disabled={busy} type="submit">
                     {t("result.submitDispute")}
                   </button>
                   <button
-                    className="rounded border px-3 py-1"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 font-bold disabled:opacity-60"
                     disabled={busy}
                     onClick={() => setShowDispute(false)}
                     type="button"

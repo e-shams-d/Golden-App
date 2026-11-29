@@ -92,8 +92,10 @@ describe("F-40: a timestamp is shown as a person in Tehran reads it", () => {
       expect(fields.has(known), known).toBe(true);
     }
     expect(screens.length).toBeGreaterThan(40);
+    // `\s`, not a space: an `<Instant` whose props are written one per line is followed by a
+    // newline, and counting only the one-line spelling made a reformat look like a lost usage.
     const instances = screens.reduce(
-      (count, file) => count + (readFileSync(file, "utf8").match(/<Instant /g)?.length ?? 0),
+      (count, file) => count + (readFileSync(file, "utf8").match(/<Instant\s/g)?.length ?? 0),
       0,
     );
     expect(instances).toBeGreaterThanOrEqual(13);

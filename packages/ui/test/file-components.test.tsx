@@ -8,7 +8,11 @@ import {
   outcomeMessage,
   type UploadOutcome,
 } from "../src/file-upload-panel";
-import { SecureFileViewer, objectUrlFor } from "../src/secure-file-viewer";
+import {
+  canPreviewInline,
+  SecureFileViewer,
+  objectUrlFor,
+} from "../src/secure-file-viewer";
 
 /**
  * Covers: UI-FILE-001, UI-FILE-002, UI-FILE-003, UI-FILE-005.
@@ -102,12 +106,13 @@ describe("SecureFileViewer", () => {
     });
 
     const handle = await objectUrlFor(
-      async () => new Blob(["x"]),
+      async () => new Blob(["x"], { type: "application/pdf" }),
       "f1",
       new AbortController().signal,
     );
 
     expect(created).toEqual([handle.url]);
+    expect(handle.mediaType).toBe("application/pdf");
     expect(revoked).toEqual([]);
 
     handle.revoke();
@@ -142,11 +147,20 @@ describe("SecureFileViewer", () => {
           expired: "unavailable",
           retry: "retry",
           alt: "receipt",
+          downloadOnly: "download only",
+          download: "download",
         }}
       />,
     );
 
     expect(markup).toContain("loading");
     expect(markup).toContain('role="status"');
+  });
+
+  it("previews only passive receipt images inline", () => {
+    expect(canPreviewInline("image/jpeg")).toBe(true);
+    expect(canPreviewInline("image/png")).toBe(true);
+    expect(canPreviewInline("application/pdf")).toBe(false);
+    expect(canPreviewInline("image/svg+xml")).toBe(false);
   });
 });

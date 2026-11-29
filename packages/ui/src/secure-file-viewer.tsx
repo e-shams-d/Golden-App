@@ -34,10 +34,15 @@ export async function objectUrlFor(
   load: (fileId: string, signal: AbortSignal) => Promise<Blob>,
   fileId: string,
   signal: AbortSignal,
-): Promise<{ readonly url: string; readonly revoke: () => void }> {
+): Promise<{ readonly url: string; readonly mediaType: string; readonly revoke: () => void }> {
   const blob = await load(fileId, signal);
   const url = URL.createObjectURL(blob);
-  return { url, revoke: () => URL.revokeObjectURL(url) };
+  return { url, mediaType: blob.type, revoke: () => URL.revokeObjectURL(url) };
+}
+
+/** Only passive receipt image formats are rendered inside the authenticated origin. */
+export function canPreviewInline(mediaType: string): boolean {
+  return mediaType === "image/jpeg" || mediaType === "image/png";
 }
 
 export interface SecureFileViewerProps {
@@ -50,12 +55,14 @@ export interface SecureFileViewerProps {
     readonly expired: string;
     readonly retry: string;
     readonly alt: string;
+    readonly downloadOnly: string;
+    readonly download: string;
   };
 }
 
 type Phase =
   | { readonly name: "loading" }
-  | { readonly name: "ready"; readonly url: string }
+  | { readonly name: "ready"; readonly url: string; readonly mediaType: string }
   | { readonly name: "unavailable" };
 
 export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps) {
@@ -72,7 +79,7 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
     let release: (() => void) | null = null;
 
     objectUrlFor(load, fileId, abort.signal)
-      .then(({ url, revoke }) => {
+      .then(({ url, mediaType, revoke }) => {
         release = revoke;
         if (cancelled) {
           // Created and immediately unwanted: release it here rather than leaving it for
@@ -81,7 +88,7 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
           return;
         }
         created = url;
-        setPhase({ name: "ready", url });
+        setPhase({ name: "ready", url, mediaType });
       })
       .catch(() => {
         if (!cancelled) {
@@ -111,11 +118,30 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
 
   if (phase.name === "unavailable") {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
         <p data-testid="viewer-unavailable">{labels.expired}</p>
-        <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center rounded-lg px-3 font-bold underline"
+          onClick={() => setAttempt((n) => n + 1)}
+        >
           {labels.retry}
         </button>
+      </div>
+    );
+  }
+
+  if (!canPreviewInline(phase.mediaType)) {
+    return (
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <p className="text-sm leading-7 text-[var(--ink-600)]">{labels.downloadOnly}</p>
+        <a
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--ink-950)] px-4 py-2 font-bold text-white"
+          download
+          href={phase.url}
+        >
+          {labels.download}
+        </a>
       </div>
     );
   }
@@ -125,7 +151,7 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
       src={phase.url}
       alt={labels.alt}
       data-testid="viewer-image"
-      className="max-w-full rounded-md border border-slate-200"
+      className="h-auto max-w-full rounded-xl border border-[var(--border)]"
     />
   );
 }

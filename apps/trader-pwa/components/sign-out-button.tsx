@@ -40,13 +40,16 @@ export function SignOutButton() {
 
   return (
     <button
-      className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-bold disabled:opacity-60"
+      aria-label={busy ? t("common.signingOut") : t("common.signOut")}
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60"
       disabled={busy}
       onClick={() => void signOut()}
       type="button"
     >
       <Icon name="logout" size={18} />
-      <span>{busy ? t("common.signingOut") : t("common.signOut")}</span>
+      <span className="hidden sm:inline">
+        {busy ? t("common.signingOut") : t("common.signOut")}
+      </span>
     </button>
   );
 }

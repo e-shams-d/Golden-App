@@ -175,7 +175,9 @@ export default function AdminRequestsPage() {
                       {request.request_number}
                     </td>
                     <td className="p-3">{revision?.beneficiary_name_snapshot ?? "—"}</td>
-                    <td className="p-3" dir="ltr">
+                    {/* Not `dir="ltr"`, unlike the identifier above: an amount and its Persian
+                        unit inside a left-to-right box read backwards ("تومان ۱۲۰"). */}
+                    <td className="p-3">
                       {revision
                         ? revision.entered_amount
                           ? `${toPersianDigits(revision.entered_amount.value)} ${

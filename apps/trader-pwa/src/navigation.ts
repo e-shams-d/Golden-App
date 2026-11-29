@@ -26,9 +26,6 @@ export const traderNavigation = [
   // draft form with no beneficiary would be sent looking for a screen that was not in the
   // navigation.
   { href: "/requests", label: t("trader.nav.requests"), icon: "requests" },
-  { href: "/beneficiaries", label: t("trader.nav.beneficiaries"), icon: "beneficiaries" },
-  { href: "/evidence", label: t("trader.nav.evidence"), icon: "upload" },
-  { href: "/profile", label: t("trader.nav.account"), icon: "account" },
   // M11 Screens slice 1. **Carries no permission, and that is not an omission.**
   // `permission_catalog.yaml` has no notification permission at all: access is decided by
   // `notifications.recipient_actor_id`, which the server takes from the session. Naming one here
@@ -37,7 +34,13 @@ export const traderNavigation = [
   // M11 Screens slice 5. Buying gold from the centre. No permission, like every item here:
   // a trader session resolves no grants at all, and the route is guarded by ownership.
   { href: "/gold-orders", label: t("gold.nav"), icon: "gold" },
+  { href: "/profile", label: t("trader.nav.account"), icon: "account" },
+  // Lower-frequency destinations remain reachable from the shell's “more” sheet. Their order
+  // keeps messages first (the same destination as the header bell), followed by setup/support
+  // tasks. The route set is unchanged; only the mobile information hierarchy is different.
+  { href: "/notifications", label: t("notifications.nav"), icon: "notifications" },
+  { href: "/beneficiaries", label: t("trader.nav.beneficiaries"), icon: "beneficiaries" },
+  { href: "/evidence", label: t("trader.nav.evidence"), icon: "upload" },
   // M11 Screens slice 10. Changing your own password. No permission, like every item here.
   { href: "/password", label: t("password.nav"), icon: "key" },
-  { href: "/notifications", label: t("notifications.nav"), icon: "notifications" },
 ] as const satisfies readonly NavigationItem[];

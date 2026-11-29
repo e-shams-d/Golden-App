@@ -277,13 +277,17 @@ export default function AdminRequestPage() {
                     {revision.beneficiary_iban_snapshot}
                   </span>
                 </p>
-                <p className="mt-1" dir="ltr">
+                {/* Right-to-left, and so the arrow points left. Inside `dir="ltr"` each unit
+                    landed on its number's right ("تومان ۱۲۰"); in this direction the entered
+                    amount sits first, at the right, and `←` leads the eye on to the canonical
+                    one. `→` would now point backwards: arrows are not mirrored by bidi. */}
+                <p className="mt-1">
                   {revision.entered_amount
                     ? `${toPersianDigits(revision.entered_amount.value)} ${
                         revision.entered_amount.unit === "TOMAN"
                           ? t("money.unit.TOMAN")
                           : t("money.unit.IRR")
-                      } → ${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`
+                      } ← ${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`
                     : `${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`}
                 </p>
                 {revision.description ? (

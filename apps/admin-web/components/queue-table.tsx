@@ -179,12 +179,14 @@ export function QueueTable({
                   {/*
                     The raw status code, and this is a deliberate deferral rather than an
                     oversight. The sixteen queues draw from eight tables and their statuses are
-                    eight separate vocabularies; document 06 defines seventeen for payment
-                    requests alone and this release reaches six of them. A guessed Persian
-                    translation of a financial state is a claim the software cannot support —
-                    `paymentRequestStatusLabel` says so in its own note and returns the code for
-                    exactly that reason. A code an operator can search for beats a word that might
-                    be wrong.
+                    eight separate vocabularies. Two of them — payment requests and gold orders —
+                    now have reviewed Persian labels (`paymentRequestStatusLabel`,
+                    `goldOrderStatusLabel`, held to the catalogue by
+                    `tests/backend/test_status_labels_agree.py`); the other six have none, and a
+                    column mixing reviewed words with raw codes would read as if some rows were
+                    translated and others forgotten. A guessed Persian translation of a financial
+                    state is a claim the software cannot support, and a code an operator can
+                    search for beats a word that might be wrong.
                   */}
                   <td>
                     <BidiText>{row.status}</BidiText>

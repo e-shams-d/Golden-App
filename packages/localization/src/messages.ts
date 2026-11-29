@@ -18,6 +18,8 @@ export const faMessages = {
   "common.retry": "تلاش دوباره",
   "common.refresh": "دریافت آخرین اطلاعات",
   "common.backToHome": "بازگشت به صفحه اصلی",
+  "notFound.title": "صفحه پیدا نشد",
+  "notFound.description": "نشانی واردشده معتبر نیست یا این صفحه دیگر در دسترس نیست.",
   // For a value the server could not resolve — a bank profile whose row is gone, say. Distinct
   // from a value that is legitimately absent, which gets its own wording where it appears.
   "common.unknown": "نامشخص",
@@ -53,14 +55,24 @@ export const faMessages = {
   "state.timeout.title": "نتیجه این درخواست مشخص نیست",
   "state.timeout.description": "پاسخ سامانه دریافت نشد و معلوم نیست درخواست انجام شده یا نه. پیش از تلاش دوباره، وضعیت را بررسی کنید.",
   "trader.appName": "سامانه طلا ـ پنل طلافروش",
+  "trader.appShortName": "سامانه طلا",
   "trader.shellTitle": "پیگیری امن درخواست‌ها و نتایج",
-  "trader.shellDescription": "این پوسته برای گردش‌های Trader در فاز ۱A آماده شده است.",
+  "trader.shellDescription":
+    "درخواست‌های پرداخت، سفارش‌های طلا، رسیدها و نتیجه‌ها را از یک جا پیگیری کنید.",
+  "trader.home.quickActions": "کارهای پرکاربرد",
+  "trader.home.quickActionsDescription": "برای شروع، یکی از کارهای زیر را انتخاب کنید.",
+  "trader.home.newPaymentDescription": "یک درخواست پرداخت تازه برای ذی‌نفع ثبت کنید.",
+  "trader.home.goldDescription": "سفارش خرید طلا ثبت کنید یا وضعیت سفارش‌ها را ببینید.",
+  "trader.home.beneficiariesDescription": "اطلاعات ذی‌نفعان پرداخت را ثبت و مرور کنید.",
+  "trader.home.evidenceDescription": "رسید پرداخت را امن بارگذاری و پیش‌نمایش کنید.",
   "trader.nav.home": "خانه",
   "trader.nav.requests": "درخواست‌ها",
   "trader.nav.results": "نتایج",
   "trader.nav.notifications": "اعلان‌ها",
   "trader.nav.account": "حساب",
   "trader.nav.evidence": "رسیدها",
+  // The bottom bar's overflow control: four destinations in the bar, the rest behind this.
+  "trader.nav.more": "بیشتر",
   // M11 Screens slice 1. One set of strings for both applications, and that is not a breach of
   // `UI-ISO-001`: the rule is about neither bundle naming the other's *endpoints*, and a shared
   // word is not an endpoint — the same reasoning `paymentRequestStatusLabel` records below. The
@@ -75,6 +87,7 @@ export const faMessages = {
   "notifications.unreadCount": "خوانده‌نشده",
   "notifications.markRead": "خوانده شد",
   "notifications.markAllRead": "همه را خوانده‌شده کن",
+  "notifications.refresh": "دوباره تلاش کنید",
   // Its own empty state rather than `state.empty.*`, which says "record the first one and this
   // section will fill" — advice a person cannot act on here. Nobody creates a notification; the
   // system does. An empty list means nothing has happened, and saying so is the honest text.
@@ -219,6 +232,18 @@ export const faMessages = {
   "result.publishedAt": "زمان انتشار",
   "result.version": "نسخه نتیجه",
   "result.requestStatus": "وضعیت درخواست",
+  "result.paymentSummary": "خلاصه پرداخت",
+  "result.requestNumber": "شماره درخواست",
+  "result.beneficiary": "ذی‌نفع",
+  "result.destinationIban": "شبای مقصد",
+  "result.requestedAmount": "مبلغ درخواست (ریال)",
+  "result.paidAmount": "مبلغ پرداخت‌شده (ریال)",
+  "result.transferAttempts": "تراکنش‌های بانکی",
+  "result.attemptPaid": "پرداخت موفق",
+  "result.attemptFailed": "پرداخت ناموفق",
+  "result.bank": "بانک",
+  "result.trackingNumber": "شماره پیگیری",
+  "result.technicalDetails": "جزئیات فنی و اعتبارسنجی",
   "result.contentHash": "اثر انگشت محتوا",
   "result.downloadCard": "دریافت کارت نتیجه",
   "result.corrected":
@@ -538,6 +563,8 @@ export const faMessages = {
   // M11 Screens slice 5. Gold orders — the trader files one, the centre prices it.
   "gold.nav": "سفارش‌های طلا",
   "gold.listTitle": "سفارش‌های طلا",
+  "gold.listDescription": "سفارش تازه ثبت کنید یا آخرین وضعیت سفارش‌های خود را ببینید.",
+  "gold.ordersHeading": "سفارش‌های ثبت‌شده",
   "gold.listEmptyTitle": "هنوز سفارشی ثبت نشده است",
   "gold.listEmptyDescription": "برای خرید طلا از مرکز، یک سفارش تازه ثبت کنید.",
   "gold.failedTitle": "دریافت سفارش‌ها انجام نشد",
@@ -571,7 +598,32 @@ export const faMessages = {
   "gold.weightHint": "عدد را با اعشار وارد کنید؛ همان‌طور که می‌نویسید ارسال می‌شود",
   "gold.unit": "واحد وزن",
   "gold.create": "ثبت سفارش",
+  "gold.creating": "در حال ثبت…",
+  "gold.created": "سفارش طلا ثبت شد.",
+  "gold.createdRefreshFailed":
+    "سفارش ثبت شد، اما فهرست تازه دریافت نشد. پیش از ثبت دوباره، صفحه را تازه کنید.",
+  "gold.submitted": "سفارش برای بررسی به مرکز ارسال شد.",
   "gold.createFailed": "ثبت سفارش انجام نشد. مقادیر را بررسی کنید و دوباره تلاش کنید.",
+  "gold.unit.GRAM": "گرم",
+  "gold.unit.MITHQAL": "مثقال",
+  "goldStatus.draft": "پیش‌نویس",
+  "goldStatus.submitted": "ارسال‌شده به مرکز",
+  "goldStatus.under_center_review": "در حال بررسی مرکز",
+  "goldStatus.priced": "قیمت‌گذاری‌شده",
+  "goldStatus.waiting_for_incoming_payment": "در انتظار پرداخت",
+  "goldStatus.payment_evidence_submitted": "رسید پرداخت ثبت شده",
+  "goldStatus.waiting_for_bank_statement": "در انتظار گردش حساب",
+  "goldStatus.needs_review": "نیازمند بررسی",
+  "goldStatus.incoming_payment_partially_confirmed": "بخشی از پرداخت تأیید شده",
+  "goldStatus.incoming_payment_confirmed": "پرداخت تأیید شده",
+  "goldStatus.manager_approval_required": "در انتظار تأیید مدیر",
+  "goldStatus.ready_for_dispatch": "آماده تحویل",
+  "goldStatus.dispatched": "ارسال شده",
+  "goldStatus.received_by_trader": "تحویل گرفته شده",
+  "goldStatus.settled_or_offset": "تسویه شده",
+  "goldStatus.closed": "بسته شده",
+  "goldStatus.rejected": "رد شده",
+  "goldStatus.cancelled": "لغو شده",
   // The centre's pricing workspace.
   "pricing.title": "قیمت‌گذاری سفارش",
   "pricing.currentTitle": "قیمت‌گذاری فعلی",
@@ -599,6 +651,7 @@ export const faMessages = {
   "password.next": "گذرواژه تازه",
   "password.again": "تکرار گذرواژه تازه",
   "password.submit": "تغییر گذرواژه",
+  "password.working": "در حال تغییر…",
   "password.mismatch": "دو گذرواژه تازه یکسان نیستند. لطفاً دوباره وارد کنید.",
   // Named separately, because telling somebody their *new* password was rejected when what failed
   // was the old one is the kind of message that costs a support call.
@@ -864,9 +917,10 @@ export const faMessages = {
   "trader.entry.signedInTitle": "شما وارد شده‌اید",
   "trader.entry.signedInBody": "وضعیت کسب‌وکار شما و نتیجهٔ بررسی مرکز در صفحهٔ حساب نمایش داده می‌شود.",
   "trader.entry.openAccount": "مشاهده حساب کسب‌وکار",
-  // M5 slice 8. Only the six statuses M5 can reach are here; document 06 defines seventeen,
-  // and `paymentRequestStatusLabel` returns the raw value for the rest rather than inventing
-  // a translation for a state this release cannot produce.
+  "trader.evidence.description":
+    "تصویر یا فایل رسید را بارگذاری کنید و پیش از ادامه، همان فایل را بررسی کنید.",
+  // The complete server-owned payment-request lifecycle. The fallback in
+  // `paymentRequestStatusLabel` remains for forward-compatible, not-yet-reviewed values.
   "money.unit.IRR": "ریال",
   "money.unit.TOMAN": "تومان",
   "trader.nav.beneficiaries": "ذی‌نفعان",
@@ -875,7 +929,21 @@ export const faMessages = {
   "requestStatus.under_accountant_review": "در حال بررسی حسابداری",
   "requestStatus.needs_trader_correction": "نیازمند اصلاح شما",
   "requestStatus.eligible_for_batching": "تأییدشده برای پرداخت",
+  "requestStatus.batched": "قرارگرفته در دسته پرداخت",
+  "requestStatus.sent_to_bank": "ارسال‌شده به بانک",
+  "requestStatus.partially_paid": "بخشی پرداخت شده",
+  "requestStatus.paid": "پرداخت شده",
+  "requestStatus.failed": "پرداخت ناموفق",
+  "requestStatus.retry_required": "نیازمند تلاش دوباره",
+  "requestStatus.result_ready_for_trader": "نتیجه آماده انتشار",
+  "requestStatus.result_published": "نتیجه منتشر شده",
+  // Worded for both readers. `apps/admin-web` renders these through the same
+  // `paymentRequestStatusLabel`, and "تأییدشده توسط شما" would tell an accountant that *they*
+  // acknowledged a result the trader did.
+  "requestStatus.trader_acknowledged": "نتیجه تأیید شده",
+  "requestStatus.trader_disputed": "اعتراض به نتیجه ثبت شده",
   "requestStatus.cancelled": "لغوشده",
+  "requestStatus.closed": "بسته شده",
   "trader.requests.title": "درخواست‌های پرداخت",
   "trader.requests.description":
     "درخواست‌هایی که ثبت کرده‌اید و وضعیت بررسی آنها در مرکز. اگر مرکز درخواستی را برای اصلاح برگردانده باشد، دلیل آن همین‌جا نوشته شده است.",
@@ -910,6 +978,8 @@ export const faMessages = {
   "trader.request.failed": "ممکن است این درخواست وجود نداشته باشد یا متعلق به شما نباشد.",
   "trader.request.status": "وضعیت",
   "trader.request.history": "تاریخچهٔ نسخه‌ها",
+  "trader.request.destinationIban": "شبای مقصد",
+  "trader.request.canonicalAmount": "مبلغ ثبت‌شده (ریال)",
   "trader.request.revision": "نسخه",
   "trader.request.current": "نسخهٔ جاری",
   "trader.request.submit": "ارسال به مرکز",
@@ -933,6 +1003,15 @@ export const faMessages = {
   "trader.beneficiaries.name": "نام",
   "trader.beneficiaries.iban": "شبا",
   "trader.beneficiaries.status": "وضعیت",
+  "trader.beneficiaries.status.active": "فعال",
+  "trader.beneficiaries.status.inactive": "غیرفعال",
+  "trader.beneficiaries.status.blocked": "مسدود",
+  "trader.beneficiaries.status.superseded": "جایگزین‌شده",
+  "trader.beneficiaries.verification": "بررسی شبا",
+  "trader.beneficiaries.verification.not_checked": "بررسی‌نشده",
+  "trader.beneficiaries.verification.verified": "تأییدشده",
+  "trader.beneficiaries.verification.mismatch": "ناسازگار",
+  "trader.beneficiaries.verification.failed": "بررسی ناموفق",
   "trader.beneficiaries.addTitle": "افزودن ذی‌نفع",
   "trader.beneficiaries.fullName": "نام کامل",
   "trader.beneficiaries.nationalId": "کد ملی (اختیاری)",
@@ -1297,21 +1376,33 @@ export function t(key: MessageKey): string {
 }
 
 /**
- * A payment-request status as a person reads it, or the raw value if it is one this release
- * cannot produce.
+ * A payment-request status as a person reads it, or the raw value if it has no reviewed label.
  *
  * Here rather than in each app because both need it and a duplicated label map drifts: the
  * trader would read "نیازمند اصلاح شما" while the accountant read something else for the same
  * row. `UI-ISO-001` is about neither bundle naming the other's endpoints, and a shared word
  * is not an endpoint.
  *
- * The fallback is the raw value on purpose. Document 06 defines seventeen statuses and M5
- * reaches six; returning the code for `batched` is honest about a state this release cannot
- * reach, where a plausible invented translation would be a claim the software cannot support.
+ * All seventeen current catalogue values have reviewed labels, and
+ * `tests/backend/test_status_labels_agree.py` holds them to `docs/governance/status_catalog.yaml`.
+ * The raw fallback is deliberate forward compatibility: a future server value stays visible
+ * until its wording is reviewed, and that test fails the day the catalogue gains it.
  */
 export function paymentRequestStatusLabel(status: string): string {
   const key = `requestStatus.${status}`;
   return key in faMessages ? faMessages[key as MessageKey] : status;
+}
+
+/** Human labels for the server-owned gold workflow catalogue. */
+export function goldOrderStatusLabel(status: string): string {
+  const key = `goldStatus.${status}`;
+  return key in faMessages ? faMessages[key as MessageKey] : status;
+}
+
+/** The explicit unit stays visible while its machine code stays on the wire. */
+export function goldWeightUnitLabel(unit: string): string {
+  const key = `gold.unit.${unit}`;
+  return key in faMessages ? faMessages[key as MessageKey] : unit;
 }
 
 /**

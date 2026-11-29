@@ -45,7 +45,7 @@ export function PwaRegistration() {
   return (
     <aside
       aria-live="polite"
-      className="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-raised)] sm:flex-row sm:items-center sm:justify-between"
+      className="trader-update-notice fixed z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-raised)] sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="leading-7">{t("pwa.updateAvailable")}</p>
       <button

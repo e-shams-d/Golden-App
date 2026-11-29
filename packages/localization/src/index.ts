@@ -3,6 +3,8 @@ export { normalizeDigits, toPersianDigits } from "./digits";
 export { tehranWallClockToInstant } from "./time";
 export {
   faMessages,
+  goldOrderStatusLabel,
+  goldWeightUnitLabel,
   paymentRequestStatusLabel,
   queueLabel,
   queueSortLabel,

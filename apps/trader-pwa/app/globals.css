@@ -13,7 +13,8 @@ html {
 
 body {
   margin: 0;
-  min-width: 20rem;
+  min-width: 0;
+  min-height: 100%;
 }
 
 /* `@layer base`, not unlayered.
@@ -38,5 +39,156 @@ body {
   ::selection {
     background: var(--gold-100);
     color: var(--ink-950);
+  }
+}
+
+@layer components {
+  /* The shell can run edge-to-edge when installed as a PWA without putting content under
+   * a notch, rounded corner, or the home indicator. The env() fallbacks also keep these
+   * declarations valid in browsers that expose no safe-area variables. */
+  .trader-skip-link {
+    inset-block-start: calc(0.75rem + env(safe-area-inset-top, 0px));
+    inset-inline-start: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .trader-shell-header {
+    padding-block-start: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-block-end: 0.75rem;
+    padding-left: max(var(--space-page), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-page), env(safe-area-inset-right, 0px));
+  }
+
+  .trader-shell-header-context :where(a, button) {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    color: var(--ink-950);
+  }
+
+  .trader-shell-header-context a {
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+
+  .trader-shell-main {
+    padding-block-start: var(--space-page);
+    padding-block-end: calc(9.5rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(var(--space-page), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-page), env(safe-area-inset-right, 0px));
+  }
+
+  .trader-shell-main--compact-navigation {
+    padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .trader-shell-main--without-navigation {
+    padding-block-end: var(--space-page);
+  }
+
+  /* Authentication, registration, and router state pages intentionally do not render the
+   * authenticated shell. They still run inside the same edge-to-edge PWA viewport, so give them
+   * the same notch/home-indicator protection without coupling them to protected navigation. */
+  .trader-standalone-page {
+    padding-block-start: calc(2.5rem + env(safe-area-inset-top, 0px));
+    padding-block-end: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .trader-bottom-navigation {
+    padding-block-start: 0.375rem;
+    padding-block-end: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    box-shadow: 0 -0.5rem 1.5rem rgb(36 30 17 / 8%);
+  }
+
+  .trader-bottom-navigation-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    align-items: stretch;
+  }
+
+  .trader-bottom-navigation-list--compact {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .trader-bottom-navigation-link {
+    color: var(--ink-600);
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .trader-bottom-navigation-link:active {
+    background: var(--gold-100);
+  }
+
+  .trader-bottom-navigation-link--current {
+    background: var(--gold-50);
+    color: var(--gold-700);
+  }
+
+  .trader-navigation-more {
+    position: relative;
+  }
+
+  .trader-navigation-more > summary {
+    list-style: none;
+  }
+
+  .trader-navigation-more > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .trader-navigation-more[open] > summary {
+    background: var(--gold-50);
+    color: var(--gold-700);
+  }
+
+  .trader-navigation-more-panel {
+    position: fixed;
+    z-index: 50;
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    left: max(0.75rem, env(safe-area-inset-left, 0px));
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .trader-navigation-more-link {
+    color: var(--ink-800);
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .trader-navigation-more-link:hover,
+  .trader-navigation-more-link:active,
+  .trader-navigation-more-link--current {
+    background: var(--gold-50);
+    color: var(--gold-700);
+  }
+
+  .trader-update-notice {
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    left: max(1rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (min-width: 40rem) {
+  .trader-shell-main:not(.trader-shell-main--compact-navigation):not(
+      .trader-shell-main--without-navigation
+    ) {
+    padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .trader-bottom-navigation-list:not(.trader-bottom-navigation-list--compact) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
