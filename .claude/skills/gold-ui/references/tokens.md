@@ -38,7 +38,7 @@ The "role" column uses the semantic names from document 21 §3.2. A role is the 
 | `--warning-600` | `var(--warning)` | 2 | | alias: a warning border |
 | `--accent` | `var(--gold-700)` | 2 | inside `color-mix()` for the crop selection's tint | alias: the crop selection and the "create crop" button |
 | `--on-accent` | `#ffffff` | 1 | | text on `--accent` (8.1:1) |
-| `--warning-50` | `#fdf4e7` | 2 | | warning tint (background); `--warning` on it is 6.3:1 |
+| `--warning-50` | `#fbe5d2` | 2 | | warning tint (background); `--warning` on it is 5.6:1. Not the paler `#fdf4e7` first proposed: that could not be told from `--gold-50` or the page canvas |
 | `--surface-sunken` | `#efebe2` | 5 | | a well or an inset background. Never a state on its own: 1.08:1 against the page canvas |
 
 **Roles document 21 §3.2 names that have no token yet:**
@@ -59,7 +59,7 @@ These seven names were used in `apps/admin-web` and declared nowhere. Every decl
 | `--surface-sunken` | `#efebe2` | wells and inset panels with no background. The two current-item marks that also read it now use the gold mark (`CHOICE` in the bundle workspace) |
 | `--accent` | `var(--gold-700)` | the "create crop" button, which had no background, and the crop selection, whose border took the text colour and whose tint was dropped |
 | `--on-accent` | `#ffffff` | the same button's text |
-| `--warning-50` | `#fdf4e7` | the bank export's two warning panels, which had no tint |
+| `--warning-50` | `#fbe5d2` | the bank export's two warning panels, which had no tint |
 | `--warning-600` | `var(--warning)` | the same panels' borders, which took the text colour |
 
 **`apps/admin-web/test/tokens-are-defined.test.ts` keeps it that way.** It fails on any `var(--name)` in either app or in `packages/ui` that `tokens.css` doesn't declare, and it names the file and the line. It runs in `pnpm test`. To run it alone:
@@ -84,3 +84,12 @@ Tailwind 4.3.3 declares `--radius-sm`, `--radius-md` and `--radius-lg` inside `@
 | `rounded-full` | 13 | pill | pill |
 
 So `rounded-lg` (20px) is rounder than both `rounded-xl` (12px) and `rounded-2xl` (16px). This is why the primary buttons' corners split into a 20px group and a 12px group.
+
+**The owner decided the scale on 2026-11-29, and phase 3 applies it:** three radii named by role, plus a pill. Until then, match the neighbouring elements and add no new 20px corner.
+
+| role | radius | for |
+|---|---|---|
+| control | 8px | buttons, inputs, selects, chips |
+| card | 12px | cards, panels, drawers, dialogs, table frames |
+| sheet | 20px | the trader's mobile bottom sheets and major empty-state panels, nothing else |
+| pill | full | badges, status chips, avatars |

@@ -54,30 +54,64 @@ The missing layer has already cost correctness, not just tidiness:
 
 ## What the owner decides
 
-Phases 0–2 can proceed without the decisions below. Phase 0 fixes defects toward the authors' evident intent, and phases 1–2 change no pixels. Phase 3 needs decisions 2 and 3.
+**The owner took decisions 1–3 on 2026-11-29, as recommended below.** Phase 0 carries decision 1. Phases 1–2 change no pixels. Phase 3 applies decisions 2 and 3.
 
-1. **Two colours that phase 0 needs and the palette doesn't have.** Both are tints of existing state colours, the same move `tokens.css` already made for danger. The owner may adjust the values.
-   - `--warning-50`: proposed `#fdf4e7`. `--warning` (`#8b4a08`) on it has a contrast ratio of about 6.3:1, which passes AA.
-   - `--surface-sunken`: proposed `#efebe2`, between `--surface-subtle` (`#f6f4ef`) and `--border` (`#d9d3c5`). Aliasing it to `--surface-subtle` would make it invisible wherever it sits directly on the page canvas, which uses the same colour.
+1. **Two colours that phase 0 needs and the palette doesn't have.** Both are tints of existing state colours, the same move `tokens.css` already made for danger.
+   - **`--warning-50` is `#fbe5d2`.** `--warning` (`#8b4a08`) on it is 5.6:1, and every text colour used on it passes AA.
+     - **The first proposal, `#fdf4e7`, was rejected after measurement.**
+       - It was OKLab ΔE 1.3 from `--gold-50`, the brand tint that also marks the current item. It was also 1.01:1 against the page canvas.
+       - About 2 is the smallest difference most people see, so a warning panel looked either selected or untinted.
+     - `#fbe5d2` is ΔE 5.1 from `--gold-50`, 4.4 from the canvas and 7.4 from white.
+   - **`--danger-50` moves from `#fdf1f1` to `#fde2df`, in its own PR.**
+     - The old value has the same weakness: it is ΔE 1.3 from the canvas.
+     - Danger must not look fainter than warning.
+     - The two tints stay close to each other (ΔE 2.2). Warning and danger are told apart by the border colour (ΔE 8.6 between the two), the icon and the heading word, which doc 21 asks for anyway.
+   - **`--surface-sunken` is `#efebe2`, as proposed.** It sits between `--surface-subtle` (`#f6f4ef`) and `--border` (`#d9d3c5`), on the same warm grey. Aliasing it to `--surface-subtle` would make it invisible wherever it sits directly on the page canvas, which uses the same colour.
      - It works for a well or an inset background. Body text stays readable on it: `--ink-950` is 15.6:1 and `--ink-600` is 6.2:1.
      - It cannot carry a state on its own. It is only 1.08:1 against the canvas and 1.19:1 against white, far below the 3:1 that WCAG 1.4.11 asks of a state indicator.
      - So in phase 0, the bundle workspace's current file and segment (`aria-[current=true]:`) get the trader navigation's treatment, `--gold-50` with `--gold-700` text, plus a `--gold-500` border. The tint alone is 1.05:1 against the white panel; the border is 4.1:1, and it is what reaches 3:1.
 2. **Touch-target height.** The current code uses `min-h-11` 18 times and `min-h-12` 16 times.
    - What the sources say:
-     - Doc 21 §5.3 requires "minimum touch-target sizing" but gives no number.
+     - Doc 21 §5.3 requires "minimum touch-target sizing" for the trader's primary actions and the mobile crop controls, but gives no number.
+     - Doc 21 calls admin desktop-first (§2.1, §19.2) and wants compact density for accountant queues and data grids (§3.8).
      - WCAG 2.1 AA has no target-size criterion. WCAG 2.2 AA asks for 24px, and its AAA level asks for 44px.
      - Apple's guidelines say 44pt; Material Design says 48dp.
-   - **Recommendation:**
-     - 44px minimum for every control.
-     - 48px for the trader's primary action, which doc 21 §6.1 wants "reachable by thumb".
-     - That is two `Button` sizes, and it matches what most screens already do.
+   - **Decided:**
+
+     | where | height |
+     |---|---|
+     | trader, every control | 44px (`min-h-11`) |
+     | trader, a screen's primary action, which doc 21 §6.1 wants "reachable by thumb" | 48px (`min-h-12`), full width on a phone |
+     | admin, ordinary controls | 36px (`min-h-9`) |
+     | admin, compact queues and grids | 32px (`min-h-8`) |
+     | admin, the crop controls | 44px |
+     | both apps, the floor | WCAG 2.2 AA's 24px, checked by axe's `target-size` rule in the a11y sweep |
+
+     - **The first recommendation was too broad.** It asked for 44px for every control in both apps.
+       - Admin's buttons are 30–34px today, and 44px would have made accountant queues a third to a half taller, against §3.8.
+       - §5.3 does not ask for that.
 3. **Corner radius for controls, cards and sheets.**
    - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards and drawers, larger only for mobile sheets. It also says to avoid "consumer wallet" rounding.
-   - Today the 20px buttons come from a name collision, not a choice.
-   - **Recommendation:** decide from a side-by-side comparison page before phase 3, not from this document.
+   - **Six radii are in use today** (compiled with Tailwind 4.3.3 and this repository's override):
+     - plain `rounded` is 4px: admin's buttons;
+     - `rounded-lg` is 20px through the name collision, not a choice: admin's cards;
+     - `rounded-xl`, `-2xl` and `-3xl` are 12, 16 and 24px: the trader's buttons and cards.
+   - **Decided:** three radii named by role, plus a pill. The owner chose without the comparison page this section first asked for. Phase 3's screenshots at 320px, 412px and desktop width are where the result is seen.
+
+     | role | radius | for |
+     |---|---|---|
+     | control | 8px | buttons, inputs, selects, chips |
+     | card | 12px | cards, panels, drawers, dialogs, table frames |
+     | sheet | 20px | the trader's mobile bottom sheets and major empty-state panels, nothing else |
+     | pill | full | badges, status chips, avatars |
+
+     - **What changes:**
+       - Admin's buttons go from 4 to 8px, and its cards from 20 to 12px.
+       - The trader's buttons go from 12 to 8px, and its cards from 16 or 24px to 12px.
+     - **Why:** one scale serves both apps, and a control's radius stays smaller than that of the card around it.
 4. **Not in this plan:**
    - dark mode (§3.2, §27)
-   - palette changes (§27)
+   - other palette changes (§27). The danger tint in decision 1 is the one the owner took here.
    - an admin density toggle (§3.8, §27)
 
    Once phases 1–2 land, dark mode becomes one `:root` override block plus the `color-scheme`, `themeColor` and manifest changes and a contrast pass. Whether to do it is the owner's call.
@@ -150,7 +184,7 @@ Phases 0–2 can proceed without the decisions below. Phase 0 fixes defects towa
 
 **Move these tokens into `@theme` itself instead of aliasing them:** `--shadow-raised`, `--space-page` (as `--spacing-page`) and the three radii. Their names already sit in Tailwind's own namespaces, and an alias of a variable to itself is a trap.
 - Moving `--radius-sm`, `--radius-md` and `--radius-lg` into `@theme` with today's values keeps `rounded-lg` at 20px. It also ends the unlayered override, so the inversion becomes visible in one place.
-- Fixing the inversion is phase 3's decision, not this phase's.
+- Fixing the inversion is phase 3's job, not this phase's: phase 3 applies decision 3.
 - Check the emitted CSS: the trader `globals.css` reads `var(--radius-sm)`, `var(--radius-md)` and `var(--shadow-raised)` directly, so those variables must still be emitted.
 
 **The codemod** is a script that applies the table, and its output is reviewed in the PR. `text-white` and `bg-white` need a glance at their context; everything else is mechanical.
@@ -176,7 +210,10 @@ Each gate has a guard, a content check and a negative control, as the repository
 
 - **`Button` first.**
   - Variants: primary (`bg-action`), secondary (bordered) and danger.
-  - Sizes: 44px and 48px.
+  - Sizes from decision 2: 48px (the trader's primary action), 44px (the trader), 36px (admin) and 32px (admin's compact queues).
+  - Corners from decision 3: the control radius, under a role name such as `rounded-control`. The card and sheet radii go to the components and screens that own those surfaces.
+  - A gate rejects the raw `rounded-lg`, `-xl`, `-2xl` and `-3xl` in UI source once the screens are moved.
+  - The a11y sweep gains axe's `target-size` rule (WCAG 2.2 AA) for both apps.
   - Options: full width, loading and disabled states, and link rendering. Many of today's "buttons" are `<Link>`s.
   - It replaces the 12 strings.
 - **Then the doc 21 §8 contracts the screens keep re-deriving:**
