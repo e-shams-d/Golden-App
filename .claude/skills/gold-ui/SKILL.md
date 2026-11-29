@@ -10,7 +10,7 @@ This skill covers the two frontends and the package they share:
 - `apps/admin-web`: the desktop-first operations console.
 - `packages/ui`: the components both apps share.
 
-It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29.
+It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29, and §6 was updated when phase 0 of the design-system plan landed.
 
 Sections 1–5 apply to all UI work. Section 6 describes how styling works today, which is not what you'd guess from a typical Tailwind project; read it before changing any class.
 
@@ -113,14 +113,14 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Every token, with the role it plays, is in `references/tokens.md`.
 - **Use only tokens that `tokens.css` defines.**
   - An undefined `var(--x)` is neither a build error nor a lint error. The declaration becomes invalid when the browser computes it, so a text colour silently inherits, a background goes transparent and a border takes `currentColor`.
-  - Seven undefined names are in use right now, all in `apps/admin-web`: `--muted`, `--danger-600`, `--surface-sunken`, `--accent`, `--on-accent`, `--warning-50` and `--warning-600`.
-  - One visible result: the manual-crop workspace's "create crop" button has no background and looks like plain bold text.
-  - Don't copy these names from a neighbouring line. `references/tokens.md` gives the defined token for each role.
-  - Before finishing, compare the `var(--…)` names in the files you touched against `tokens.css`.
+  - `apps/admin-web/test/tokens-are-defined.test.ts` fails on any `var(--name)` in either app or in `packages/ui` that `tokens.css` doesn't declare. It runs in `pnpm test`.
+  - It exists because this happened twice. The second time, admin used seven names that were never declared, and the manual-crop workspace's "create crop" button had no background. Phase 0 declared them, mostly as aliases: `--muted` is `--ink-600` and `--accent` is `--gold-700`. `references/tokens.md` lists them.
+  - Until phase 1, either spelling of an alias is fine. Don't add a third. If a role really has no token, declare one in `tokens.css` in the same change, with a comment saying what it is for.
 - **No raw colours.**
   - No hex or `rgb()` in `className` or `style`.
-  - No Tailwind palette colours. `text-slate-600` in `packages/ui/src/file-upload-panel.tsx` is the one stray.
+  - No Tailwind palette colours. Phase 0 replaced the last palette text colour. `bg-black/5` on the `<pre>` of `apps/admin-web/app/requests/[requestId]/publication/page.tsx` is the one tint left, for phase 2's gate to decide.
   - Plain `text-white` and `bg-white` appear more than 70 times between them. Prefer a token in new code.
+- **Mark a current or selected item with more than a tint.** `--gold-50` is 1.05:1 against white, so nobody can see it alone. Use the bundle workspace's `CHOICE` (`apps/admin-web/app/bank-result-bundles/[bundleId]/page.tsx`): the gold tint, `--gold-700` text, and a `--gold-500` border. The border is 4.1:1 against white, which meets the 3:1 that WCAG 1.4.11 asks of a state. Set `aria-current` as well, so the state is not carried by colour alone.
 - **Radius names don't mean what Tailwind says.**
   - `tokens.css` defines `--radius-sm`, `--radius-md` and `--radius-lg` (0.5, 0.875 and 1.25 rem) outside any cascade layer. They override Tailwind's theme variables with the same names.
   - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.

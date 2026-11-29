@@ -49,6 +49,17 @@ import {
  * the preview that silently produces something useless rather than the one that errors.
  */
 
+/**
+ * A file or segment button, marked when it is the one on screen.
+ *
+ * The mark is the trader navigation's (a gold tint and gold text) plus a gold border. The tint
+ * alone is 1.05:1 against the white panel, which nobody can see; the border is 4.1:1, which is
+ * what makes the current item visible at the 3:1 WCAG 1.4.11 asks of a state. The mark used to be
+ * `--surface-sunken`, which was declared nowhere, so the current item had no mark at all.
+ */
+const CHOICE =
+  "rounded-lg border border-[var(--border)] px-3 py-2 font-bold aria-[current=true]:border-[var(--gold-500)] aria-[current=true]:bg-[var(--gold-50)] aria-[current=true]:text-[var(--gold-700)]";
+
 type Phase =
   | { readonly kind: "loading" }
   | { readonly kind: "ready"; readonly view: BundleDetail }
@@ -230,7 +241,7 @@ export default function BankResultBundlePage({
                   <li key={file.id}>
                     <button
                       aria-current={file.id === selectedFileId}
-                      className="rounded-lg border border-[var(--border)] px-3 py-2 font-bold aria-[current=true]:bg-[var(--surface-sunken)]"
+                      className={CHOICE}
                       onClick={() => {
                         setSelectedFileId(file.id);
                         setPageNumber(1);
@@ -344,7 +355,7 @@ export default function BankResultBundlePage({
                       <li key={segment.id}>
                         <button
                           aria-current={segment.id === selectedSegmentId}
-                          className="rounded-lg border border-[var(--border)] px-3 py-2 font-bold aria-[current=true]:bg-[var(--surface-sunken)]"
+                          className={CHOICE}
                           data-testid="segment-choice"
                           onClick={() => setSelectedSegmentId(segment.id)}
                           type="button"

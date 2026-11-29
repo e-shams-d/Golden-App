@@ -16,11 +16,11 @@ Several documents already require a semantic token layer, and the code doesn't h
 Today a palette change would mean rewriting 657 class attributes. Every colour reaches a component as `[var(--primitive)]` inside a `className`, because `packages/config/styles/tokens.css` defines plain `:root` variables and no `@theme` block.
 
 The missing layer has already cost correctness, not just tidiness:
-- **Seven undefined token names are in use (54 class uses, all in `apps/admin-web`).**
+- **Seven undefined token names are in use (55 class uses, all in `apps/admin-web`).**
   - An undefined `var(--x)` is neither a build error nor a lint error. The declaration is dropped when the browser computes it.
   - The visible results:
     - The manual-crop workspace's "create crop" button (`page-preview.tsx`) has no background and reads as bold text. Doc 21 §8.19 makes this workspace mandatory in Phase 1A.
-    - The current page in the bundle workspace gets no highlight.
+    - The bundle workspace never marks the current file or segment.
     - The bank-export warning panels have no warning tint.
     - The error boxes in the three admin dialogs (correction, decision and mark-sent) get a dark border instead of a red one.
   - `tokens.css` has a comment about the first instance, `--danger-50`, which was fixed by defining it. The same defect has recurred seven times since, because nothing checks for it.
@@ -35,7 +35,7 @@ The missing layer has already cost correctness, not just tidiness:
 |---|---|
 | `[var(--…)]` arbitrary classes | 657. The most common: `border-[var(--border)]` 169, `text-[var(--ink-600)]` 111, `bg-[var(--surface)]` 69 |
 | `@theme` blocks | 0 |
-| Undefined tokens in use | 7 names, 54 uses: `--muted` 27, `--danger-600` 13, `--surface-sunken` 7, `--accent` 2, `--on-accent` 1, `--warning-50` 2, `--warning-600` 2 |
+| Undefined tokens in use | 7 names, 55 uses: `--muted` 27, `--danger-600` 13, `--surface-sunken` 7, `--accent` 3, `--on-accent` 1, `--warning-50` 2, `--warning-600` 2. The first count said 54: it matched only `[var(--…)]` and missed the `var(--accent)` inside the crop selection's `color-mix()`. Phase 0's gate found it |
 | Raw colours | 1 Tailwind palette class (`text-slate-600`), 1 `bg-black/5`, 73 plain `text-white`/`bg-white` (43 + 30), 0 hex in `className` |
 | Direction | 0 physical direction utilities in the TSX; 12 physical declarations in CSS, all paired with `env(safe-area-inset-*)`, which is correct |
 | Dark primary action | 12 distinct hand-written class strings; see below |
@@ -61,7 +61,7 @@ Phases 0–2 can proceed without the decisions below. Phase 0 fixes defects towa
    - `--surface-sunken`: proposed `#efebe2`, between `--surface-subtle` (`#f6f4ef`) and `--border` (`#d9d3c5`). Aliasing it to `--surface-subtle` would make it invisible wherever it sits directly on the page canvas, which uses the same colour.
      - It works for a well or an inset background. Body text stays readable on it: `--ink-950` is 15.6:1 and `--ink-600` is 6.2:1.
      - It cannot carry a state on its own. It is only 1.08:1 against the canvas and 1.19:1 against white, far below the 3:1 that WCAG 1.4.11 asks of a state indicator.
-     - So in phase 0, the bundle workspace's current page (`aria-[current=true]:`) should get the treatment the trader navigation already uses for its current item: `--gold-50` with `--gold-700` text.
+     - So in phase 0, the bundle workspace's current file and segment (`aria-[current=true]:`) get the trader navigation's treatment, `--gold-50` with `--gold-700` text, plus a `--gold-500` border. The tint alone is 1.05:1 against the white panel; the border is 4.1:1, and it is what reaches 3:1.
 2. **Touch-target height.** The current code uses `min-h-11` 18 times and `min-h-12` 16 times.
    - What the sources say:
      - Doc 21 §5.3 requires "minimum touch-target sizing" but gives no number.
@@ -86,13 +86,19 @@ Phases 0–2 can proceed without the decisions below. Phase 0 fixes defects towa
 
 ### Phase 0: every token that is used exists (one small PR; fixes defects)
 
-- **A gate.** Every `var(--name)` that UI source reads must be defined in `tokens.css`. This covers the 79 TSX files and both `globals.css` files.
-  - Put it in `pnpm test`, as a vitest file in `packages/config/test/`. That way its failure message can give the reason.
+**Done on 2026-11-29**, with two changes from what was first written here:
+- **The gate's home.** It is `apps/admin-web/test/tokens-are-defined.test.ts`, not a file in `packages/config/test/`.
+  - The gate reads both apps. `@gold/admin-web#test` is the one task that turbo never replays from its cache (`gates-are-not-replayed.test.ts`).
+  - In `packages/config`, a change confined to an app would have replayed the old green result locally.
+- **The current-item mark.** It gained a `--gold-500` border; see decision 1.
+
+- **A gate.** Every `var(--name)` that UI source reads must be declared in `tokens.css`.
+  - It reads the `app`, `components` and `src` roots of both apps, `packages/ui/src`, and `tokens.css` itself, including both `globals.css` files.
+  - It runs in `pnpm test`, and its failure message gives the reason.
   - Following the repository's convention, it has two halves:
-    - a guard: it finds more than 600 references, and `tokens.css` parses to more than 20 names
-    - the content check: no undefined names
+    - a guard that names files it must read and the one use it must find: `--danger-50` in the login form
+    - the content check: no undeclared names
   - Negative control: delete `--danger-50` from `tokens.css`. The gate must fail and name `packages/ui/src/login-form.tsx`.
-  - `references/tokens.md` in the skill already gives the command that finds them by hand.
 - **Define the seven names in `tokens.css`.** Where a defined token already plays the role, make the name an alias. The names are the authors' own, and they are semantic, so they become seeds of phase 1.
 
   | name | definition |
