@@ -17,10 +17,6 @@
     },
     "test": {
       "dependsOn": ["^typecheck"],
-      "outputs": []
-    },
-    "@gold/admin-web#test": {
-      "dependsOn": ["^typecheck"],
       "cache": false,
       "outputs": []
     },
