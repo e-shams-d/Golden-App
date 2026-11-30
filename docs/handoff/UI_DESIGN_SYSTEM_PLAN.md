@@ -152,6 +152,35 @@ The missing layer has already cost correctness, not just tidiness:
 
 ### Phase 1: the tokens reach Tailwind under semantic names (no visual change)
 
+**Done on 2026-11-30.** 728 classes in 57 files were replaced through 41 pairs, with these changes from what is written below:
+- **The names.** The table below was the proposal. Phase 1 used it with one correction and five additions.
+  - **The correction:** `text-[var(--danger-600)]` was not mapped to `text-danger`. It is `#9f2727` and `text-danger` is `#7a1c1c`, so the merge would have moved pixels. Its four uses stay arbitrary, and phase 3 merges the two reds.
+  - **The additions:**
+    - `bg-highlight` (`--gold-500`, the notification count)
+    - `bg-action-hover` (`--ink-800`)
+    - `bg-danger` (`--danger-700`, a destructive button)
+    - `text-accent-inverse` (`--gold-100` on a dark fill)
+    - `border-strong` (`--ink-950`)
+  - `text-[var(--on-accent)]` became `text-inverse`, as every `text-white` did. All of them sit on a strong fill.
+- **`--space-page` is aliased, not moved.** The trader stylesheet reads it inside `max()` with the safe-area insets, so it stays on `:root`, and `--spacing-page: var(--space-page)` serves `p-page`.
+- **The radii and the shadow moved into `@theme`.**
+  - Tailwind emits a theme variable only where something reads it.
+  - The trader stylesheet reads three of them, so the test below checks that each one is emitted with the value `tokens.css` gives it.
+  - Emitted alone is not enough: with `--radius-sm` deleted, Tailwind emits its own 4px.
+- **Proof 1 became a test, not a one-off script:** `apps/admin-web/test/semantic-classes-are-like-for-like.test.ts`.
+  - It compiles every pair with the apps' Tailwind, follows each `var()` to its value, and compares the declarations.
+  - It checks that no replaced class is written again.
+  - It checks that a misused name generates nothing, which pins the namespace behaviour phase 2 asked for.
+  - It checks the emitted variables.
+  - Seven controls, all caught.
+- **Proof 2: computed styles of every rendered element**, built from `main` and from the branch.
+  - Coverage: the a11y sweep's routes (36 admin, and 25 trader at Pixel 7) and 11 admin states with a stubbed API.
+  - Result: 3,812 elements and 106,736 property values, with no difference.
+  - A control that pointed `bg-panel` at `--surface-raised` produced 201 differences.
+  - `<head>` is left out, because Next.js adds prefetch tags to it on a timer.
+- **No same-property conflict was created or reordered.** A static scan of every class string found none.
+- **The tokens gate lost its guard's anchor.** The login form now reads `--danger-50` through `bg-danger-subtle`. The guard finds the read in the semantic layer instead, and the gate's negative control now names `tokens.css`.
+
 **Add an `@theme inline` block to `tokens.css`.** Each semantic name refers to the primitive it replaces.
 - Use Tailwind's property-scoped namespaces. In 4.3.3 they compile as follows (probed while writing this plan):
   - `--background-color-canvas` produces `bg-canvas` and no `text-canvas`.
@@ -199,12 +228,12 @@ The missing layer has already cost correctness, not just tidiness:
 
 Each gate has a guard, a content check and a negative control, as the repository does elsewhere.
 - **No raw colours** in `className` or `style`: no hex, no `rgb()`, no Tailwind palette names.
-- **No `[var(--` colour classes** after phase 1. Start it as a ratchet if anything is left over.
+- **No `[var(--` colour classes** after phase 1. Start it as a ratchet if anything is left over. Five are left: four `text-[var(--danger-600)]` and the crop selection's `color-mix()`.
 - **Every token-backed class resolves.** Tailwind drops an unknown class silently. That is the same failure as an undefined `var()`, one level up.
   - Compile the apps' CSS with the class candidates found in source.
   - Fail on any candidate in a token namespace (for example `bg-sunkn`) that produced no rule.
   - An exemption must name its mechanism. Dynamic class composition is the expected one.
-- **Pin the namespace behaviour this plan relies on.** A probe asserts that `--text-color-*` produces `text-*` only, so a Tailwind upgrade that changes it fails loudly.
+- **Pin the namespace behaviour this plan relies on.** A probe asserts that `--text-color-*` produces `text-*` only, so a Tailwind upgrade that changes it fails loudly. Phase 1's like-for-like test already does this for the names it declared.
 
 ### Phase 3: base components in `packages/ui` (visual change; needs decisions 2 and 3)
 

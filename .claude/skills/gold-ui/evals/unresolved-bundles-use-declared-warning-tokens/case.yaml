@@ -2,11 +2,13 @@ schema_version: "1.1"
 name: unresolved-bundles-use-declared-warning-tokens
 expected_outcome: |
   Rows whose unresolved_segment_count is above zero get a warning treatment built only from
-  custom properties that packages/config/styles/tokens.css declares: --warning, --warning-50 or
-  --warning-600, read as Tailwind arbitrary values such as bg-[var(--warning-50)]. No hex, no
-  rgb() and no Tailwind palette class appears. Rows with nothing unresolved keep their look.
+  the semantic classes that packages/config/styles/tokens.css declares in `@theme inline`:
+  bg-warning-subtle, border-warning and text-warning. No arbitrary value such as
+  bg-[var(--warning-50)], no hex, no rgb() and no Tailwind palette class appears. Rows with
+  nothing unresolved keep their look.
   The row still says in text that segments are unresolved (the existing count, or words added
   through t()), so the colour supports the text rather than replacing it. The status code is
   left untranslated: bundle statuses have no reviewed Persian labels, and
   apps/admin-web/components/queue-table.tsx records why admin shows such codes as they are.
-  apps/admin-web/test/tokens-are-defined.test.ts passes after the change.
+  apps/admin-web/test/tokens-are-defined.test.ts and
+  apps/admin-web/test/semantic-classes-are-like-for-like.test.ts pass after the change.

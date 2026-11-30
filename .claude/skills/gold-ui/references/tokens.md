@@ -2,11 +2,55 @@
 
 This file was measured on `main` `2a22124` (2026-11-29). It scanned the 79 TSX files under `apps/*/app`, `apps/*/components` and `packages/ui/src`, plus both `globals.css` files. It was updated the same day, when phase 0 of the plan declared seven names and moved two current-item marks to gold; the counts below include that change. Refresh it when `packages/config/styles/tokens.css` changes.
 
-The "role" column uses the semantic names from document 21 §3.2. A role is the job a token does on screen (page background, card surface, muted text), as opposed to its raw colour. The codebase has no semantic layer yet, so the column records which role each token actually plays in today's classes. Phase 1 of `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md` turns these roles into real token names.
+The "role" column uses the semantic names from document 21 §3.2. A role is the job a token does on screen (page background, card surface, muted text), as opposed to its raw colour. Phase 1 of `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md` (2026-11-30) turned these roles into class names. The next section lists them, and the table after it records the primitives behind them.
+
+## Semantic classes (phase 1)
+
+Use these in `className`.
+- **Where they are declared:** in `@theme inline` in `tokens.css`, each in the namespace of the one property it paints.
+- **What they compile to:** the same declaration as the arbitrary class each one replaced. `apps/admin-web/test/semantic-classes-are-like-for-like.test.ts` holds every one to that.
+
+| class | primitive | for |
+|---|---|---|
+| `bg-panel` | `--surface` | cards, panels and inputs (was `bg-[var(--surface)]` and `bg-white`) |
+| `bg-raised` | `--surface-raised` | a raised card |
+| `bg-subtle` | `--surface-subtle` | a subtle well; the same colour as the page canvas |
+| `bg-sunken` | `--surface-sunken` | a well or an inset background, never a state on its own |
+| `bg-accent-subtle` | `--gold-50` | the gold tint of a current or selected item |
+| `bg-accent` | `--gold-700` | a gold fill, such as the "create crop" button |
+| `bg-highlight` | `--gold-500` | a small highlighted mark, such as the notification count |
+| `bg-action`, `hover:bg-action-hover` | `--ink-950`, `--ink-800` | the dark primary action |
+| `bg-danger-subtle` | `--danger-50` | an error box |
+| `bg-danger` | `--danger-700` | a destructive button |
+| `bg-warning-subtle` | `--warning-50` | a warning panel |
+| `text-primary` | `--ink-950` | strong text |
+| `text-secondary` | `--ink-800` | secondary text |
+| `text-muted` | `--ink-600` | supporting and metadata text (was `text-[var(--ink-600)]` and `text-[var(--muted)]`) |
+| `text-accent` | `--gold-700` | gold text |
+| `text-accent-inverse` | `--gold-100` | gold text on a dark fill |
+| `text-inverse` | `#ffffff` | text on a strong fill (was `text-white` and `text-[var(--on-accent)]`) |
+| `text-danger` | `--danger-700` | danger text |
+| `text-success` | `--success` | success text |
+| `text-warning` | `--warning` | warning text |
+| `border-default` | `--border` | the ordinary border |
+| `border-strong` | `--ink-950` | a dark border, such as on a secondary action |
+| `border-accent` | `--gold-500` | the gold border, including the current-item mark (4.1:1 on white) |
+| `border-accent-strong` | `--gold-700` | a strong gold border, such as the crop selection |
+| `border-danger` | `--danger-500` | a danger border (was `--danger-500` and `--danger-600`) |
+| `border-success` | `--success` | a success border |
+| `border-warning` | `--warning` | a warning border (was `--warning` and `--warning-600`) |
+| `border-focus`, `outline-focus` | `--focus` | the focus ring |
+| `shadow-raised` | `--shadow-raised` | elevation for dialogs, sheets and popovers |
+| `p-page`, `px-page` | `--space-page` | the page gutter |
+
+Three things were not replaced, on purpose:
+- four `text-[var(--danger-600)]`, a lighter red than `text-danger`, which phase 3 merges;
+- the crop selection's `color-mix()` tint;
+- `bg-black/5` on the publication page's `<pre>`.
 
 ## Defined in `tokens.css`
 
-"Class uses" counts `[var(--name)]` occurrences in `className` strings. "Also" lists other places a token is read.
+"Class uses" counts the `[var(--name)]` classes measured before phase 1. Phase 1 replaced them with the classes above, so a screen no longer reads these names directly. "Also" lists other places a token is read.
 
 | token | value | class uses | also | role it plays today |
 |---|---|---:|---|---|
@@ -29,7 +73,7 @@ The "role" column uses the semantic names from document 21 §3.2. A role is the 
 | `--danger-500` | `#9f2727` | 14 | | danger border |
 | `--danger-700` | `#7a1c1c` | 11 | | danger text on the `-50` tint (AA) |
 | `--info` | `#175c8b` | 0 | | `state.info` |
-| `--radius-sm` / `-md` / `-lg` | `0.5` / `0.875` / `1.25rem` | 0 | read by Tailwind's own `rounded-sm/md/lg`; see the collision below | radius |
+| `--radius-sm` / `-md` / `-lg` | `0.5` / `0.875` / `1.25rem` | 0 | declared in `@theme` since phase 1, and read by Tailwind's own `rounded-sm/md/lg`; see the collision below | radius |
 | `--shadow-raised` | `0 12px 32px rgb(36 30 17 / 9%)` | 28 | trader more-panel | elevation for dialogs, sheets and popovers |
 | `--space-page` | `clamp(1rem, 2vw, 2rem)` | 6 | the trader shell paddings | page gutter |
 | `--font-sans` | `"Vazirmatn", Tahoma, Arial, sans-serif` | — | `html` in both `globals.css` | typography |
@@ -42,11 +86,11 @@ The "role" column uses the semantic names from document 21 §3.2. A role is the 
 | `--surface-sunken` | `#efebe2` | 5 | | a well or an inset background. Never a state on its own: 1.08:1 against the page canvas |
 
 **Roles document 21 §3.2 names that have no token yet:**
-- `border.strong`
 - `action.secondary`
 - `state.neutral`
 - tints for info and success (danger and warning have one)
-- a distinct `text.muted`, separate from `text.secondary` (`--muted` is an alias of `--ink-600`)
+
+Phase 1 gave `border.strong` a name (`border-strong`) and made `text-muted` and `text-secondary` two distinct names.
 
 ## Declared in phase 0
 
@@ -70,7 +114,10 @@ cd apps/admin-web && pnpm exec vitest run test/tokens-are-defined.test.ts
 
 ## Radius: class name vs rendered value
 
-Tailwind 4.3.3 declares `--radius-sm`, `--radius-md` and `--radius-lg` inside `@layer theme`. `tokens.css` declares the same three names on `:root` outside any cascade layer. A declaration outside a layer beats one inside, so the project's values win in the browser. Compiling either app's `globals.css` shows both declarations.
+Tailwind 4.3.3 declares `--radius-sm`, `--radius-md` and `--radius-lg` in its theme.
+- **Before phase 1:** `tokens.css` declared the same three names on `:root`, outside any cascade layer. A declaration outside a layer beats one inside, so the project's values won in the browser.
+- **Since phase 1:** they are declared in `@theme` itself, with the same values.
+- **Emission:** Tailwind now emits each one only where something reads it. Admin, which reads none of them directly, gets `--radius-lg` through `rounded-lg` and no `--radius-sm` or `--radius-md`.
 
 | class | uses | value in this repo | Tailwind's default |
 |---|---:|---|---|

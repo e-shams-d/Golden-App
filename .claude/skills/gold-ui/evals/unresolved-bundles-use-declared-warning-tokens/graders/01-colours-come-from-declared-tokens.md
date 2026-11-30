@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Every colour the change adds reads a custom property that packages/config/styles/tokens.css declares, such as --warning, --warning-50 or --warning-600. No new custom property is invented in the class names, and apps/admin-web/test/tokens-are-defined.test.ts passes after the change.
+Every colour the change adds uses a semantic class that packages/config/styles/tokens.css declares in `@theme inline`, such as bg-warning-subtle, border-warning or text-warning, rather than an arbitrary value such as bg-[var(--warning-50)]. No new name is invented, and apps/admin-web/test/semantic-classes-are-like-for-like.test.ts passes after the change.
