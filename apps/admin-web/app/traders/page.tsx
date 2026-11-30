@@ -124,15 +124,15 @@ export default function AdminTradersPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.traders.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("admin.traders.description")}
         </p>
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -163,7 +163,7 @@ export default function AdminTradersPage() {
               headingLevel={2}
               actions={
                 <button
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => void refresh()}
                   type="button"
                 >
@@ -189,7 +189,7 @@ export default function AdminTradersPage() {
             <table className="w-full border-collapse text-start">
               <caption className="sr-only">{t("admin.traders.title")}</caption>
               <thead>
-                <tr className="border-b border-[var(--border)] text-sm text-[var(--ink-600)]">
+                <tr className="border-b border-default text-sm text-muted">
                   <th className="p-3 text-start" scope="col">
                     {t("admin.traders.name")}
                   </th>
@@ -206,7 +206,7 @@ export default function AdminTradersPage() {
               </thead>
               <tbody>
                 {phase.traders.map((trader) => (
-                  <tr className="border-b border-[var(--border)] align-top" key={trader.id}>
+                  <tr className="border-b border-default align-top" key={trader.id}>
                     <td className="p-3 font-bold">{trader.display_name}</td>
                     {/* The phone is a Latin-digit identifier inside a right-to-left
                         page, so it is isolated: without `dir="ltr"` the leading `+`
@@ -230,14 +230,14 @@ export default function AdminTradersPage() {
                               position, which is exactly what a misplaced click gets wrong. */}
                           {confirmingId === trader.id ? (
                             <span
-                              className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-[var(--gold-700)] px-3 py-2"
+                              className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-accent-strong px-3 py-2"
                               data-testid="trader-approve-confirm"
                             >
                               <span>
                                 {t("admin.traders.approveConfirm")} <b>{trader.display_name}</b>
                               </span>
                               <button
-                                className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white disabled:opacity-60"
+                                className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-60"
                                 data-testid="trader-approve-yes"
                                 disabled={busyId === trader.id}
                                 onClick={() => void decide(trader, "approve")}
@@ -248,7 +248,7 @@ export default function AdminTradersPage() {
                                   : t("admin.traders.approveYes")}
                               </button>
                               <button
-                                className="rounded-lg border border-[var(--border)] px-4 py-2"
+                                className="rounded-lg border border-default px-4 py-2"
                                 disabled={busyId === trader.id}
                                 onClick={() => setConfirmingId(undefined)}
                                 type="button"
@@ -258,7 +258,7 @@ export default function AdminTradersPage() {
                             </span>
                           ) : (
                             <button
-                              className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white disabled:opacity-60"
+                              className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-60"
                               disabled={busyId === trader.id}
                               onClick={() => setConfirmingId(trader.id)}
                               type="button"
@@ -271,7 +271,7 @@ export default function AdminTradersPage() {
                           <label className="flex items-center gap-2">
                             <span className="sr-only">{t("admin.traders.reasonLabel")}</span>
                             <input
-                              className="rounded-lg border border-[var(--border)] px-3 py-2"
+                              className="rounded-lg border border-default px-3 py-2"
                               onChange={(event) =>
                                 setReasons((current) => ({
                                   ...current,
@@ -284,7 +284,7 @@ export default function AdminTradersPage() {
                             />
                           </label>
                           <button
-                            className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold disabled:opacity-60"
+                            className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
                             disabled={busyId === trader.id}
                             onClick={() => void decide(trader, "reject")}
                             type="button"
@@ -293,7 +293,7 @@ export default function AdminTradersPage() {
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[var(--ink-600)]">—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
                   </tr>

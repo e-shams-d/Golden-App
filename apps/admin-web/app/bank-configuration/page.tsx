@@ -167,7 +167,7 @@ export default function BankConfigurationPage() {
                       >
                         <BidiText>{profile.name}</BidiText>
                       </Link>
-                      <span className="ms-3 text-sm text-[var(--ink-600)]">
+                      <span className="ms-3 text-sm text-muted">
                         <BidiText>{profile.code}</BidiText>
                       </span>
                       <span className="ms-3 text-sm">
@@ -184,7 +184,7 @@ export default function BankConfigurationPage() {
                 {t("bank.newProfile")}
               </h2>
               {/* Says what the command does, because it does two things and looks like one. */}
-              <p className="text-sm text-[var(--ink-600)]">{t("bank.newProfileHint")}</p>
+              <p className="text-sm text-muted">{t("bank.newProfileHint")}</p>
 
               <label className="block">
                 <span className="font-bold">{t("bank.code")}</span>
@@ -227,7 +227,7 @@ export default function BankConfigurationPage() {
                   }
                   value={profileForm.defaultTransferLimitIrr}
                 />
-                <span className="text-sm text-[var(--ink-600)]">{t("bank.limitBlankMeans")}</span>
+                <span className="text-sm text-muted">{t("bank.limitBlankMeans")}</span>
               </label>
 
               <label className="block">

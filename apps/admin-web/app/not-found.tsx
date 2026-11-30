@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="p-[var(--space-page)]">
+    <div className="p-page">
       <StateView
         actions={<Link href="/">{t("common.backToHome")}</Link>}
         description={t("state.empty.description")}

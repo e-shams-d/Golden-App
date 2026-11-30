@@ -74,9 +74,9 @@ export default function AdminRequestsPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.requests.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("admin.requests.description")}
         </p>
 
@@ -86,8 +86,8 @@ export default function AdminRequestsPage() {
               aria-pressed={status === value}
               className={`rounded-full border px-4 py-2 font-bold ${
                 status === value
-                  ? "border-[var(--gold-700)] bg-[var(--gold-700)] text-white"
-                  : "border-[var(--border)]"
+                  ? "border-accent-strong bg-accent text-inverse"
+                  : "border-default"
               }`}
               key={value || "all"}
               onClick={() => choose(value)}
@@ -122,7 +122,7 @@ export default function AdminRequestsPage() {
               headingLevel={2}
               actions={
                 <button
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => void load(status)}
                   type="button"
                 >
@@ -148,7 +148,7 @@ export default function AdminRequestsPage() {
             <table className="w-full border-collapse text-start">
               <caption className="sr-only">{t("admin.requests.title")}</caption>
               <thead>
-                <tr className="border-b border-[var(--border)] text-sm text-[var(--ink-600)]">
+                <tr className="border-b border-default text-sm text-muted">
                   <th className="p-3 text-start" scope="col">
                     {t("admin.requests.title")}
                   </th>
@@ -168,7 +168,7 @@ export default function AdminRequestsPage() {
               </thead>
               <tbody>
                 {phase.items.map(({ request, current_revision: revision }) => (
-                  <tr className="border-b border-[var(--border)] align-top" key={request.id}>
+                  <tr className="border-b border-default align-top" key={request.id}>
                     {/* Latin-digit identifier in a right-to-left table: isolated so its
                         parts do not reorder into a different number. */}
                     <td className="p-3 font-mono font-bold" dir="ltr">
@@ -191,7 +191,7 @@ export default function AdminRequestsPage() {
                     <td className="p-3">{paymentRequestStatusLabel(request.status)}</td>
                     <td className="p-3">
                       <Link
-                        className="font-bold text-[var(--gold-700)] underline"
+                        className="font-bold text-accent underline"
                         href={`/requests/${request.id}`}
                       >
                         {t("admin.requests.open")}

@@ -151,16 +151,16 @@ export function StateView({
     <section
       aria-busy={kind === "loading"}
       aria-live={kind === "loading" ? "polite" : undefined}
-      className="mx-auto flex min-h-72 w-full max-w-2xl flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-[var(--shadow-raised)]"
+      className="mx-auto flex min-h-72 w-full max-w-2xl flex-col items-center justify-center rounded-2xl border border-default bg-panel p-8 text-center shadow-raised"
       role={isAlert ? "alert" : "status"}
     >
       <span className="mb-4 rounded-full border border-current px-3 py-1 text-sm font-bold">
         {stateLabels[kind]}
       </span>
-      <Heading className="text-2xl font-black text-[var(--ink-950)]">{title}</Heading>
-      <p className="mt-3 max-w-prose leading-8 text-[var(--ink-600)]">{description}</p>
+      <Heading className="text-2xl font-black text-primary">{title}</Heading>
+      <p className="mt-3 max-w-prose leading-8 text-muted">{description}</p>
       {requestId ? (
-        <p className="mt-4 text-sm text-[var(--ink-600)]">
+        <p className="mt-4 text-sm text-muted">
           شناسه پیگیری: <span dir="ltr">{requestId}</span>
         </p>
       ) : null}

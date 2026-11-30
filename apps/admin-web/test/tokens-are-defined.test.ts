@@ -27,6 +27,11 @@ import { describe, expect, it } from "vitest";
  * safely needs a parser (`accept="image/*"` would open one for a regular expression), and a
  * comment that shows an undefined name is one somebody will copy.
  *
+ * **Since phase 1** the screens name semantic classes such as `bg-danger-subtle`, and most `var()`
+ * reads sit in the semantic layer of `tokens.css` itself. So the mistake this gate now catches
+ * first is a mistyped primitive there: `--background-color-panel: var(--surfce)` would leave every
+ * panel transparent.
+ *
  * **Why it lives here.** It reads both apps, so it has to run where turbo never replays an old
  * result from its cache. This app's test task is such a place (`gates-are-not-replayed.test.ts`);
  * when this was written, `packages/config`'s was not, so beside `tokens.css` a change confined to
@@ -127,10 +132,11 @@ describe("every custom property the UI reads is declared", () => {
       expect(read, `${file} should be among the files read`).toContain(file);
     }
     expect(read.filter((file) => /\/(test|tests|public)\//.test(file))).toEqual([]);
-    // The first instance of the defect, and the subject of this gate's negative control.
+    // The subject of this gate's negative control. It was the login form's use until phase 1
+    // turned that into `bg-danger-subtle`; the semantic layer is where the name is read now.
     expect(
-      uses.some((use) => use.file === "packages/ui/src/login-form.tsx" && use.name === "--danger-50"),
-      "the login form's `--danger-50` should be among the uses found",
+      uses.some((use) => use.file === TOKENS && use.name === "--danger-50"),
+      "the semantic layer's `--danger-50`, behind `bg-danger-subtle`, should be among the uses found",
     ).toBe(true);
   });
 

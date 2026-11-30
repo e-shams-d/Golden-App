@@ -10,7 +10,7 @@ This skill covers the two frontends and the package they share:
 - `apps/admin-web`: the desktop-first operations console.
 - `packages/ui`: the components both apps share.
 
-It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29, and §6 was updated when phase 0 of the design-system plan landed.
+It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29, and §6 was updated when phases 0 and 1 of the design-system plan landed.
 
 Sections 1–5 apply to all UI work. Section 6 describes how styling works today, which is not what you'd guess from a typical Tailwind project; read it before changing any class.
 
@@ -110,27 +110,34 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
 
 ## 6. Styling: how it works today
 
-- **Tokens are plain `:root` variables in `packages/config/styles/tokens.css`, with no `@theme` block.**
-  - Classes therefore reach them as arbitrary values: `bg-[var(--surface)]`, `text-[var(--ink-600)]`, `border-[var(--border)]`. There are 657 such classes today.
-  - Until phase 1 of the design-system plan lands, this spelling is correct. Don't invent a second one.
-  - Every token, with the role it plays, is in `references/tokens.md`.
+- **Use the semantic classes.** Phase 1 of the design-system plan put the tokens into Tailwind under names that say what they paint. They are declared in `@theme inline` in `packages/config/styles/tokens.css`:
+  - backgrounds: `bg-panel`, `bg-raised`, `bg-subtle`, `bg-sunken`, `bg-accent-subtle`, `bg-accent`, `bg-highlight`, `bg-action` (with `hover:bg-action-hover`), `bg-danger-subtle`, `bg-danger` and `bg-warning-subtle`;
+  - text: `text-primary`, `text-secondary`, `text-muted`, `text-accent`, `text-accent-inverse`, `text-inverse`, `text-danger`, `text-success` and `text-warning`;
+  - borders: `border-default`, `border-strong`, `border-accent`, `border-accent-strong`, `border-danger`, `border-success`, `border-warning` and `border-focus`;
+  - others: `outline-focus`, `shadow-raised`, `p-page` and `px-page`.
+
+  `references/tokens.md` gives the primitive behind each name.
+  - **Each name lives in its own property's namespace.** So `text-panel` or `bg-muted` generates nothing. Tailwind drops an unknown class without a word, so a misspelt name paints nothing and fails no build. Look at the screen.
+  - **Don't write `bg-[var(--…)]`, `bg-white` or `text-white` for a role that has a name.** `apps/admin-web/test/semantic-classes-are-like-for-like.test.ts` fails on the 41 classes phase 1 replaced, and holds every name to the value of the class it replaced.
+  - **If a role has no name,** add one to the `@theme inline` block in the same change, pointing at a primitive, with a comment saying what it is for.
+  - **Four `text-[var(--danger-600)]` remain on purpose.** That is a lighter red than `text-danger`, and phase 3 merges the two. Don't copy them.
 - **Use only tokens that `tokens.css` defines.**
   - An undefined `var(--x)` is neither a build error nor a lint error. The declaration becomes invalid when the browser computes it, so a text colour silently inherits, a background goes transparent and a border takes `currentColor`.
   - `apps/admin-web/test/tokens-are-defined.test.ts` fails on any `var(--name)` in either app or in `packages/ui` that `tokens.css` doesn't declare. It runs in `pnpm test`.
   - It exists because this happened twice. The second time, admin used seven names that were never declared, and the manual-crop workspace's "create crop" button had no background. Phase 0 declared them, mostly as aliases: `--muted` is `--ink-600` and `--accent` is `--gold-700`. `references/tokens.md` lists them.
-  - Until phase 1, either spelling of an alias is fine. Don't add a third. If a role really has no token, declare one in `tokens.css` in the same change, with a comment saying what it is for.
+  - Since phase 1 most reads sit in the semantic layer of `tokens.css` itself, so a mistyped primitive there is what this gate now catches first. A new primitive gets a comment in `tokens.css` saying what it is for.
 - **No raw colours.**
   - No hex or `rgb()` in `className` or `style`.
   - No Tailwind palette colours. Phase 0 replaced the last palette text colour. `bg-black/5` on the `<pre>` of `apps/admin-web/app/requests/[requestId]/publication/page.tsx` is the one tint left, for phase 2's gate to decide.
-  - Plain `text-white` and `bg-white` appear more than 70 times between them. Prefer a token in new code.
-- **Mark a current or selected item with more than a tint.** `--gold-50` is 1.05:1 against white, so nobody can see it alone. Use the bundle workspace's `CHOICE` (`apps/admin-web/app/bank-result-bundles/[bundleId]/page.tsx`): the gold tint, `--gold-700` text, and a `--gold-500` border. The border is 4.1:1 against white, which meets the 3:1 that WCAG 1.4.11 asks of a state. Set `aria-current` as well, so the state is not carried by colour alone.
+  - `text-white` and `bg-white` are gone: `text-inverse` and `bg-panel` replaced them.
+- **Mark a current or selected item with more than a tint.** `bg-accent-subtle` (`--gold-50`) is 1.05:1 against white, so nobody can see it alone. Use the bundle workspace's `CHOICE` (`apps/admin-web/app/bank-result-bundles/[bundleId]/page.tsx`): `bg-accent-subtle`, `text-accent` and a `border-accent` border. The border is 4.1:1 against white, which meets the 3:1 that WCAG 1.4.11 asks of a state. Set `aria-current` as well, so the state is not carried by colour alone.
 - **Radius names don't mean what Tailwind says.**
-  - `tokens.css` defines `--radius-sm`, `--radius-md` and `--radius-lg` (0.5, 0.875 and 1.25 rem) outside any cascade layer. They override Tailwind's theme variables with the same names.
+  - `tokens.css` declares `--radius-sm`, `--radius-md` and `--radius-lg` (0.5, 0.875 and 1.25 rem) in `@theme`, replacing Tailwind's values for those names. Before phase 1 it did so from outside any cascade layer, with the same result.
   - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.
   - **`rounded-lg` is rounder than `rounded-xl`.** Choose by the rendered value and match the neighbouring elements.
   - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards.
   - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. Phase 3 applies it under role names. Until then, add no new 20px corner.
-- **Elevation:** use `shadow-[var(--shadow-raised)]`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-[var(--border)]`.
+- **Elevation:** use `shadow-raised`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-default`.
 - **Z-index:** there is no scale yet, though §3.10 asks for one.
   - `z-40`: the bottom navigation.
   - `z-50`: the skip link, the update notice and the "more" panel.

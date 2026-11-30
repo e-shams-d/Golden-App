@@ -60,14 +60,14 @@ export function DecisionDialog({
     <div
       aria-labelledby="decision-dialog-title"
       aria-modal="true"
-      className="mt-6 rounded-2xl border-2 border-[var(--gold-700)] bg-[var(--surface)] p-5"
+      className="mt-6 rounded-2xl border-2 border-accent-strong bg-panel p-5"
       data-testid={`decision-dialog-${kind}`}
       role="dialog"
     >
       <h2 className="text-2xl font-black" id="decision-dialog-title">
         {kind === "approve" ? t("admin.decide.approveTitle") : t("admin.decide.rejectTitle")}
       </h2>
-      <p className="mt-2 leading-8 text-[var(--ink-600)]">
+      <p className="mt-2 leading-8 text-muted">
         {kind === "approve" ? t("admin.decide.approveBody") : t("admin.decide.rejectBody")}
       </p>
 
@@ -75,7 +75,7 @@ export function DecisionDialog({
         <label className="mt-4 block">
           <span className="font-bold">{t("admin.decide.reasonLabel")}</span>
           <textarea
-            className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+            className="mt-1 w-full rounded-lg border border-default p-2"
             data-testid="decision-reason"
             disabled={busy}
             onChange={(event) => setReason(event.target.value)}
@@ -92,7 +92,7 @@ export function DecisionDialog({
         <span className="font-bold">{t("admin.decide.passwordLabel")}</span>
         <input
           autoComplete="current-password"
-          className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+          className="mt-1 w-full rounded-lg border border-default p-2"
           data-testid="decision-password"
           disabled={busy}
           onChange={(event) => setPassword(event.target.value)}
@@ -116,7 +116,7 @@ export function DecisionDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-[var(--danger-600)] bg-[var(--danger-50)] p-3"
+          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
           data-testid="decision-error"
           role="alert"
         >
@@ -126,7 +126,7 @@ export function DecisionDialog({
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button
-          className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
           data-testid="decision-submit"
           disabled={busy || !ready}
           onClick={() => onSubmit({ password, reason })}
@@ -135,7 +135,7 @@ export function DecisionDialog({
           {busy ? t("admin.decide.working") : t("admin.decide.submit")}
         </button>
         <button
-          className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold"
+          className="rounded-lg border border-default px-4 py-2 font-bold"
           disabled={busy}
           onClick={onCancel}
           type="button"

@@ -167,7 +167,7 @@ export default function BankStatementPage({
                           <BidiText>{String(run.row_count)}</BidiText>
                         )}
                       </span>
-                      <span className="ms-3 text-[var(--ink-600)]">
+                      <span className="ms-3 text-muted">
                         {t("statement.parserVersion")}: <BidiText>{run.parser_version}</BidiText>
                       </span>
                       {run.error_summary === null ? null : (
@@ -181,7 +181,7 @@ export default function BankStatementPage({
                 </ul>
               )}
 
-              <p className="text-sm text-[var(--ink-600)]">{t("statement.startRunHint")}</p>
+              <p className="text-sm text-muted">{t("statement.startRunHint")}</p>
               <button
                 className="rounded border px-3 py-1 font-bold disabled:opacity-50"
                 data-testid="start-import-run"

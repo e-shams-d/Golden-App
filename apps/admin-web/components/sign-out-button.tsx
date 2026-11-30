@@ -47,7 +47,7 @@ export function SignOutButton() {
 
   return (
     <button
-      className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-bold disabled:opacity-60"
+      className="flex items-center gap-2 rounded-lg border border-default bg-panel px-3 py-2 font-bold disabled:opacity-60"
       disabled={busy}
       onClick={() => void signOut()}
       type="button"

@@ -69,9 +69,9 @@ function standingFor(profile: OwnTraderProfile): Standing {
 }
 
 const toneClass: Record<Standing["tone"], string> = {
-  waiting: "border-[var(--gold-500)] bg-[var(--gold-50)]",
-  good: "border-[var(--border)] bg-[var(--surface)]",
-  stopped: "border-[var(--border)] bg-[var(--surface-subtle)]",
+  waiting: "border-accent bg-accent-subtle",
+  good: "border-default bg-panel",
+  stopped: "border-default bg-subtle",
 };
 
 export default function TraderProfilePage() {
@@ -94,7 +94,7 @@ export default function TraderProfilePage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("trader.profile.title")}</h1>
 
         {phase.kind === "loading" ? (
@@ -114,7 +114,7 @@ export default function TraderProfilePage() {
               headingLevel={2}
               actions={
                 <button
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => setAttempt((count) => count + 1)}
                   type="button"
                 >
@@ -135,22 +135,22 @@ export default function TraderProfilePage() {
               role="status"
             >
               <h2 className="text-xl font-black">{standingFor(phase.profile).title}</h2>
-              <p className="mt-2 text-[var(--ink-600)]">{standingFor(phase.profile).description}</p>
+              <p className="mt-2 text-muted">{standingFor(phase.profile).description}</p>
             </div>
 
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.name")}</dt>
+              <div className="min-w-0 rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("trader.profile.name")}</dt>
                 <dd className="mt-1 break-words font-bold">{phase.profile.display_name}</dd>
               </div>
-              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.legalName")}</dt>
+              <div className="min-w-0 rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("trader.profile.legalName")}</dt>
                 <dd className="mt-1 break-words font-bold">
                   {phase.profile.legal_name ?? t("trader.profile.notProvided")}
                 </dd>
               </div>
-              <div className="min-w-0 rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("trader.profile.phone")}</dt>
+              <div className="min-w-0 rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("trader.profile.phone")}</dt>
                 {/* Latin digits inside a right-to-left page: without the isolation the
                     leading `+` renders at the wrong end and the number reads as a
                     different one. */}

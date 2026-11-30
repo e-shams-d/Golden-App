@@ -8,11 +8,11 @@ export default function ErrorBoundary({
   reset,
 }: Readonly<{ error: Error & { digest?: string }; reset: () => void }>) {
   return (
-    <div className="p-[var(--space-page)]">
+    <div className="p-page">
       <StateView
         actions={
           <button
-            className="rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white"
+            className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
             onClick={reset}
             type="button"
           >

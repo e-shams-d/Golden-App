@@ -79,7 +79,7 @@ export default function BankExportPage({
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.export.title")}</h1>
 
         {phase.kind === "loading" ? (
@@ -113,7 +113,7 @@ export default function BankExportPage({
           <StateView
             actions={
               <button
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -166,7 +166,7 @@ export default function BankExportPage({
 function AwaitingConfirmation() {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-[var(--warning-600)] bg-[var(--warning-50)] p-4"
+      className="mt-4 rounded-2xl border-2 border-warning bg-warning-subtle p-4"
       data-testid="awaiting-send-confirmation"
       role="status"
     >
@@ -196,11 +196,11 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
   if (view.sent_to_bank_marked_at !== null) {
     return (
       <div
-        className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4"
+        className="mt-4 rounded-2xl border border-default bg-subtle p-4"
         data-testid="already-sent"
       >
         <p className="font-bold">{t("admin.export.alreadySent")}</p>
-        <p className="mt-1 text-[var(--ink-600)]">
+        <p className="mt-1 text-muted">
           <Instant value={view.sent_to_bank_marked_at} /> — {view.sent_by ?? t("common.unknown")}
         </p>
       </div>
@@ -208,7 +208,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+    <div className="mt-4 rounded-2xl border border-default bg-subtle p-4">
       {/*
         §14.6, verbatim, then in Persian. The English is the sentence the specification requires;
         the Persian is the one the accountant reads. `dir="ltr"` for the same reason as §14.1's
@@ -232,7 +232,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
           filename is the one that should land on disk.
         */}
         <a
-          className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
+          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
           data-testid="download-export"
           href={downloadPath(view.id)}
           rel="noreferrer"
@@ -240,7 +240,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
           {t("admin.export.download")}
         </a>
         <button
-          className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold"
+          className="rounded-lg border border-default px-4 py-2 font-bold"
           data-testid="open-mark-sent"
           onClick={() => setOpen(true)}
           type="button"
@@ -276,7 +276,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
 function PreviewBanner() {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-[var(--warning-600)] bg-[var(--warning-50)] p-4"
+      className="mt-4 rounded-2xl border-2 border-warning bg-warning-subtle p-4"
       data-testid="preview-banner"
       role="status"
     >
@@ -319,7 +319,7 @@ function PreviewBanner() {
 function Quarantine({ view }: { view: ExportDetail }) {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-[var(--danger-600)] bg-[var(--danger-50)] p-4"
+      className="mt-4 rounded-2xl border-2 border-danger bg-danger-subtle p-4"
       data-testid="integrity-quarantine"
       role="alert"
     >
@@ -339,13 +339,13 @@ function Quarantine({ view }: { view: ExportDetail }) {
           {view.integrity_failed_checks.map((described) => {
             const { name, detail } = splitCheck(described);
             return (
-              <li className="rounded-lg border border-[var(--danger-600)] bg-[var(--surface)] p-2" key={described}>
+              <li className="rounded-lg border border-danger bg-panel p-2" key={described}>
                 {/* §15.5's own name for the comparison, unchanged. An operator who finds
                     `export_total_matches_version` in a report should find the same string here. */}
                 <code dir="ltr" lang="en">
                   {name}
                 </code>
-                {detail ? <p className="mt-1 text-sm text-[var(--ink-600)]" dir="ltr">{detail}</p> : null}
+                {detail ? <p className="mt-1 text-sm text-muted" dir="ltr">{detail}</p> : null}
               </li>
             );
           })}
@@ -470,7 +470,7 @@ function Detail({ view }: { view: ExportDetail }) {
         nothing in the system records one. An accountant comparing two exports that look different
         needs to know that this is not a question the platform can answer yet.
       */}
-      <p className="mt-6 text-sm text-[var(--ink-600)]" data-testid="generator-version-absent">
+      <p className="mt-6 text-sm text-muted" data-testid="generator-version-absent">
         {t("admin.export.generatorVersionAbsent")}
       </p>
     </>
@@ -489,7 +489,7 @@ function statusLabel(status: string): string {
 function Cell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-sm text-[var(--ink-600)]">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-bold">{children}</dd>
     </div>
   );

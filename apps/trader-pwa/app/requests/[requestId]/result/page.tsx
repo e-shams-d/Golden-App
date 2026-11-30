@@ -135,33 +135,33 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
       </h2>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         {requestNumber !== null ? (
-          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-            <dt className="text-sm text-[var(--ink-600)]">{t("result.requestNumber")}</dt>
+          <div className="rounded-2xl bg-raised p-4">
+            <dt className="text-sm text-muted">{t("result.requestNumber")}</dt>
             <dd className="mt-1 font-black" dir="ltr">{requestNumber}</dd>
           </div>
         ) : null}
         {beneficiaryName !== null ? (
-          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-            <dt className="text-sm text-[var(--ink-600)]">{t("result.beneficiary")}</dt>
+          <div className="rounded-2xl bg-raised p-4">
+            <dt className="text-sm text-muted">{t("result.beneficiary")}</dt>
             <dd className="mt-1 break-words font-black">{beneficiaryName}</dd>
           </div>
         ) : null}
         {beneficiaryIban !== null ? (
-          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-            <dt className="text-sm text-[var(--ink-600)]">{t("result.destinationIban")}</dt>
+          <div className="rounded-2xl bg-raised p-4">
+            <dt className="text-sm text-muted">{t("result.destinationIban")}</dt>
             <dd className="mt-1 break-all font-mono font-bold" dir="ltr">{beneficiaryIban}</dd>
           </div>
         ) : null}
         {amountIrr !== null ? (
-          <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-            <dt className="text-sm text-[var(--ink-600)]">{t("result.requestedAmount")}</dt>
+          <div className="rounded-2xl bg-raised p-4">
+            <dt className="text-sm text-muted">{t("result.requestedAmount")}</dt>
             <dd className="mt-1 font-black" dir="ltr">{toPersianDigits(amountIrr)}</dd>
           </div>
         ) : null}
         {paidTotalIrr !== null ? (
-          <div className="rounded-2xl border border-[var(--success)] bg-[var(--surface-raised)] p-4 sm:col-span-2">
-            <dt className="text-sm text-[var(--ink-600)]">{t("result.paidAmount")}</dt>
-            <dd className="mt-1 text-xl font-black text-[var(--success)]" dir="ltr">
+          <div className="rounded-2xl border border-success bg-raised p-4 sm:col-span-2">
+            <dt className="text-sm text-muted">{t("result.paidAmount")}</dt>
+            <dd className="mt-1 text-xl font-black text-success" dir="ltr">
               {toPersianDigits(paidTotalIrr)}
             </dd>
           </div>
@@ -174,14 +174,14 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
           <ul className="mt-3 space-y-3">
             {attempts.map((attempt) => (
               <li
-                className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4"
+                className="rounded-2xl border border-default bg-raised p-4"
                 key={`${attempt.attemptNumber}-${attempt.status}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-black">
                     {t("attempt.number")} {toPersianDigits(attempt.attemptNumber)}
                   </span>
-                  <span className="rounded-full bg-[var(--gold-50)] px-3 py-1 text-xs font-bold">
+                  <span className="rounded-full bg-accent-subtle px-3 py-1 text-xs font-bold">
                     {attempt.status === "paid" ? t("result.attemptPaid") : t("result.attemptFailed")}
                   </span>
                 </div>
@@ -193,12 +193,12 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
                   {toPersianDigits(attempt.amountIrr)} {t("money.unit.IRR")}
                 </p>
                 {attempt.bankName !== null ? (
-                  <p className="mt-2 text-sm text-[var(--ink-600)]">
+                  <p className="mt-2 text-sm text-muted">
                     {t("result.bank")}: {attempt.bankName}
                   </p>
                 ) : null}
                 {attempt.trackingNumber !== null ? (
-                  <p className="mt-1 break-all text-sm text-[var(--ink-600)]">
+                  <p className="mt-1 break-all text-sm text-muted">
                     {t("result.trackingNumber")}: <BidiText>{attempt.trackingNumber}</BidiText>
                   </p>
                 ) : null}
@@ -305,14 +305,14 @@ export default function TraderResultPage() {
     <TraderShell>
       <section
         aria-labelledby="result-heading"
-        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black" id="result-heading">
             {t("result.title")}
           </h1>
           <Link
-            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-bold"
+            className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 py-2 text-sm font-bold"
             href={`/requests/${requestId}`}
           >
             {t("result.backToRequest")}
@@ -350,7 +350,7 @@ export default function TraderResultPage() {
           <>
             <ResultSummary payload={phase.publication.summary_payload} />
 
-            <details className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4">
+            <details className="mt-6 rounded-2xl border border-default bg-raised p-4">
               <summary className="min-h-11 cursor-pointer font-bold">
                 {t("result.technicalDetails")}
               </summary>
@@ -387,17 +387,17 @@ export default function TraderResultPage() {
               the trader their active publication only.
             */}
             {phase.publication.publication_version > 1 ? (
-              <p className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 text-sm leading-7">{t("result.corrected")}</p>
+              <p className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 text-sm leading-7">{t("result.corrected")}</p>
             ) : null}
 
             {phase.publication.acknowledged_at !== null ? (
-              <p aria-live="polite" className="mt-4 rounded-xl border border-[var(--success)] p-4 text-sm leading-7">
+              <p aria-live="polite" className="mt-4 rounded-xl border border-success p-4 text-sm leading-7">
                 {t("result.acknowledgedAlready")}{" "}
                 <Instant value={phase.publication.acknowledged_at} />
               </p>
             ) : null}
             {phase.publication.disputed_at !== null ? (
-              <p aria-live="polite" className="mt-4 rounded-xl border border-[var(--warning)] p-4 text-sm leading-7">
+              <p aria-live="polite" className="mt-4 rounded-xl border border-warning p-4 text-sm leading-7">
                 {t("result.disputedAlready")}{" "}
                 <Instant value={phase.publication.disputed_at} />
               </p>
@@ -407,7 +407,7 @@ export default function TraderResultPage() {
               {/* A link, not a fetch: the file is a stream and the browser saves one better than
                   this screen would. */}
               <a
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--gold-700)] px-4 py-2 text-sm font-bold text-[var(--gold-700)]"
+                className="inline-flex min-h-11 items-center rounded-xl border border-accent-strong px-4 py-2 text-sm font-bold text-accent"
                 href={shareFilePath(phase.publication.id)}
               >
                 {t("result.downloadCard")}
@@ -415,7 +415,7 @@ export default function TraderResultPage() {
             </p>
 
             {refused !== null ? (
-              <p aria-live="assertive" className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 text-sm leading-7 text-[var(--danger-700)]">
+              <p aria-live="assertive" className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger">
                 {refused}
               </p>
             ) : null}
@@ -429,7 +429,7 @@ export default function TraderResultPage() {
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 {mayAcknowledge ? (
                   <button
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60"
                     disabled={busy}
                     onClick={() => act(() => acknowledgeResult(requestId, phase.ifMatch))}
                     type="button"
@@ -439,7 +439,7 @@ export default function TraderResultPage() {
                 ) : null}
                 {mayDispute ? (
                   <button
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--danger-500)] px-5 py-3 font-bold text-[var(--danger-700)] disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-danger px-5 py-3 font-bold text-danger disabled:opacity-60"
                     disabled={busy}
                     onClick={() => setShowDispute(true)}
                     type="button"
@@ -452,7 +452,7 @@ export default function TraderResultPage() {
 
             {showDispute ? (
               <form
-                className="mt-5 space-y-4 rounded-2xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 sm:p-5"
+                className="mt-5 space-y-4 rounded-2xl border border-danger bg-danger-subtle p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -471,7 +471,7 @@ export default function TraderResultPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("result.disputeReason")}</span>
                   <select
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setReasonCode(event.target.value)}
                     value={reasonCode}
@@ -493,7 +493,7 @@ export default function TraderResultPage() {
                   </span>
                   <textarea
                     aria-describedby="dispute-description-hint"
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setDescription(event.target.value)}
                     required
@@ -503,11 +503,11 @@ export default function TraderResultPage() {
                 </label>
 
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <button className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--danger-700)] px-5 py-3 font-bold text-white disabled:opacity-60" disabled={busy} type="submit">
+                  <button className="inline-flex min-h-12 items-center justify-center rounded-xl bg-danger px-5 py-3 font-bold text-inverse disabled:opacity-60" disabled={busy} type="submit">
                     {t("result.submitDispute")}
                   </button>
                   <button
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 font-bold disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-default bg-panel px-5 py-3 font-bold disabled:opacity-60"
                     disabled={busy}
                     onClick={() => setShowDispute(false)}
                     type="button"

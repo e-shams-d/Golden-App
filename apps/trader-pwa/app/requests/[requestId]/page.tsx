@@ -193,7 +193,7 @@ export default function TraderRequestPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-black">{t("trader.request.title")}</h1>
           <span className="font-mono font-bold" dir="ltr">
@@ -202,7 +202,7 @@ export default function TraderRequestPage() {
         </div>
 
         <p className="mt-3">
-          <span className="text-[var(--ink-600)]">{t("trader.request.status")}: </span>
+          <span className="text-muted">{t("trader.request.status")}: </span>
           <span className="font-bold">{paymentRequestStatusLabel(request.status)}</span>
         </p>
 
@@ -216,7 +216,7 @@ export default function TraderRequestPage() {
         {allowed.includes(ACKNOWLEDGE_RESULT) || allowed.includes(DISPUTE_RESULT) ? (
           <p className="mt-4">
             <Link
-              className="rounded-lg border border-[var(--gold-500)] bg-[var(--gold-50)] px-4 py-2 font-bold"
+              className="rounded-lg border border-accent bg-accent-subtle px-4 py-2 font-bold"
               href={`/requests/${requestId}/result`}
             >
               {t("result.viewResult")}
@@ -225,7 +225,7 @@ export default function TraderRequestPage() {
         ) : null}
 
         {notice_from_centre ? (
-          <section className="mt-5 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-5">
+          <section className="mt-5 rounded-2xl border border-accent bg-accent-subtle p-5">
             <h2 className="text-xl font-black">{t("trader.requests.reviewNote")}</h2>
             <p className="mt-2 leading-8">{notice_from_centre}</p>
           </section>
@@ -233,7 +233,7 @@ export default function TraderRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -248,7 +248,7 @@ export default function TraderRequestPage() {
               return (
                 <li
                   className={`rounded-xl border p-4 ${
-                    isCurrent ? "border-[var(--gold-500)]" : "border-[var(--border)]"
+                    isCurrent ? "border-accent" : "border-default"
                   }`}
                   key={revision.id}
                 >
@@ -257,14 +257,14 @@ export default function TraderRequestPage() {
                       {t("trader.request.revision")} {toPersianDigits(revision.revision_number)}
                     </span>
                     {isCurrent ? (
-                      <span className="rounded-full bg-[var(--gold-700)] px-3 py-1 text-sm text-white">
+                      <span className="rounded-full bg-accent px-3 py-1 text-sm text-inverse">
                         {t("trader.request.current")}
                       </span>
                     ) : null}
                   </div>
                   <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
-                      <dt className="text-sm text-[var(--ink-600)]">
+                      <dt className="text-sm text-muted">
                         {t("trader.requests.beneficiary")}
                       </dt>
                       <dd className="mt-1 break-words font-bold">
@@ -272,7 +272,7 @@ export default function TraderRequestPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm text-[var(--ink-600)]">
+                      <dt className="text-sm text-muted">
                         {t("trader.requests.amount")}
                       </dt>
                       {/* No `dir="ltr"` here, unlike the IBAN below: a number and its Persian
@@ -283,7 +283,7 @@ export default function TraderRequestPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm text-[var(--ink-600)]">
+                      <dt className="text-sm text-muted">
                         {t("trader.request.destinationIban")}
                       </dt>
                       <dd className="mt-1 break-all font-mono text-sm" dir="ltr">
@@ -291,7 +291,7 @@ export default function TraderRequestPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm text-[var(--ink-600)]">
+                      <dt className="text-sm text-muted">
                         {t("trader.request.canonicalAmount")}
                       </dt>
                       <dd className="mt-1 font-bold" dir="ltr">
@@ -300,7 +300,7 @@ export default function TraderRequestPage() {
                     </div>
                   </dl>
                   {revision.description ? (
-                    <p className="mt-1 text-[var(--ink-600)]">{revision.description}</p>
+                    <p className="mt-1 text-muted">{revision.description}</p>
                   ) : null}
                 </li>
               );
@@ -309,9 +309,9 @@ export default function TraderRequestPage() {
         </section>
 
         {mayCorrect ? (
-          <section className="mt-8 rounded-2xl border border-[var(--border)] p-5">
+          <section className="mt-8 rounded-2xl border border-default p-5">
             <h2 className="text-xl font-black">{t("trader.request.correctTitle")}</h2>
-            <p className="mt-2 leading-8 text-[var(--ink-600)]">
+            <p className="mt-2 leading-8 text-muted">
               {t("trader.request.correctBody")}
             </p>
             <form
@@ -325,7 +325,7 @@ export default function TraderRequestPage() {
                 <label className="flex min-w-0 flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.amount")}</span>
                   <input
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
@@ -337,7 +337,7 @@ export default function TraderRequestPage() {
                 <label className="flex flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.unit")}</span>
                   <select
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setUnit(event.target.value as AmountUnit)}
                     value={unit}
@@ -350,7 +350,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>
                 <textarea
-                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={2}
@@ -360,7 +360,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.request.reason")}</span>
                 <input
-                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setReason(event.target.value)}
                   type="text"
@@ -370,7 +370,7 @@ export default function TraderRequestPage() {
               <div>
                 <button
                   aria-busy={busy}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[var(--border)] px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-default px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   type="submit"
                 >
@@ -385,7 +385,7 @@ export default function TraderRequestPage() {
           <div className="mt-6">
             <button
               aria-busy={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
               disabled={busy}
               onClick={() => void act("submit")}
               type="button"
@@ -396,7 +396,7 @@ export default function TraderRequestPage() {
         ) : null}
 
         {!mayCorrect && !maySubmit ? (
-          <p className="mt-6 leading-8 text-[var(--ink-600)]">
+          <p className="mt-6 leading-8 text-muted">
             {t("trader.request.nothingAllowed")}
           </p>
         ) : null}

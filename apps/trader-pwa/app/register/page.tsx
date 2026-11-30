@@ -139,7 +139,7 @@ export default function TraderRegisterPage() {
         <StateView
           actions={
             <Link
-              className="rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white"
+              className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
               href="/login"
             >
               {t("trader.register.goToLogin")}
@@ -159,19 +159,19 @@ export default function TraderRegisterPage() {
   return (
     <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
       <form
-        className="mx-auto w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)] sm:p-8"
+        className="mx-auto w-full max-w-xl rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8"
         noValidate
         onSubmit={handleSubmit}
       >
         <h1 className="text-2xl font-black">{t("trader.register.title")}</h1>
-        <p className="mt-2 leading-7 text-[var(--ink-600)]">{t("trader.register.intro")}</p>
+        <p className="mt-2 leading-7 text-muted">{t("trader.register.intro")}</p>
 
         {/* One summary at the top, because on a phone the field that was refused is often
             below the fold and a person who cannot see any objection concludes the button
             is broken. */}
         {listed.length > 0 ? (
           <div
-            className="mt-6 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7"
+            className="mt-6 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
             id={summaryId}
             role="alert"
           >
@@ -186,7 +186,7 @@ export default function TraderRegisterPage() {
 
         {phase.kind === "failed" ? (
           <p
-            className="mt-6 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7"
+            className="mt-6 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
             role="alert"
           >
             {phase.rateLimited ? t("trader.register.rateLimited") : t("trader.register.failure")}
@@ -270,14 +270,14 @@ export default function TraderRegisterPage() {
 
         <button
           aria-busy={submitting}
-          className="mt-8 w-full rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white disabled:opacity-60"
+          className="mt-8 w-full rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
           disabled={submitting}
           type="submit"
         >
           {submitting ? t("trader.register.submitting") : t("trader.register.submit")}
         </button>
 
-        <p className="mt-6 text-[var(--ink-600)]">
+        <p className="mt-6 text-muted">
           <Link className="underline" href="/login">
             {t("trader.register.backToLogin")}
           </Link>
@@ -336,7 +336,7 @@ function Field({
         {label}
       </label>
       {hint ? (
-        <p className="mt-1 text-sm text-[var(--ink-600)]" id={hintId}>
+        <p className="mt-1 text-sm text-muted" id={hintId}>
           {hint}
         </p>
       ) : null}
@@ -344,7 +344,7 @@ function Field({
         aria-describedby={describedBy || undefined}
         aria-invalid={problem ? true : undefined}
         autoComplete={autoComplete}
-        className="mt-2 w-full rounded-lg border border-[var(--border)] bg-white px-4 py-3"
+        className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
         dir={direction}
         id={id}
         inputMode={inputMode}
@@ -355,7 +355,7 @@ function Field({
         value={value}
       />
       {problem ? (
-        <p className="mt-2 text-sm font-bold text-[var(--danger-700)]" id={problemId}>
+        <p className="mt-2 text-sm font-bold text-danger" id={problemId}>
           {problem}
         </p>
       ) : null}

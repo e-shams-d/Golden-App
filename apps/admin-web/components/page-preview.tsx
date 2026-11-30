@@ -112,7 +112,7 @@ export function PagePreview({
         rectangle={rectangle}
       />
       <button
-        className="self-start rounded-lg bg-[var(--accent)] px-4 py-2 font-bold text-[var(--on-accent)] disabled:opacity-60"
+        className="self-start rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-60"
         disabled={busy}
         onClick={() => onCrop(buildCropRequest(bundleFile, rectangle, raster, fields))}
         type="button"

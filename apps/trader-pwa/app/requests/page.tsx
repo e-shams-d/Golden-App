@@ -43,17 +43,17 @@ export default function TraderRequestsPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black">{t("trader.requests.title")}</h1>
           <Link
-            className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
+            className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
             href="/requests/new"
           >
             {t("trader.requests.new")}
           </Link>
         </div>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("trader.requests.description")}
         </p>
 
@@ -95,8 +95,8 @@ export default function TraderRequestsPage() {
                   <li
                     className={`rounded-2xl border p-5 ${
                       waiting
-                        ? "border-[var(--gold-500)] bg-[var(--gold-50)]"
-                        : "border-[var(--border)]"
+                        ? "border-accent bg-accent-subtle"
+                        : "border-default"
                     }`}
                     key={request.id}
                   >
@@ -107,7 +107,7 @@ export default function TraderRequestsPage() {
                       <span className="font-mono font-bold" dir="ltr">
                         {request.request_number}
                       </span>
-                      <span className="rounded-full border border-[var(--border)] px-3 py-1 text-sm">
+                      <span className="rounded-full border border-default px-3 py-1 text-sm">
                         {paymentRequestStatusLabel(request.status)}
                       </span>
                     </div>
@@ -115,13 +115,13 @@ export default function TraderRequestsPage() {
                     {revision && amount ? (
                       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                         <div>
-                          <dt className="text-sm text-[var(--ink-600)]">
+                          <dt className="text-sm text-muted">
                             {t("trader.requests.beneficiary")}
                           </dt>
                           <dd className="font-bold">{revision.beneficiary_name_snapshot}</dd>
                         </div>
                         <div>
-                          <dt className="text-sm text-[var(--ink-600)]">
+                          <dt className="text-sm text-muted">
                             {t("trader.requests.amount")}
                           </dt>
                           {/* Persian digits for a quantity a person reads, and the unit
@@ -137,7 +137,7 @@ export default function TraderRequestsPage() {
                     ) : null}
 
                     {note ? (
-                      <p className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--surface)] p-4 leading-7">
+                      <p className="mt-4 rounded-xl border border-accent bg-panel p-4 leading-7">
                         <span className="font-bold">{t("trader.requests.reviewNote")}: </span>
                         {note}
                       </p>
@@ -145,7 +145,7 @@ export default function TraderRequestsPage() {
 
                     <div className="mt-4">
                       <Link
-                        className="font-bold text-[var(--gold-700)] underline"
+                        className="font-bold text-accent underline"
                         href={`/requests/${request.id}`}
                       >
                         {waiting ? t("trader.requests.correct") : t("trader.requests.open")}

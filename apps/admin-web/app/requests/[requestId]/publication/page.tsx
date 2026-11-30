@@ -442,7 +442,7 @@ export default function AdminPublicationPage() {
             ) : (
               <div className="mt-6">
                 <button
-                  className="rounded-lg border border-[var(--gold-700)] px-4 py-2 font-bold disabled:opacity-50"
+                  className="rounded-lg border border-accent-strong px-4 py-2 font-bold disabled:opacity-50"
                   data-testid="correction-open"
                   // Disabled rather than hidden while the evidence read is in flight or failed:
                   // a control that vanishes reads as a permission the person does not have, and
@@ -457,7 +457,7 @@ export default function AdminPublicationPage() {
                   {t("correction.open")}
                 </button>
                 {evidence !== null && "failed" in evidence ? (
-                  <p className="mt-2 text-sm text-[var(--ink-600)]" role="status">
+                  <p className="mt-2 text-sm text-muted" role="status">
                     {t("correction.evidenceUnavailable")}
                   </p>
                 ) : null}

@@ -91,18 +91,18 @@ export function MarkSentDialog({
     <div
       aria-labelledby="mark-sent-title"
       aria-modal="true"
-      className="mt-5 rounded-2xl border-2 border-[var(--gold-700)] bg-[var(--surface)] p-5"
+      className="mt-5 rounded-2xl border-2 border-accent-strong bg-panel p-5"
       data-testid="mark-sent-dialog"
       role="dialog"
     >
       <h2 className="text-2xl font-black" id="mark-sent-title">
         {t("admin.export.markSentTitle")}
       </h2>
-      <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("admin.export.markSentBody")}</p>
+      <p className="mt-2 leading-8 text-muted">{t("admin.export.markSentBody")}</p>
 
       {/* §14.7's ten, shown before anything is sent. `UI-SENT-001`. */}
       <dl
-        className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl bg-[var(--surface-subtle)] p-4"
+        className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl bg-subtle p-4"
         data-testid="mark-sent-summary"
       >
         <Row label={t("admin.export.reference")}>{view.export_number}</Row>
@@ -135,7 +135,7 @@ export function MarkSentDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("admin.export.channelLabel")}</span>
         <select
-          className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+          className="mt-1 w-full rounded-lg border border-default p-2"
           data-testid="submission-channel"
           disabled={busy}
           onChange={(event) => setChannel(event.target.value as keyof typeof CHANNELS)}
@@ -152,7 +152,7 @@ export function MarkSentDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("admin.export.noteLabel")}</span>
         <textarea
-          className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+          className="mt-1 w-full rounded-lg border border-default p-2"
           data-testid="mark-sent-note"
           disabled={busy}
           onChange={(event) => setNote(event.target.value)}
@@ -176,7 +176,7 @@ export function MarkSentDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-[var(--danger-600)] bg-[var(--danger-50)] p-3"
+          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
           data-testid="mark-sent-error"
           role="alert"
         >
@@ -186,7 +186,7 @@ export function MarkSentDialog({
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button
-          className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
           data-testid="mark-sent-submit"
           disabled={busy || !confirmed}
           onClick={submit}
@@ -195,7 +195,7 @@ export function MarkSentDialog({
           {busy ? t("admin.export.markSentWorking") : t("admin.export.markSentSubmit")}
         </button>
         <button
-          className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold"
+          className="rounded-lg border border-default px-4 py-2 font-bold"
           disabled={busy}
           onClick={onCancel}
           type="button"
@@ -210,7 +210,7 @@ export function MarkSentDialog({
 function Row({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-sm text-[var(--ink-600)]">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-bold">{children}</dd>
     </div>
   );

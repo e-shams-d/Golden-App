@@ -337,7 +337,7 @@ export default function AdminAttemptPage() {
                       required
                       value={unavailableReason}
                     />
-                    <span className="text-[var(--ink-600)]">
+                    <span className="text-muted">
                       {t("attempt.evidenceUnavailableHint")}
                     </span>
                   </label>
@@ -522,7 +522,7 @@ export default function AdminAttemptPage() {
                         <BidiText>{link.status}</BidiText>
                       </span>
                       {link.replacement_reason === null ? null : (
-                        <span className="ms-3 text-[var(--ink-600)]">
+                        <span className="ms-3 text-muted">
                           <BidiText>{link.replacement_reason}</BidiText>
                         </span>
                       )}
@@ -561,7 +561,7 @@ export default function AdminAttemptPage() {
               )}
 
               <div className="space-y-3 rounded border p-4">
-                <p className="text-sm text-[var(--ink-600)]">{t("attempt.evidenceHint")}</p>
+                <p className="text-sm text-muted">{t("attempt.evidenceHint")}</p>
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.evidenceSegment")}</span>
                   {/* An id typed or pasted, and that is the honest shape today. Choosing a crop
@@ -605,7 +605,7 @@ export default function AdminAttemptPage() {
                   {t("attempt.evidenceConfirm")}
                 </button>
                 {activeLink === null ? null : (
-                  <p className="text-sm text-[var(--ink-600)]">
+                  <p className="text-sm text-muted">
                     {t("attempt.evidenceAlreadyLinked")}
                   </p>
                 )}

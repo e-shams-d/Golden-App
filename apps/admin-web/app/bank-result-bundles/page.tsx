@@ -53,9 +53,9 @@ export default function BankResultBundlesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.bundles.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">{t("admin.bundles.explanation")}</p>
+        <p className="mt-2 text-sm text-muted">{t("admin.bundles.explanation")}</p>
 
         {phase.kind === "loading" ? (
           <StateView
@@ -79,7 +79,7 @@ export default function BankResultBundlesPage() {
           <StateView
             actions={
               <button
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -107,11 +107,11 @@ export default function BankResultBundlesPage() {
             {phase.rows.map((row) => (
               <li key={row.id}>
                 <Link
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-sunken)] px-4 py-3 font-bold"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-default bg-sunken px-4 py-3 font-bold"
                   href={`/bank-result-bundles/${row.id}`}
                 >
                   <span>{row.bundle_number}</span>
-                  <span className="text-sm font-normal text-[var(--muted)]">
+                  <span className="text-sm font-normal text-muted">
                     {t("admin.workspace.state")}: {row.status}
                   </span>
                   <span className="text-sm font-normal">

@@ -166,9 +166,9 @@ export default function AdminUsersPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("adminUsers.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("adminUsers.description")}
         </p>
       </section>
@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
           <StateView
             actions={
               <button
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 font-bold"
+                className="rounded-lg border border-default bg-panel px-4 py-3 font-bold"
                 onClick={() => void refresh()}
                 type="button"
               >
@@ -211,7 +211,7 @@ export default function AdminUsersPage() {
         <>
           {notice ? (
             <p
-              className="mt-6 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+              className="mt-6 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
               role="status"
             >
               {notice}
@@ -236,13 +236,13 @@ export default function AdminUsersPage() {
               <ul className="mt-4 grid gap-3">
                 {accounts.map((account) => (
                   <li
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+                    className="rounded-2xl border border-default bg-panel p-5"
                     key={account.id}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <p className="text-lg font-black">{account.full_name}</p>
-                        <p className="mt-1 text-[var(--ink-600)]" dir="ltr">
+                        <p className="mt-1 text-muted" dir="ltr">
                           {account.username}
                         </p>
                         <p className="mt-2 text-sm">
@@ -257,7 +257,7 @@ export default function AdminUsersPage() {
                     <div className="mt-4 flex flex-wrap gap-2">
                       {account.status === "suspended" ? (
                         <button
-                          className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold disabled:opacity-60"
+                          className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
                           disabled={busyId === account.id}
                           onClick={() => void changeState(account, "reactivate")}
                           type="button"
@@ -266,7 +266,7 @@ export default function AdminUsersPage() {
                         </button>
                       ) : (
                         <button
-                          className="rounded-lg border border-[var(--danger-500)] px-4 py-2 font-bold text-[var(--danger-700)] disabled:opacity-60"
+                          className="rounded-lg border border-danger px-4 py-2 font-bold text-danger disabled:opacity-60"
                           disabled={busyId === account.id}
                           onClick={() => void changeState(account, "suspend")}
                           type="button"
@@ -275,7 +275,7 @@ export default function AdminUsersPage() {
                         </button>
                       )}
                       <button
-                        className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold disabled:opacity-60"
+                        className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
                         disabled={busyId === account.id}
                         onClick={() => void resetPassword(account)}
                         type="button"
@@ -294,14 +294,14 @@ export default function AdminUsersPage() {
               {t("adminUsers.createTitle")}
             </h2>
             <form
-              className="mt-4 grid max-w-xl gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+              className="mt-4 grid max-w-xl gap-4 rounded-2xl border border-default bg-panel p-5"
               onSubmit={(event) => void submitNew(event)}
             >
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.username")}
                 <input
                   autoComplete="off"
-                  className="rounded-lg border border-[var(--border)] bg-white px-4 py-3 font-normal"
+                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
                   dir="ltr"
                   name="username"
                   onChange={(event) => setDraft({ ...draft, username: event.target.value })}
@@ -312,7 +312,7 @@ export default function AdminUsersPage() {
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.fullName")}
                 <input
-                  className="rounded-lg border border-[var(--border)] bg-white px-4 py-3 font-normal"
+                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
                   name="full_name"
                   onChange={(event) => setDraft({ ...draft, fullName: event.target.value })}
                   required
@@ -323,7 +323,7 @@ export default function AdminUsersPage() {
                 {t("adminUsers.password")}
                 <input
                   autoComplete="new-password"
-                  className="rounded-lg border border-[var(--border)] bg-white px-4 py-3 font-normal"
+                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
                   dir="ltr"
                   name="password"
                   onChange={(event) => setDraft({ ...draft, password: event.target.value })}
@@ -335,7 +335,7 @@ export default function AdminUsersPage() {
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.role")}
                 <select
-                  className="rounded-lg border border-[var(--border)] bg-white px-4 py-3 font-normal"
+                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
                   name="role_code"
                   onChange={(event) => setDraft({ ...draft, roleCode: event.target.value })}
                   value={draft.roleCode}
@@ -351,7 +351,7 @@ export default function AdminUsersPage() {
                 </select>
               </label>
               <button
-                className="rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white"
+                className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
                 type="submit"
               >
                 {t("adminUsers.create")}

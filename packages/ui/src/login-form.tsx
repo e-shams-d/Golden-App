@@ -74,7 +74,7 @@ export function LoginForm({
 
   return (
     <form
-      className="mx-auto w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)] sm:p-8"
+      className="mx-auto w-full max-w-md rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8"
       noValidate
       onSubmit={handleSubmit}
     >
@@ -82,7 +82,7 @@ export function LoginForm({
 
       {state === "failed" ? (
         <p
-          className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7"
+          className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
           id={errorId}
           role="alert"
         >
@@ -95,12 +95,12 @@ export function LoginForm({
           {identifierLabel}
         </label>
         {identifierHint ? (
-          <p className="mt-1 text-sm text-[var(--ink-600)]">{identifierHint}</p>
+          <p className="mt-1 text-sm text-muted">{identifierHint}</p>
         ) : null}
         <input
           aria-describedby={state === "failed" ? errorId : undefined}
           autoComplete="username"
-          className="mt-2 w-full rounded-lg border border-[var(--border)] bg-white px-4 py-3"
+          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
           dir="ltr"
           id={identifierId}
           name="identifier"
@@ -117,7 +117,7 @@ export function LoginForm({
         <input
           aria-describedby={state === "failed" ? errorId : undefined}
           autoComplete="current-password"
-          className="mt-2 w-full rounded-lg border border-[var(--border)] bg-white px-4 py-3"
+          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
           dir="ltr"
           id={passwordId}
           name="password"
@@ -130,14 +130,14 @@ export function LoginForm({
 
       <button
         aria-busy={submitting}
-        className="mt-6 w-full rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white disabled:opacity-60"
+        className="mt-6 w-full rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
         disabled={submitting}
         type="submit"
       >
         {submitting ? submittingLabel : submitLabel}
       </button>
 
-      {footer ? <div className="mt-6 text-[var(--ink-600)]">{footer}</div> : null}
+      {footer ? <div className="mt-6 text-muted">{footer}</div> : null}
     </form>
   );
 }

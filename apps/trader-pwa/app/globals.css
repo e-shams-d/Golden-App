@@ -20,7 +20,7 @@ body {
 /* `@layer base`, not unlayered.
  *
  * These three were unlayered, and an unlayered rule beats every cascade layer regardless
- * of specificity — so `a { color: inherit }` overrode Tailwind's `.text-white`, which
+ * of specificity — so `a { color: inherit }` overrode Tailwind's `.text-white` (now `.text-inverse`), which
  * lives in `@layer utilities`, and every white-on-dark link button rendered as black text
  * on a black pill. A solid unreadable lozenge, on the first screen a goldsmith sees.
  *

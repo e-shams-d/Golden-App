@@ -100,7 +100,7 @@ export default function TraderNotificationsPage() {
     <TraderShell>
       <section
         aria-labelledby="notifications-heading"
-        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
       >
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h1 id="notifications-heading" className="text-3xl font-black">
@@ -112,7 +112,7 @@ export default function TraderNotificationsPage() {
               onClick={readAll}
               disabled={busy}
               aria-busy={busy}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-default bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60 sm:w-auto"
             >
               {t("notifications.markAllRead")}
             </button>
@@ -136,7 +136,7 @@ export default function TraderNotificationsPage() {
             description={t("state.error.description")}
             actions={
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-2 font-bold text-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-action px-5 py-2 font-bold text-inverse"
                 onClick={() => void refresh()}
                 type="button"
               >
@@ -152,7 +152,7 @@ export default function TraderNotificationsPage() {
                 colour is a number a screen reader user does not have. */}
             <p
               aria-live="polite"
-              className="inline-flex rounded-full bg-[var(--gold-50)] px-3 py-2 text-sm font-bold text-[var(--ink-800)]"
+              className="inline-flex rounded-full bg-accent-subtle px-3 py-2 text-sm font-bold text-secondary"
             >
               {t("notifications.unreadCount")}: {phase.unread}
             </p>
@@ -171,19 +171,19 @@ export default function TraderNotificationsPage() {
                     key={notification.id}
                     className={`rounded-2xl border p-4 ${
                       notification.status === "unread"
-                        ? "border-[var(--gold-500)] bg-[var(--gold-50)]"
-                        : "border-[var(--border)] bg-[var(--surface-raised)]"
+                        ? "border-accent bg-accent-subtle"
+                        : "border-default bg-raised"
                     }`}
                     // The state is in the markup, not only in the styling, for the same reason
                     // the count is announced.
                     data-status={notification.status}
                   >
                     <p className="font-black">{notification.title}</p>
-                    <p className="mt-2 text-sm leading-7 text-[var(--ink-800)]">
+                    <p className="mt-2 text-sm leading-7 text-secondary">
                       {notification.body}
                     </p>
                     <Instant
-                      className="mt-2 block text-xs text-[var(--ink-600)]"
+                      className="mt-2 block text-xs text-muted"
                       value={notification.created_at}
                     />
                     {notification.status === "unread" ? (
@@ -191,7 +191,7 @@ export default function TraderNotificationsPage() {
                         type="button"
                         onClick={() => readOne(notification.id)}
                         disabled={busy}
-                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--gold-700)] bg-[var(--surface)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60"
+                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-accent-strong bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60"
                       >
                         {t("notifications.markRead")}
                       </button>
