@@ -8,13 +8,13 @@ import { SessionPanel } from "../components/session-panel";
 export default function AdminHomePage() {
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
-        <p className="text-sm font-bold text-[var(--gold-700)]">{t("foundation.title")}</p>
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+        <p className="text-sm font-bold text-accent">{t("foundation.title")}</p>
         <h1 className="mt-2 text-3xl font-black">{t("admin.shellTitle")}</h1>
-        <p className="mt-4 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-4 max-w-3xl leading-8 text-muted">
           {t("admin.shellDescription")}
         </p>
-        <p className="mt-5 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7">
+        <p className="mt-5 rounded-xl border border-accent bg-accent-subtle p-4 leading-7">
           {t("foundation.noAuthority")}
         </p>
       </section>
@@ -30,12 +30,12 @@ export default function AdminHomePage() {
             <h2 className="text-xl font-black" id="queue-heading">
               {t("admin.queueTitle")}
             </h2>
-            <p className="mt-2 max-w-3xl leading-7 text-[var(--ink-600)]">
+            <p className="mt-2 max-w-3xl leading-7 text-muted">
               {t("admin.queueDescription")}
             </p>
           </div>
           <Link
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 font-bold"
+            className="rounded-lg border border-default bg-panel px-4 py-3 font-bold"
             href="/states/empty"
           >
             {t("foundation.openStates")}

@@ -62,12 +62,12 @@ export default function TraderPasswordPage() {
     <TraderShell>
       <section
         aria-labelledby="password-heading"
-        className="mx-auto max-w-2xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+        className="mx-auto max-w-2xl rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
       >
         <h1 className="text-3xl font-black" id="password-heading">
           {t("password.title")}
         </h1>
-        <p className="mt-3 leading-8 text-[var(--ink-600)]">{t("password.explains")}</p>
+        <p className="mt-3 leading-8 text-muted">{t("password.explains")}</p>
 
         {phase.kind === "done" ? (
           <div className="mt-6">
@@ -92,7 +92,7 @@ export default function TraderPasswordPage() {
             <input
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="current-password"
-              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
               dir="ltr"
               disabled={busy}
               onChange={(event) => setCurrent(event.target.value)}
@@ -107,7 +107,7 @@ export default function TraderPasswordPage() {
             <input
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
               dir="ltr"
               disabled={busy}
               onChange={(event) => setNext(event.target.value)}
@@ -122,7 +122,7 @@ export default function TraderPasswordPage() {
             <input
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
               dir="ltr"
               disabled={busy}
               onChange={(event) => setAgain(event.target.value)}
@@ -135,7 +135,7 @@ export default function TraderPasswordPage() {
           {notice !== null ? (
             <p
               aria-live="assertive"
-              className="rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 text-sm leading-7 text-[var(--danger-700)]"
+              className="rounded-xl border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger"
               id="password-notice"
               role="alert"
             >
@@ -145,7 +145,7 @@ export default function TraderPasswordPage() {
 
           <button
             aria-busy={busy}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--ink-950)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
             disabled={busy}
             type="submit"
           >

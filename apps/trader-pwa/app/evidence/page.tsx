@@ -45,13 +45,13 @@ export default function EvidencePage() {
           main landmarks — a screen reader's "skip to main" then has two destinations and the
           document outline no single body. `/login` and `/register` keep their own `main`
           correctly, because neither is inside the shell. */}
-      <section className="mx-auto w-full max-w-2xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6">
+      <section className="mx-auto w-full max-w-2xl rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6">
         <h1 className="text-3xl font-black">بارگذاری رسید پرداخت</h1>
-        <p className="mt-3 leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 leading-8 text-muted">
           {t("trader.evidence.description")}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 sm:p-5">
+        <div className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5">
           <FileUploadPanel
             acceptedMediaTypes={RECEIPT_LIMITS.acceptedMediaTypes}
             maxBytes={RECEIPT_LIMITS.maxBytes}
@@ -73,7 +73,7 @@ export default function EvidencePage() {
         </div>
 
         {uploaded !== null && (
-          <section className="mt-6 flex flex-col gap-3 border-t border-[var(--border)] pt-6">
+          <section className="mt-6 flex flex-col gap-3 border-t border-default pt-6">
             <h2 className="text-xl font-black">پیش‌نمایش</h2>
             <SecureFileViewer
               fileId={uploaded}

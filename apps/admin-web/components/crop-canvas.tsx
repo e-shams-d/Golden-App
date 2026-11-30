@@ -116,27 +116,27 @@ export function CropCanvas({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+          className="rounded-lg border border-default px-3 py-1 font-bold"
           onClick={() => setZoom((current) => Math.min(4, current + 0.25))}
           type="button"
         >
           {t("admin.workspace.zoomIn")}
         </button>
         <button
-          className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+          className="rounded-lg border border-default px-3 py-1 font-bold"
           onClick={() => setZoom((current) => Math.max(0.25, current - 0.25))}
           type="button"
         >
           {t("admin.workspace.zoomOut")}
         </button>
         <button
-          className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+          className="rounded-lg border border-default px-3 py-1 font-bold"
           onClick={() => setZoom(1)}
           type="button"
         >
           {t("admin.workspace.zoomReset")}
         </button>
-        <span className="text-sm text-[var(--muted)]">
+        <span className="text-sm text-muted">
           {t("admin.workspace.zoomLevel")}: {toPersianDigits(String(Math.round(zoom * 100)))}٪
         </span>
       </div>
@@ -144,7 +144,7 @@ export function CropCanvas({
       {/* `overflow-auto` is the pan: the surface is larger than its frame at any zoom above 1, and
           scrolling it is what moves the view. A bespoke drag-to-pan would take the pointer away
           from the crop, which is the gesture this element is actually for. */}
-      <div className="max-h-[32rem] overflow-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-sunken)] p-2">
+      <div className="max-h-[32rem] overflow-auto rounded-2xl border border-default bg-sunken p-2">
         <div
           aria-label={t("admin.workspace.crop")}
           className="relative touch-none select-none"
@@ -171,7 +171,7 @@ export function CropCanvas({
           />
           <div
             aria-hidden="true"
-            className="absolute border-2 border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]"
+            className="absolute border-2 border-accent-strong bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]"
             style={{
               left: rectangle.x * zoom,
               top: rectangle.y * zoom,
@@ -182,7 +182,7 @@ export function CropCanvas({
         </div>
       </div>
 
-      <p className="text-sm text-[var(--muted)]">{t("admin.workspace.cropHint")}</p>
+      <p className="text-sm text-muted">{t("admin.workspace.cropHint")}</p>
 
       {/* The keyboard half of §16 `:1039`, and the reason it is number inputs rather than only arrow
           keys: an operator who knows the coordinates can type them, and a screen reader announces a
@@ -223,8 +223,8 @@ export function CropCanvas({
         <Coordinate label="width" value={normalized.width} />
         <Coordinate label="height" value={normalized.height} />
       </dl>
-      <p className="text-sm text-[var(--muted)]">{t("admin.workspace.normalizedExplanation")}</p>
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-muted">{t("admin.workspace.normalizedExplanation")}</p>
+      <p className="text-sm text-muted">
         {t("admin.workspace.rasterSize")}: {toPersianDigits(String(raster.pixelWidth))}×
         {toPersianDigits(String(raster.pixelHeight))}
       </p>
@@ -247,7 +247,7 @@ function NumberField({
     <label className="flex flex-col gap-1 text-sm font-bold">
       {label}
       <input
-        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
+        className="rounded-lg border border-default bg-panel px-3 py-2"
         max={max}
         min={0}
         onChange={(event) => {
@@ -263,8 +263,8 @@ function NumberField({
 
 function Coordinate({ label, value }: { readonly label: string; readonly value: string }) {
   return (
-    <div className="rounded-lg bg-[var(--surface-sunken)] px-3 py-2">
-      <dt className="text-[var(--muted)]">{label}</dt>
+    <div className="rounded-lg bg-sunken px-3 py-2">
+      <dt className="text-muted">{label}</dt>
       {/* Latin digits deliberately. This is the exact string sent to the server and stored in
           `NUMERIC(10,6)`; rendering it in Persian digits would show a value that is not the one on
           the wire, in the one place where an operator might be checking exactly that. */}

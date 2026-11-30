@@ -65,9 +65,9 @@ export default function AdminBatchesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.batches.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("admin.batches.description")}
         </p>
 
@@ -77,8 +77,8 @@ export default function AdminBatchesPage() {
               aria-pressed={awaiting === value}
               className={`rounded-full border px-4 py-2 font-bold ${
                 awaiting === value
-                  ? "border-[var(--gold-700)] bg-[var(--gold-700)] text-white"
-                  : "border-[var(--border)]"
+                  ? "border-accent-strong bg-accent text-inverse"
+                  : "border-default"
               }`}
               key={String(value)}
               onClick={() => choose(value)}
@@ -112,7 +112,7 @@ export default function AdminBatchesPage() {
             <StateView
               actions={
                 <button
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => void load(awaiting)}
                   type="button"
                 >
@@ -139,14 +139,14 @@ export default function AdminBatchesPage() {
             <ul className="mt-2 grid gap-3">
               {phase.rows.map((row) => (
                 <li
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4"
+                  className="rounded-2xl border border-default bg-subtle p-4"
                   key={row.version_id ?? row.id}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <h2 className="text-xl font-black">
                       {row.batch_number}
                       {/* §13.2's first sentence. The version is never implied by the batch. */}
-                      <span className="mx-2 text-[var(--ink-600)]">·</span>
+                      <span className="mx-2 text-muted">·</span>
                       <span data-testid="version-number">
                         {t("admin.batches.versionLabel")}{" "}
                         {row.version_number === null
@@ -156,7 +156,7 @@ export default function AdminBatchesPage() {
                     </h2>
                     {row.version_id ? (
                       <Link
-                        className="rounded-lg border border-[var(--gold-700)] px-3 py-1 font-bold text-[var(--gold-700)]"
+                        className="rounded-lg border border-accent-strong px-3 py-1 font-bold text-accent"
                         href={`/batches/${row.id}/versions/${row.version_id}`}
                       >
                         {t("admin.batches.open")}
@@ -211,7 +211,7 @@ export default function AdminBatchesPage() {
 function Cell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-sm text-[var(--ink-600)]">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-bold">{children}</dd>
     </div>
   );

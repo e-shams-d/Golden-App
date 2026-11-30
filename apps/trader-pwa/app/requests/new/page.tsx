@@ -92,15 +92,15 @@ export default function NewTraderRequestPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("trader.newRequest.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("trader.newRequest.description")}
         </p>
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4 leading-7 text-[var(--danger-700)]"
+            className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 leading-7 text-danger"
             role="alert"
           >
             {notice}
@@ -130,7 +130,7 @@ export default function NewTraderRequestPage() {
             headingLevel={2}
             actions={
               <Link
-                className="inline-flex min-h-11 items-center rounded-xl bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
+                className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 py-2 font-bold text-inverse"
                 href="/beneficiaries"
               >
                 {t("trader.newRequest.addBeneficiary")}
@@ -153,7 +153,7 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.beneficiary")}</span>
               <select
-                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                 disabled={busy}
                 onChange={(event) => setBeneficiaryId(event.target.value)}
                 required
@@ -166,7 +166,7 @@ export default function NewTraderRequestPage() {
                   </option>
                 ))}
               </select>
-              <span className="text-sm text-[var(--ink-600)]">
+              <span className="text-sm text-muted">
                 {t("trader.newRequest.beneficiaryHint")}
               </span>
             </label>
@@ -179,7 +179,7 @@ export default function NewTraderRequestPage() {
                     float can carry without rounding. The value stays a string all the way
                     to the wire. */}
                 <input
-                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
                   inputMode="numeric"
@@ -193,7 +193,7 @@ export default function NewTraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.unit")}</span>
                 <select
-                  className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setUnit(event.target.value as AmountUnit)}
                   value={unit}
@@ -207,7 +207,7 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.note")}</span>
               <textarea
-                className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                 disabled={busy}
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
@@ -218,7 +218,7 @@ export default function NewTraderRequestPage() {
             <div>
               <button
                 aria-busy={busy}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                 disabled={busy || !beneficiaryId}
                 type="submit"
               >

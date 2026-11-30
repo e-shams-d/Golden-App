@@ -73,7 +73,7 @@ export function BundleBatchLink({
         {t("batchLink.title")}
       </h2>
       {/* §16.3's association is operational context. Said before a batch number is shown. */}
-      <p className="text-sm text-[var(--muted)]">{t("batchLink.notProof")}</p>
+      <p className="text-sm text-muted">{t("batchLink.notProof")}</p>
 
       {notice !== null ? (
         <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
@@ -95,10 +95,10 @@ export function BundleBatchLink({
               <span className="font-medium">
                 <BidiText>{link.batch_number}</BidiText>
               </span>
-              <span className="ms-3 text-[var(--muted)]">
+              <span className="ms-3 text-muted">
                 {t("batchLink.method")}: <BidiText>{link.link_method}</BidiText>
               </span>
-              <span className="ms-3 text-[var(--muted)]">
+              <span className="ms-3 text-muted">
                 {t("batchLink.by")}: <BidiText>{link.created_by ?? t("batchLink.bySystem")}</BidiText>
               </span>
             </li>
@@ -115,7 +115,7 @@ export function BundleBatchLink({
             {bundle.batch_links
               .filter((link) => link.replaced_at !== null)
               .map((link) => (
-                <li className="text-[var(--muted)]" key={link.id}>
+                <li className="text-muted" key={link.id}>
                   <BidiText>{link.batch_number}</BidiText>
                   <span className="ms-3">
                     <BidiText>{link.created_by ?? t("batchLink.bySystem")}</BidiText>
@@ -134,13 +134,13 @@ export function BundleBatchLink({
           title={t("state.loading.title")}
         />
       ) : batches.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">{t("batchLink.noBatches")}</p>
+        <p className="text-sm text-muted">{t("batchLink.noBatches")}</p>
       ) : (
         <>
           {suggested === null ? null : (
             <p className="text-sm" data-testid="batch-link-suggestion">
               {t("batchLink.suggestion")} <BidiText>{suggested.batch_number}</BidiText>{" "}
-              <span className="text-[var(--muted)]">{t("batchLink.suggestionIsAGuess")}</span>
+              <span className="text-muted">{t("batchLink.suggestionIsAGuess")}</span>
             </p>
           )}
 
@@ -199,7 +199,7 @@ export function BundleBatchLink({
             {active.length === 0 ? t("batchLink.link") : t("batchLink.relink")}
           </button>
           {active.length === 0 ? null : (
-            <p className="text-xs text-[var(--muted)]">{t("batchLink.relinkKeepsHistory")}</p>
+            <p className="text-xs text-muted">{t("batchLink.relinkKeepsHistory")}</p>
           )}
         </>
       )}

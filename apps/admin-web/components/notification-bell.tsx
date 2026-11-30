@@ -60,7 +60,7 @@ export function NotificationBell() {
       {unread !== null && unread > 0 ? (
         <span
           aria-hidden="true"
-          className="rounded-full bg-[var(--gold-500)] px-2 text-xs font-bold"
+          className="rounded-full bg-highlight px-2 text-xs font-bold"
         >
           {unread}
         </span>

@@ -3,7 +3,7 @@ import { StateView } from "@gold/ui";
 
 export default function Loading() {
   return (
-    <div className="p-[var(--space-page)]">
+    <div className="p-page">
       <StateView
         description={t("state.loading.description")}
         kind="loading"

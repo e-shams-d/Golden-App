@@ -121,7 +121,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
         {t("candidate.title")}
       </h3>
       {/* Said before anything is clicked, not in the confirmation alone. */}
-      <p className="text-sm text-[var(--muted)]">{t("candidate.advisory")}</p>
+      <p className="text-sm text-muted">{t("candidate.advisory")}</p>
 
       {notice !== null ? (
         <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
@@ -167,12 +167,12 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                   <p>
                     <span className="font-medium">{t("candidate.status")}: </span>
                     <BidiText>{candidate.status}</BidiText>
-                    <span className="ms-3 text-[var(--muted)]">
+                    <span className="ms-3 text-muted">
                       {t("candidate.method")}: <BidiText>{candidate.method}</BidiText>
                     </span>
                     {/* Null and a number say different things: no score means nobody computed
                         one, which is what a manual proposal always looks like. */}
-                    <span className="ms-3 text-[var(--muted)]">
+                    <span className="ms-3 text-muted">
                       {t("candidate.score")}:{" "}
                       {candidate.score === null ? (
                         t("candidate.noScore")
@@ -193,7 +193,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                       >
                         {t("candidate.accept")}
                       </button>
-                      <p className="text-xs text-[var(--muted)]">{t("candidate.acceptNotPaid")}</p>
+                      <p className="text-xs text-muted">{t("candidate.acceptNotPaid")}</p>
 
                       <label className="block">
                         <span className="font-medium">{t("candidate.rejectReason")}</span>
@@ -235,7 +235,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             segment.extracted_tracking_number === null ? (
               // Neither field was readable. §8.4 leaves it null rather than guessing, and saying so
               // is the difference between "we read nothing" and "the receipt was blank".
-              <p className="text-sm text-[var(--muted)]">{t("candidate.nothingExtracted")}</p>
+              <p className="text-sm text-muted">{t("candidate.nothingExtracted")}</p>
             ) : null}
 
             <label className="block text-sm">
@@ -286,7 +286,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                           on an IRR figure in JavaScript, and nothing here does any. */}
                       <BidiText>{toPersianDigits(String(attempt.amount_irr))}</BidiText>
                     </span>
-                    <span className="ms-3 text-[var(--muted)]">
+                    <span className="ms-3 text-muted">
                       <BidiText>{attempt.status}</BidiText>
                     </span>
                     <button

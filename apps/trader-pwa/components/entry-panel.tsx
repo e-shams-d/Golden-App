@@ -37,23 +37,23 @@ export function EntryPanel() {
   if (session.kind === "loading") {
     return (
       <section
-        className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+        className="mt-6 rounded-2xl border border-default bg-panel p-5"
         role="status"
       >
-        <p className="text-[var(--ink-600)]">{t("trader.entry.loading")}</p>
+        <p className="text-muted">{t("trader.entry.loading")}</p>
       </section>
     );
   }
 
   if (session.kind === "signed-in") {
     return (
-      <section className="mt-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6">
+      <section className="mt-6 rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6">
         <h2 className="text-xl font-black">{t("trader.entry.signedInTitle")}</h2>
-        <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("trader.entry.signedInBody")}</p>
+        <p className="mt-2 leading-8 text-muted">{t("trader.entry.signedInBody")}</p>
 
-        <div className="mt-6 border-t border-[var(--border)] pt-5">
+        <div className="mt-6 border-t border-default pt-5">
           <h3 className="text-lg font-black">{t("trader.home.quickActions")}</h3>
-          <p className="mt-1 text-sm leading-7 text-[var(--ink-600)]">
+          <p className="mt-1 text-sm leading-7 text-muted">
             {t("trader.home.quickActionsDescription")}
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -84,21 +84,21 @@ export function EntryPanel() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-5">
+    <section className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-5">
       <h2 className="text-xl font-black">{t("trader.entry.anonymousTitle")}</h2>
-      <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("trader.entry.anonymousBody")}</p>
+      <p className="mt-2 leading-8 text-muted">{t("trader.entry.anonymousBody")}</p>
       {/* Both doors, and registration is the wider one on purpose: a goldsmith meeting this
           screen for the first time has no account, and the platform's only unauthenticated
           write is the one that gives them one. */}
       <div className="mt-4 flex flex-wrap gap-3">
         <Link
-          className="rounded-lg bg-[var(--ink-950)] px-5 py-3 font-bold text-white"
+          className="rounded-lg bg-action px-5 py-3 font-bold text-inverse"
           href="/register"
         >
           {t("trader.entry.register")}
         </Link>
         <Link
-          className="rounded-lg border border-[var(--ink-950)] px-5 py-3 font-bold"
+          className="rounded-lg border border-strong px-5 py-3 font-bold"
           href="/login"
         >
           {t("trader.entry.signIn")}
@@ -115,11 +115,11 @@ function QuickAction({
 }: Readonly<{ description: string; href: string; title: string }>) {
   return (
     <Link
-      className="group rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 transition-colors hover:border-[var(--gold-500)] hover:bg-[var(--gold-50)] focus-visible:border-[var(--focus)]"
+      className="group rounded-2xl border border-default bg-raised p-4 transition-colors hover:border-accent hover:bg-accent-subtle focus-visible:border-focus"
       href={href}
     >
-      <span className="block font-black text-[var(--ink-950)]">{title}</span>
-      <span className="mt-1 block text-sm leading-6 text-[var(--ink-600)]">{description}</span>
+      <span className="block font-black text-primary">{title}</span>
+      <span className="mt-1 block text-sm leading-6 text-muted">{description}</span>
     </Link>
   );
 }

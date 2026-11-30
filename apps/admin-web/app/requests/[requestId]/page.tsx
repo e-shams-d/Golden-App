@@ -199,7 +199,7 @@ export default function AdminRequestPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-black">{t("admin.request.title")}</h1>
           <span className="font-mono font-bold" dir="ltr">
@@ -208,7 +208,7 @@ export default function AdminRequestPage() {
         </div>
 
         <p className="mt-3">
-          <span className="text-[var(--ink-600)]">{t("trader.request.status")}: </span>
+          <span className="text-muted">{t("trader.request.status")}: </span>
           <span className="font-bold">{paymentRequestStatusLabel(request.status)}</span>
         </p>
 
@@ -226,7 +226,7 @@ export default function AdminRequestPage() {
         */}
         <p className="mt-4">
           <Link
-            className="rounded-lg border border-[var(--gold-500)] bg-[var(--gold-50)] px-4 py-2 font-bold"
+            className="rounded-lg border border-accent bg-accent-subtle px-4 py-2 font-bold"
             href={`/requests/${requestId}/publication`}
           >
             {t("publication.viewPublication")}
@@ -234,7 +234,7 @@ export default function AdminRequestPage() {
         </p>
 
         {request.review_note ? (
-          <p className="mt-4 rounded-xl border border-[var(--border)] p-4 leading-7">
+          <p className="mt-4 rounded-xl border border-default p-4 leading-7">
             <span className="font-bold">{t("admin.request.reviewNote")}: </span>
             {request.review_note}
           </p>
@@ -242,7 +242,7 @@ export default function AdminRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7"
+            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -256,8 +256,8 @@ export default function AdminRequestPage() {
               <li
                 className={`rounded-xl border p-4 ${
                   revision.id === phase.currentRevisionId
-                    ? "border-[var(--gold-500)]"
-                    : "border-[var(--border)]"
+                    ? "border-accent"
+                    : "border-default"
                 }`}
                 key={revision.id}
               >
@@ -266,7 +266,7 @@ export default function AdminRequestPage() {
                     {t("trader.request.revision")} {toPersianDigits(revision.revision_number)}
                   </span>
                   {revision.id === phase.currentRevisionId ? (
-                    <span className="rounded-full bg-[var(--gold-700)] px-3 py-1 text-sm text-white">
+                    <span className="rounded-full bg-accent px-3 py-1 text-sm text-inverse">
                       {t("trader.request.current")}
                     </span>
                   ) : null}
@@ -291,7 +291,7 @@ export default function AdminRequestPage() {
                     : `${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`}
                 </p>
                 {revision.description ? (
-                  <p className="mt-1 text-[var(--ink-600)]">{revision.description}</p>
+                  <p className="mt-1 text-muted">{revision.description}</p>
                 ) : null}
               </li>
             ))}
@@ -301,7 +301,7 @@ export default function AdminRequestPage() {
         {allowed.includes(START_REVIEW) ? (
           <div className="mt-6">
             <button
-              className="rounded-lg bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60"
+              className="rounded-lg bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
               disabled={busy}
               onClick={() => void decide("review")}
               type="button"
@@ -312,7 +312,7 @@ export default function AdminRequestPage() {
         ) : null}
 
         {allowed.includes(REQUEST_CORRECTION) ? (
-          <section className="mt-8 rounded-2xl border border-[var(--border)] p-5">
+          <section className="mt-8 rounded-2xl border border-default p-5">
             <h2 className="text-xl font-black">{t("admin.request.requestCorrection")}</h2>
             <form
               className="mt-4 flex max-w-2xl flex-col gap-4"
@@ -324,7 +324,7 @@ export default function AdminRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("admin.request.reasonCode")}</span>
                 <input
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="rounded-lg border border-default px-3 py-2"
                   onChange={(event) => setReasonCode(event.target.value)}
                   required
                   type="text"
@@ -336,7 +336,7 @@ export default function AdminRequestPage() {
                 {/* What the trader's screen renders. Required, because a return with no
                     message is a request whose owner cannot tell what to change. */}
                 <textarea
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="rounded-lg border border-default px-3 py-2"
                   onChange={(event) => setMessageToTrader(event.target.value)}
                   required
                   rows={3}
@@ -348,7 +348,7 @@ export default function AdminRequestPage() {
                 {/* Audit-only. It is never rendered to the trader and never returned by any
                     read, which is what "trader responses omit internal-only data" means. */}
                 <textarea
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="rounded-lg border border-default px-3 py-2"
                   onChange={(event) => setInternalNote(event.target.value)}
                   rows={2}
                   value={internalNote}
@@ -356,7 +356,7 @@ export default function AdminRequestPage() {
               </label>
               <div>
                 <button
-                  className="rounded-lg border border-[var(--border)] px-6 py-3 font-bold disabled:opacity-60"
+                  className="rounded-lg border border-default px-6 py-3 font-bold disabled:opacity-60"
                   disabled={busy}
                   type="submit"
                 >
@@ -368,7 +368,7 @@ export default function AdminRequestPage() {
         ) : null}
 
         {allowed.includes(MARK_ELIGIBLE) ? (
-          <section className="mt-8 rounded-2xl border border-[var(--border)] p-5">
+          <section className="mt-8 rounded-2xl border border-default p-5">
             <h2 className="text-xl font-black">{t("admin.request.markEligible")}</h2>
             <p className="mt-2 font-bold leading-8">{t("admin.request.notManagerApproval")}</p>
             <form
@@ -381,7 +381,7 @@ export default function AdminRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("admin.request.reviewNote")}</span>
                 <textarea
-                  className="rounded-lg border border-[var(--border)] px-3 py-2"
+                  className="rounded-lg border border-default px-3 py-2"
                   onChange={(event) => setReviewNote(event.target.value)}
                   rows={2}
                   value={reviewNote}
@@ -389,7 +389,7 @@ export default function AdminRequestPage() {
               </label>
               <div>
                 <button
-                  className="rounded-lg bg-[var(--gold-700)] px-6 py-3 font-bold text-white disabled:opacity-60"
+                  className="rounded-lg bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
                   disabled={busy}
                   type="submit"
                 >

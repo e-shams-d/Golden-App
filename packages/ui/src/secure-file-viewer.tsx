@@ -118,7 +118,7 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
 
   if (phase.name === "unavailable") {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-default bg-panel p-3">
         <p data-testid="viewer-unavailable">{labels.expired}</p>
         <button
           type="button"
@@ -133,10 +133,10 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
 
   if (!canPreviewInline(phase.mediaType)) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <p className="text-sm leading-7 text-[var(--ink-600)]">{labels.downloadOnly}</p>
+      <div className="rounded-xl border border-default bg-panel p-4">
+        <p className="text-sm leading-7 text-muted">{labels.downloadOnly}</p>
         <a
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--ink-950)] px-4 py-2 font-bold text-white"
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-action px-4 py-2 font-bold text-inverse"
           download
           href={phase.url}
         >
@@ -151,7 +151,7 @@ export function SecureFileViewer({ fileId, load, labels }: SecureFileViewerProps
       src={phase.url}
       alt={labels.alt}
       data-testid="viewer-image"
-      className="h-auto max-w-full rounded-xl border border-[var(--border)]"
+      className="h-auto max-w-full rounded-xl border border-default"
     />
   );
 }

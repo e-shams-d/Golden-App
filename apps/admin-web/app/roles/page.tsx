@@ -57,10 +57,10 @@ export default function RolesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("roles.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-[var(--ink-600)]">{t("roles.description")}</p>
-        <p className="mt-5 rounded-xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 leading-7">
+        <p className="mt-3 max-w-3xl leading-8 text-muted">{t("roles.description")}</p>
+        <p className="mt-5 rounded-xl border border-accent bg-accent-subtle p-4 leading-7">
           {t("roles.readOnlyNotice")}
         </p>
       </section>
@@ -91,7 +91,7 @@ export default function RolesPage() {
         <ul className="mt-6 grid gap-4">
           {phase.roles.map((role) => (
             <li
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+              className="rounded-2xl border border-default bg-panel p-5"
               key={role.id}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -103,7 +103,7 @@ export default function RolesPage() {
                 </span>
               </div>
               {role.description ? (
-                <p className="mt-2 leading-7 text-[var(--ink-600)]">{role.description}</p>
+                <p className="mt-2 leading-7 text-muted">{role.description}</p>
               ) : null}
               <p className="mt-3 text-sm font-bold">
                 {t("roles.permissionCount").replace("{count}", String(role.permission_codes.length))}
@@ -111,7 +111,7 @@ export default function RolesPage() {
               {/* The codes themselves, in a scrolling region. An operator being shown why a
                   navigation item is missing needs to see the code, and a truncated list
                   would send them to the database to finish the sentence. */}
-              <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
+              <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-default bg-subtle p-3">
                 <ul className="grid gap-1 text-sm" dir="ltr">
                   {[...role.permission_codes].sort().map((code) => (
                     <li key={code}>{code}</li>

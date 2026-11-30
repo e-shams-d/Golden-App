@@ -77,16 +77,16 @@ export function CorrectionDialog({
     <div
       aria-labelledby="correction-dialog-title"
       aria-modal="true"
-      className="mt-6 rounded-2xl border-2 border-[var(--gold-700)] bg-[var(--surface)] p-5"
+      className="mt-6 rounded-2xl border-2 border-accent-strong bg-panel p-5"
       data-testid="correction-dialog"
       role="dialog"
     >
       <h2 className="text-2xl font-black" id="correction-dialog-title">
         {t("correction.title")}
       </h2>
-      <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("correction.body")}</p>
+      <p className="mt-2 leading-8 text-muted">{t("correction.body")}</p>
 
-      <p className="mt-4 text-sm text-[var(--ink-600)]">
+      <p className="mt-4 text-sm text-muted">
         {t("correction.currentEvidence")}{" "}
         <BidiText>
           <span className="break-all font-mono text-xs" data-testid="correction-current-segment">
@@ -97,7 +97,7 @@ export function CorrectionDialog({
 
       {choices.length === 0 ? (
         <p
-          className="mt-4 rounded-lg border border-[var(--border)] p-3"
+          className="mt-4 rounded-lg border border-default p-3"
           data-testid="correction-no-alternatives"
           role="status"
         >
@@ -143,7 +143,7 @@ export function CorrectionDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("correction.reasonLabel")}</span>
         <textarea
-          className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+          className="mt-1 w-full rounded-lg border border-default p-2"
           data-testid="correction-reason"
           disabled={busy}
           onChange={(event) => setReason(event.target.value)}
@@ -153,18 +153,18 @@ export function CorrectionDialog({
         />
       </label>
 
-      <fieldset className="mt-5 rounded-lg border border-[var(--border)] p-3">
+      <fieldset className="mt-5 rounded-lg border border-default p-3">
         {/* The second human. `12_Security_RBAC_Audit.md:1345` requires that an accountant
             prepares and a second authorised human approves; the two ids differing is checked by
             the command, and this is what proves the second one was actually here. */}
         <legend className="font-bold">{t("correction.approverLegend")}</legend>
-        <p className="text-sm text-[var(--ink-600)]">{t("correction.approverHint")}</p>
+        <p className="text-sm text-muted">{t("correction.approverHint")}</p>
 
         <label className="mt-3 block">
           <span className="font-bold">{t("correction.approverUsername")}</span>
           <input
             autoComplete="off"
-            className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+            className="mt-1 w-full rounded-lg border border-default p-2"
             data-testid="correction-approver-username"
             disabled={busy}
             onChange={(event) => setApproverUsername(event.target.value)}
@@ -180,7 +180,7 @@ export function CorrectionDialog({
             // credential, and offering the browser's saved password for *this* account would
             // invite the preparer to submit their own and wonder why it was refused.
             autoComplete="new-password"
-            className="mt-1 w-full rounded-lg border border-[var(--border)] p-2"
+            className="mt-1 w-full rounded-lg border border-default p-2"
             data-testid="correction-approver-password"
             disabled={busy}
             onChange={(event) => setApproverPassword(event.target.value)}
@@ -203,7 +203,7 @@ export function CorrectionDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-[var(--danger-600)] bg-[var(--danger-50)] p-3"
+          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
           data-testid="correction-error"
           role="alert"
         >
@@ -213,7 +213,7 @@ export function CorrectionDialog({
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button
-          className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
           data-testid="correction-submit"
           disabled={busy || !ready}
           onClick={() => onSubmit({ segmentId, reason, approverUsername, approverPassword })}
@@ -222,7 +222,7 @@ export function CorrectionDialog({
           {busy ? t("correction.working") : t("correction.submit")}
         </button>
         <button
-          className="rounded-lg border border-[var(--border)] px-4 py-2 font-bold"
+          className="rounded-lg border border-default px-4 py-2 font-bold"
           disabled={busy}
           onClick={onCancel}
           type="button"

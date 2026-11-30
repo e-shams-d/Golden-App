@@ -99,7 +99,7 @@ export default function RecoverPasswordPage() {
           <h2 className="text-lg font-bold" id="recover-form">
             {t("recover.formHeading")}
           </h2>
-          <p className="text-sm text-[var(--muted)]">{t("recover.explanation")}</p>
+          <p className="text-sm text-muted">{t("recover.explanation")}</p>
 
           {notice !== null ? (
             <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
@@ -132,7 +132,7 @@ export default function RecoverPasswordPage() {
               type="password"
               value={temporary}
             />
-            <span className="text-[var(--muted)]">{t("recover.temporaryHint")}</span>
+            <span className="text-muted">{t("recover.temporaryHint")}</span>
           </label>
 
           <label className="block text-sm">

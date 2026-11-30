@@ -135,12 +135,12 @@ export function FileUploadPanel({
 
   return (
     <section className="flex flex-col gap-3" data-testid="file-upload-panel">
-      <p className="text-sm text-[var(--ink-600)]">
+      <p className="text-sm text-muted">
         {labels.guidance(acceptedMediaTypes.join("، "), megabytes)}
       </p>
 
       {phase.name === "idle" && (
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-[var(--ink-950)] px-4 py-2 font-bold text-white transition-colors hover:bg-[var(--ink-800)]">
+        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-action px-4 py-2 font-bold text-inverse transition-colors hover:bg-action-hover">
           <Icon name="upload" />
           <span>{labels.choose}</span>
           <input
@@ -159,7 +159,7 @@ export function FileUploadPanel({
       )}
 
       {phase.name === "uploading" && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-default bg-panel p-3">
           <span role="status">{labels.uploading}</span>
           {/* Cancel is available only before the server has decided, which is what
               "cancel before finalization" means: afterwards there is a row to account
@@ -176,7 +176,7 @@ export function FileUploadPanel({
 
       {phase.name === "done" && phase.outcome.status === "available" && (
         <p
-          className="rounded-xl border border-[var(--success)] bg-[var(--surface)] p-3 font-bold text-[var(--success)]"
+          className="rounded-xl border border-success bg-panel p-3 font-bold text-success"
           data-testid="upload-available"
           role="status"
         >
@@ -186,7 +186,7 @@ export function FileUploadPanel({
 
       {phase.name === "done" && phase.outcome.status === "quarantined" && (
         <p
-          className="rounded-xl border border-[var(--warning)] bg-[var(--surface)] p-3 leading-7 text-[var(--warning)]"
+          className="rounded-xl border border-warning bg-panel p-3 leading-7 text-warning"
           data-testid="upload-quarantined"
           role="status"
         >
@@ -195,9 +195,9 @@ export function FileUploadPanel({
       )}
 
       {phase.name === "done" && phase.outcome.status === "failed" && (
-        <div className="rounded-xl border border-[var(--danger-500)] bg-[var(--danger-50)] p-4">
+        <div className="rounded-xl border border-danger bg-danger-subtle p-4">
           <p
-            className="leading-7 text-[var(--danger-700)]"
+            className="leading-7 text-danger"
             data-testid="upload-failed"
             role="alert"
           >
@@ -210,7 +210,7 @@ export function FileUploadPanel({
             {chosen !== null && !exceedsCeiling(chosen.size, maxBytes) ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--danger-500)] bg-[var(--surface)] px-4 font-bold"
+                className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-panel px-4 font-bold"
                 onClick={() => void start(chosen)}
               >
                 {labels.retry}

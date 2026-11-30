@@ -90,16 +90,81 @@
    * against the page canvas and 1.19:1 against white. */
   --warning-50: #fbe5d2;
   --surface-sunken: #efebe2;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
-  --shadow-raised: 0 12px 32px rgb(36 30 17 / 9%);
   --space-page: clamp(1rem, 2vw, 2rem);
   /* Tahoma stays as the first fallback rather than being dropped: it is installed on every
    * Windows machine in the deployment country, so a browser that has not yet loaded the
    * webfont — or refuses it — still renders Persian correctly rather than falling through
    * to a Latin default that has no Arabic-script coverage at all. */
   --font-sans: "Vazirmatn", Tahoma, Arial, sans-serif;
+}
+
+/* The semantic layer: phase 1 of `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md`.
+ *
+ * Each name says what a colour is for, and sits in the namespace of the one property it may
+ * paint: `--background-color-panel` makes `bg-panel` and nothing else, so a misuse such as
+ * `text-panel` generates no CSS at all. `inline` writes the primitive straight into the
+ * utility, so `bg-panel` compiles to `background-color: var(--surface)`, exactly what
+ * `bg-[var(--surface)]` compiled to. That is how this layer replaced the screens' arbitrary
+ * classes without changing a pixel, and
+ * `apps/admin-web/test/semantic-classes-are-like-for-like.test.ts` holds every name to the
+ * class it replaced. */
+@theme inline {
+  --background-color-panel: var(--surface);
+  --background-color-raised: var(--surface-raised);
+  --background-color-subtle: var(--surface-subtle);
+  --background-color-sunken: var(--surface-sunken);
+  --background-color-accent-subtle: var(--gold-50);
+  --background-color-accent: var(--gold-700);
+  /* A small highlighted mark, such as the notification count. */
+  --background-color-highlight: var(--gold-500);
+  --background-color-action: var(--ink-950);
+  --background-color-action-hover: var(--ink-800);
+  --background-color-danger-subtle: var(--danger-50);
+  --background-color-danger: var(--danger-700);
+  --background-color-warning-subtle: var(--warning-50);
+
+  --text-color-primary: var(--ink-950);
+  --text-color-secondary: var(--ink-800);
+  --text-color-muted: var(--ink-600);
+  --text-color-accent: var(--gold-700);
+  /* Gold text on a dark fill, such as the trader home's welcome line. */
+  --text-color-accent-inverse: var(--gold-100);
+  /* White text on a strong fill: the action, the accent and a danger button. */
+  --text-color-inverse: #ffffff;
+  --text-color-danger: var(--danger-700);
+  --text-color-success: var(--success);
+  --text-color-warning: var(--warning);
+
+  --border-color-default: var(--border);
+  --border-color-strong: var(--ink-950);
+  --border-color-accent: var(--gold-500);
+  --border-color-accent-strong: var(--gold-700);
+  --border-color-danger: var(--danger-500);
+  --border-color-success: var(--success);
+  --border-color-warning: var(--warning);
+  --border-color-focus: var(--focus);
+
+  --outline-color-focus: var(--focus);
+
+  /* An alias under Tailwind's spacing name rather than a move: the trader stylesheet reads
+   * `--space-page` directly, inside `max()` with the safe-area insets. */
+  --spacing-page: var(--space-page);
+}
+
+/* Tailwind's own theme names, with this repository's values.
+ *
+ * These were declared on `:root` outside any cascade layer, which overrode Tailwind's variables
+ * of the same names from outside its theme. So `rounded-lg` rendered at 20px while `rounded-xl`
+ * rendered at 12px, and nothing Tailwind read said so. Declared here, the override sits in the
+ * one place Tailwind reads. The values are unchanged; phase 3 replaces the radii with the
+ * owner's decided scale. The trader stylesheet reads `--radius-sm`, `--radius-md` and
+ * `--shadow-raised` directly, so they must still be emitted as variables, and the same test
+ * checks that they are. */
+@theme {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --shadow-raised: 0 12px 32px rgb(36 30 17 / 9%);
 }
 
 @media (prefers-reduced-motion: reduce) {

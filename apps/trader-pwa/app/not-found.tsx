@@ -8,7 +8,7 @@ export default function NotFound() {
       <StateView
         actions={
           <Link
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-3 font-bold text-white"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action px-5 py-3 font-bold text-inverse"
             href="/"
           >
             {t("common.backToHome")}

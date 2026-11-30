@@ -169,7 +169,7 @@ export default function BankStatementsPage() {
                     <span className="ms-3">
                       <BidiText>{statement.status}</BidiText>
                     </span>
-                    <span className="ms-3 text-[var(--ink-600)]">
+                    <span className="ms-3 text-muted">
                       <BidiText>
                         {statement.date_range_start === null
                           ? t("statement.noRange")
@@ -192,7 +192,7 @@ export default function BankStatementsPage() {
               {/* Says what shape is expected, because the mapping is fixed and a file that does
                   not match will fail the parse rather than being converted. That is the owner's
                   decision of 2026-09-13 stated where somebody is about to act on it. */}
-              <p className="text-sm text-[var(--ink-600)]">{t("statement.expectedShape")}</p>
+              <p className="text-sm text-muted">{t("statement.expectedShape")}</p>
 
               {phase.versions.length === 0 || phase.accounts.length === 0 ? (
                 // The state a fresh deployment is in: no bank configured, so no mapping was seeded
@@ -300,7 +300,7 @@ export default function BankStatementsPage() {
                       }}
                       type="file"
                     />
-                    <span className="text-[var(--ink-600)]">{t("statement.fileHint")}</span>
+                    <span className="text-muted">{t("statement.fileHint")}</span>
                   </label>
                   {uploadedFileId === null ? null : (
                     <p className="text-sm" data-testid="statement-file-ready">

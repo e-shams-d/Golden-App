@@ -83,7 +83,7 @@ export default function ApprovalDetailPage({
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.approval.title")}</h1>
 
         {phase.kind === "loading" ? (
@@ -117,7 +117,7 @@ export default function ApprovalDetailPage({
           <StateView
             actions={
               <button
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -144,14 +144,14 @@ export default function ApprovalDetailPage({
             */}
             {isStale(versionId, phase.view) ? (
               <div
-                className="mt-4 rounded-2xl border-2 border-[var(--danger-600)] bg-[var(--danger-50)] p-4"
+                className="mt-4 rounded-2xl border-2 border-danger bg-danger-subtle p-4"
                 data-testid="stale-banner"
                 role="alert"
               >
                 <p className="text-lg font-black">{t("admin.decide.staleTitle")}</p>
                 <p className="mt-2 leading-8">{t("admin.decide.staleBody")}</p>
                 <Link
-                  className="mt-3 inline-block rounded-lg border border-[var(--danger-600)] px-3 py-1 font-bold"
+                  className="mt-3 inline-block rounded-lg border border-danger px-3 py-1 font-bold"
                   data-testid="stale-current-link"
                   href={`/batches/${phase.view.batch.id}/versions/${phase.view.version.id}`}
                 >
@@ -206,7 +206,7 @@ function Decide({
 
   if (view.prior_decision) {
     return (
-      <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+      <p className="mt-4 rounded-2xl border border-default bg-subtle p-4">
         {t("admin.decide.recorded")}
       </p>
     );
@@ -298,7 +298,7 @@ function Decide({
   return (
     <div className="mt-4 flex flex-wrap gap-3">
       <button
-        className="rounded-lg bg-[var(--gold-700)] px-4 py-2 font-bold text-white"
+        className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
         data-testid="open-approve"
         onClick={() => openFor("approve")}
         type="button"
@@ -306,7 +306,7 @@ function Decide({
         {t("admin.decide.approve")}
       </button>
       <button
-        className="rounded-lg border border-[var(--danger-600)] px-4 py-2 font-bold text-[var(--danger-600)]"
+        className="rounded-lg border border-danger px-4 py-2 font-bold text-[var(--danger-600)]"
         data-testid="open-reject"
         onClick={() => openFor("reject")}
         type="button"
@@ -326,8 +326,8 @@ function Detail({ view }: { view: ApprovalView }) {
       <div
         className={`mt-4 rounded-2xl border p-4 ${
           view.separation_of_duty.may_decide
-            ? "border-[var(--border)] bg-[var(--surface-subtle)]"
-            : "border-[var(--danger-600)] bg-[var(--danger-50)]"
+            ? "border-default bg-subtle"
+            : "border-danger bg-danger-subtle"
         }`}
         data-testid="separation-of-duty"
         role="status"
@@ -338,20 +338,20 @@ function Detail({ view }: { view: ApprovalView }) {
             : t("admin.approval.mayNotDecide")}
         </p>
         {view.separation_of_duty.reason ? (
-          <p className="mt-1 text-[var(--ink-600)]">{view.separation_of_duty.reason}</p>
+          <p className="mt-1 text-muted">{view.separation_of_duty.reason}</p>
         ) : null}
       </div>
 
       {view.prior_decision ? (
         <div
-          className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4"
+          className="mt-4 rounded-2xl border border-default bg-subtle p-4"
           data-testid="prior-decision"
         >
           <p className="font-bold">
             {t("admin.approval.priorDecision")}: {view.prior_decision.decision}
           </p>
           {view.prior_decision.reason ? (
-            <p className="mt-1 text-[var(--ink-600)]">{view.prior_decision.reason}</p>
+            <p className="mt-1 text-muted">{view.prior_decision.reason}</p>
           ) : null}
         </div>
       ) : null}
@@ -409,7 +409,7 @@ function Detail({ view }: { view: ApprovalView }) {
 
       <h2 className="mt-8 text-2xl font-black">{t("admin.approval.warnings")}</h2>
       {warnings.length === 0 ? (
-        <p className="mt-2 text-[var(--ink-600)]">{t("admin.approval.noWarnings")}</p>
+        <p className="mt-2 text-muted">{t("admin.approval.noWarnings")}</p>
       ) : (
         <ul className="mt-2 list-disc ps-6" data-testid="warnings">
           {warnings.map((warning) => (
@@ -422,7 +422,7 @@ function Detail({ view }: { view: ApprovalView }) {
       <ul className="mt-2 grid gap-2" data-testid="ordered-rows">
         {view.items.map((item) => (
           <li
-            className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3"
+            className="rounded-xl border border-default bg-subtle p-3"
             key={item.id}
           >
             <span className="font-bold">{toPersianDigits(String(item.row_order))}.</span>{" "}
@@ -435,14 +435,14 @@ function Detail({ view }: { view: ApprovalView }) {
       <h2 className="mt-8 text-2xl font-black">{t("admin.approval.preview")}</h2>
       {view.preview_export_id ? (
         <Link
-          className="mt-2 inline-block rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+          className="mt-2 inline-block rounded-lg border border-default px-3 py-1 font-bold"
           data-testid="preview-export-link"
           href={`/bank-exports/${view.preview_export_id}`}
         >
           {t("admin.approval.previewAvailable")}
         </Link>
       ) : (
-        <p className="mt-2 text-[var(--ink-600)]">{t("admin.approval.noPreview")}</p>
+        <p className="mt-2 text-muted">{t("admin.approval.noPreview")}</p>
       )}
     </>
   );
@@ -451,7 +451,7 @@ function Detail({ view }: { view: ApprovalView }) {
 function Cell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-sm text-[var(--ink-600)]">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-bold">{children}</dd>
     </div>
   );

@@ -58,8 +58,8 @@ function FeedbackMessage({ feedback }: Readonly<{ feedback: Feedback }>) {
       aria-live={isError ? "assertive" : "polite"}
       className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
         isError
-          ? "border-[var(--danger-500)] bg-[var(--danger-50)] text-[var(--danger-700)]"
-          : "border-[var(--success)] bg-[var(--surface-raised)] text-[var(--success)]"
+          ? "border-danger bg-danger-subtle text-danger"
+          : "border-success bg-raised text-success"
       }`}
       role={isError ? "alert" : "status"}
     >
@@ -240,14 +240,14 @@ export default function TraderGoldOrderPage() {
     <TraderShell>
       <section
         aria-labelledby="order-heading"
-        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-raised)] sm:p-6"
+        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black" id="order-heading">
             {t("gold.detailTitle")}
           </h1>
           <Link
-            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-bold"
+            className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 py-2 text-sm font-bold"
             href="/gold-orders"
           >
             {t("gold.backToList")}
@@ -287,24 +287,24 @@ export default function TraderGoldOrderPage() {
         {phase.kind === "ready" ? (
           <>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.orderNumber")}</dt>
+              <div className="rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("gold.orderNumber")}</dt>
                 <dd className="mt-1 font-black">
                   <BidiText>{phase.order.order_number}</BidiText>
                 </dd>
               </div>
-              <div className="rounded-2xl bg-[var(--gold-50)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.status")}</dt>
+              <div className="rounded-2xl bg-accent-subtle p-4">
+                <dt className="text-sm text-muted">{t("gold.status")}</dt>
                 <dd className="mt-1 font-black">{goldOrderStatusLabel(phase.order.status)}</dd>
               </div>
-              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.type")}</dt>
+              <div className="rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("gold.type")}</dt>
                 <dd className="mt-1 font-black">
                   <BidiText>{phase.order.gold_type}</BidiText>
                 </dd>
               </div>
-              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.weight")}</dt>
+              <div className="rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("gold.weight")}</dt>
                 {/* These boxes stay right-to-left. A number and its Persian unit inside
                     `dir="ltr"` read backwards ("گرم ۱۲"), and the amounts below are already
                     isolated by `BidiText`, so the box direction only moved them to the left edge. */}
@@ -312,12 +312,12 @@ export default function TraderGoldOrderPage() {
                   {toPersianDigits(phase.order.gold_weight)} {goldWeightUnitLabel(phase.order.weight_unit)}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.purity")}</dt>
+              <div className="rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("gold.purity")}</dt>
                 <dd className="mt-1 font-black">{toPersianDigits(phase.order.gold_purity)}</dd>
               </div>
-              <div className="rounded-2xl bg-[var(--surface-raised)] p-4">
-                <dt className="text-sm text-[var(--ink-600)]">{t("gold.expectedAmount")}</dt>
+              <div className="rounded-2xl bg-raised p-4">
+                <dt className="text-sm text-muted">{t("gold.expectedAmount")}</dt>
                 <dd className="mt-1 font-black">
                   {phase.order.expected_amount_irr === null ? (
                     <span>{t("gold.notPricedYet")}</span>
@@ -327,9 +327,9 @@ export default function TraderGoldOrderPage() {
                 </dd>
               </div>
               {phase.order.final_amount_irr !== null ? (
-                <div className="rounded-2xl border border-[var(--success)] bg-[var(--surface-raised)] p-4">
-                  <dt className="text-sm text-[var(--ink-600)]">{t("gold.finalAmount")}</dt>
-                  <dd className="mt-1 font-black text-[var(--success)]">
+                <div className="rounded-2xl border border-success bg-raised p-4">
+                  <dt className="text-sm text-muted">{t("gold.finalAmount")}</dt>
+                  <dd className="mt-1 font-black text-success">
                     <BidiText>{toPersianDigits(phase.order.final_amount_irr)}</BidiText>
                   </dd>
                 </div>
@@ -341,10 +341,10 @@ export default function TraderGoldOrderPage() {
             {/* Absent, not disabled, once the order has been handed over: there is nothing a
                 trader can do to make a submitted order submittable again. */}
             {phase.order.status === SUBMITTABLE ? (
-              <div className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4">
+              <div className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-4">
                 <p className="text-sm leading-7">{t("gold.submitExplains")}</p>
                 <button
-                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   onClick={() => hand_over(phase.ifMatch)}
                   type="button"
@@ -370,7 +370,7 @@ export default function TraderGoldOrderPage() {
               acknowledge, and the section is absent rather than disabled.
             */}
             {phase.dispatches.some((row) => row.status === "dispatched") ? (
-              <section aria-labelledby="acknowledge-heading" className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-4 sm:p-5">
+              <section aria-labelledby="acknowledge-heading" className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-4 sm:p-5">
                 <h2 className="text-xl font-black" id="acknowledge-heading">
                   {t("dispatch.acknowledgeTitle")}
                 </h2>
@@ -378,7 +378,7 @@ export default function TraderGoldOrderPage() {
                     know that raising a problem happens *before* they press it. */}
                 <p className="mt-2 text-sm leading-7">{t("dispatch.acknowledgeExplains")}</p>
                 <button
-                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--ink-950)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   onClick={() => acknowledge(phase.ifMatch)}
                   type="button"
@@ -402,7 +402,7 @@ export default function TraderGoldOrderPage() {
             {phase.order.expected_amount_irr !== null ? (
               <form
                 aria-labelledby="claim-heading"
-                className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 sm:p-5"
+                className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void claim();
@@ -411,12 +411,12 @@ export default function TraderGoldOrderPage() {
                 <h2 className="text-xl font-black" id="claim-heading">
                   {t("receipt.claimTitle")}
                 </h2>
-                <p className="mt-2 text-sm leading-7 text-[var(--ink-600)]">{t("receipt.claimExplains")}</p>
+                <p className="mt-2 text-sm leading-7 text-muted">{t("receipt.claimExplains")}</p>
 
                 <label className="mt-4 flex flex-col gap-2">
                   <span className="font-bold">{t("receipt.amount")}</span>
                   <input
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
@@ -429,7 +429,7 @@ export default function TraderGoldOrderPage() {
                 {/* Everything below is optional, and the hint says so: a person who has just
                     transferred money should not be blocked from telling the centre because they
                     cannot find the tracking number on their bank's receipt. */}
-                <p className="mt-4 text-sm text-[var(--ink-600)]" id="claim-optional-hint">
+                <p className="mt-4 text-sm text-muted" id="claim-optional-hint">
                   {t("receipt.optionalHelps")}
                 </p>
 
@@ -437,7 +437,7 @@ export default function TraderGoldOrderPage() {
                   <span className="font-bold">{t("receipt.tracking")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     onChange={(event) => setTracking(event.target.value)}
@@ -449,7 +449,7 @@ export default function TraderGoldOrderPage() {
                   <span className="font-bold">{t("receipt.sourceBank")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="w-full rounded-xl border border-[var(--border)] bg-white px-4 py-3"
+                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setSourceBank(event.target.value)}
                     value={sourceBank}
@@ -458,7 +458,7 @@ export default function TraderGoldOrderPage() {
 
                 {claimNotice !== null ? <FeedbackMessage feedback={claimNotice} /> : null}
 
-                <button className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--gold-700)] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-fit" disabled={busy} type="submit">
+                <button className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit" disabled={busy} type="submit">
                   {t("receipt.submit")}
                 </button>
               </form>

@@ -41,7 +41,7 @@ export function SignOutButton() {
   return (
     <button
       aria-label={busy ? t("common.signingOut") : t("common.signOut")}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-bold transition-colors hover:bg-[var(--gold-50)] disabled:opacity-60"
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-default bg-panel px-3 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60"
       disabled={busy}
       onClick={() => void signOut()}
       type="button"

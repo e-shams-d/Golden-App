@@ -91,7 +91,7 @@ export function QueueIndexPanel() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {phase.items.map((listing) => (
           <article
-            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+            className="rounded-2xl border border-default bg-panel p-5"
             key={listing.name}
           >
             <h3 className="font-black">{queueLabel(listing.name)}</h3>
@@ -102,7 +102,7 @@ export function QueueIndexPanel() {
               {t("admin.queueWaiting").replace("{count}", String(listing.waiting))}
             </p>
             <Link
-              className="mt-4 inline-block rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-bold"
+              className="mt-4 inline-block rounded-lg border border-default px-3 py-2 text-sm font-bold"
               href={`/queues/${listing.name}`}
             >
               {t("admin.queueOpen")}

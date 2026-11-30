@@ -58,7 +58,7 @@ import {
  * `--surface-sunken`, which was declared nowhere, so the current item had no mark at all.
  */
 const CHOICE =
-  "rounded-lg border border-[var(--border)] px-3 py-2 font-bold aria-[current=true]:border-[var(--gold-500)] aria-[current=true]:bg-[var(--gold-50)] aria-[current=true]:text-[var(--gold-700)]";
+  "rounded-lg border border-default px-3 py-2 font-bold aria-[current=true]:border-accent aria-[current=true]:bg-accent-subtle aria-[current=true]:text-accent";
 
 type Phase =
   | { readonly kind: "loading" }
@@ -152,7 +152,7 @@ export default function BankResultBundlePage({
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-raised)]">
+      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
         <h1 className="text-3xl font-black">{t("admin.workspace.title")}</h1>
 
         {phase.kind === "loading" ? (
@@ -186,7 +186,7 @@ export default function BankResultBundlePage({
           <StateView
             actions={
               <button
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold"
+                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -224,7 +224,7 @@ export default function BankResultBundlePage({
                   value={toPersianDigits(String(detail.unresolved_segment_count))}
                 />
               </dl>
-              <p className="mt-2 text-sm text-[var(--muted)]">
+              <p className="mt-2 text-sm text-muted">
                 {detail.unresolved_segment_count === 0
                   ? t("admin.workspace.noUnresolved")
                   : t("admin.workspace.gotoUnresolved")}
@@ -274,7 +274,7 @@ export default function BankResultBundlePage({
                 {/* §16.3's "page selection" and "rotation". */}
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+                    className="rounded-lg border border-default px-3 py-1 font-bold"
                     onClick={() => setPageNumber((n) => stepPage(n, -1, selected.page_count))}
                     type="button"
                   >
@@ -286,27 +286,27 @@ export default function BankResultBundlePage({
                     {toPersianDigits(String(selected.page_count ?? 1))}
                   </span>
                   <button
-                    className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+                    className="rounded-lg border border-default px-3 py-1 font-bold"
                     onClick={() => setPageNumber((n) => stepPage(n, 1, selected.page_count))}
                     type="button"
                   >
                     {t("admin.workspace.nextPage")}
                   </button>
                   <button
-                    className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+                    className="rounded-lg border border-default px-3 py-1 font-bold"
                     onClick={() => setRotation(rotateAnticlockwise)}
                     type="button"
                   >
                     {t("admin.workspace.rotateAnticlockwise")}
                   </button>
                   <button
-                    className="rounded-lg border border-[var(--border)] px-3 py-1 font-bold"
+                    className="rounded-lg border border-default px-3 py-1 font-bold"
                     onClick={() => setRotation(rotateClockwise)}
                     type="button"
                   >
                     {t("admin.workspace.rotateClockwise")}
                   </button>
-                  <span className="text-sm text-[var(--muted)]">
+                  <span className="text-sm text-muted">
                     {t("admin.workspace.rotation")}: {toPersianDigits(String(rotation))}°
                   </span>
                 </div>
@@ -384,11 +384,11 @@ export default function BankResultBundlePage({
                 <h2 className="text-xl font-bold" id="external-evidence">
                   {t("admin.workspace.external")}
                 </h2>
-                <p className="mt-2 text-sm text-[var(--muted)]">
+                <p className="mt-2 text-sm text-muted">
                   {t("admin.workspace.externalExplanation")}
                 </p>
                 <button
-                  className="mt-3 rounded-lg border border-[var(--border)] px-4 py-2 font-bold disabled:opacity-60"
+                  className="mt-3 rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
                   disabled={busy}
                   onClick={() => void submitExternal()}
                   type="button"
@@ -399,7 +399,7 @@ export default function BankResultBundlePage({
             ) : null}
 
             {notice ? (
-              <p aria-live="polite" className="rounded-lg bg-[var(--surface-sunken)] px-4 py-3">
+              <p aria-live="polite" className="rounded-lg bg-sunken px-4 py-3">
                 {notice}
               </p>
             ) : null}
@@ -412,8 +412,8 @@ export default function BankResultBundlePage({
 
 function Fact({ label, value }: { readonly label: string; readonly value: string }) {
   return (
-    <div className="rounded-lg bg-[var(--surface-sunken)] px-3 py-2">
-      <dt className="text-sm text-[var(--muted)]">{label}</dt>
+    <div className="rounded-lg bg-sunken px-3 py-2">
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-bold">{value}</dd>
     </div>
   );
@@ -431,7 +431,7 @@ function FieldsForm({
       <h2 className="text-xl font-bold" id="segment-fields">
         {t("admin.workspace.fields")}
       </h2>
-      <p className="mt-2 text-sm text-[var(--muted)]">{t("admin.workspace.fieldsOptional")}</p>
+      <p className="mt-2 text-sm text-muted">{t("admin.workspace.fieldsOptional")}</p>
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
         <TextField
           label={t("admin.workspace.beneficiary")}
@@ -473,7 +473,7 @@ function TextField({
     <label className="flex flex-col gap-1 text-sm font-bold">
       {label}
       <input
-        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
+        className="rounded-lg border border-default bg-panel px-3 py-2"
         onChange={(event) => onChange(event.target.value)}
         type="text"
         value={value}

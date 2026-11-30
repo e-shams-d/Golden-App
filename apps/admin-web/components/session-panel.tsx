@@ -43,19 +43,19 @@ export function SessionPanel() {
 
   if (session.kind === "loading") {
     return (
-      <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5" role="status">
-        <p className="text-[var(--ink-600)]">{t("admin.session.loading")}</p>
+      <section className="mt-6 rounded-2xl border border-default bg-panel p-5" role="status">
+        <p className="text-muted">{t("admin.session.loading")}</p>
       </section>
     );
   }
 
   if (session.kind === "anonymous") {
     return (
-      <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <section className="mt-6 rounded-2xl border border-default bg-panel p-5">
         <h2 className="text-xl font-black">{t("admin.landing.anonymousTitle")}</h2>
-        <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("admin.landing.anonymousBody")}</p>
+        <p className="mt-2 leading-8 text-muted">{t("admin.landing.anonymousBody")}</p>
         <Link
-          className="mt-4 inline-block rounded-lg bg-[var(--ink-950)] px-4 py-3 font-bold text-white"
+          className="mt-4 inline-block rounded-lg bg-action px-4 py-3 font-bold text-inverse"
           href="/login"
         >
           {t("admin.landing.signIn")}
@@ -65,9 +65,9 @@ export function SessionPanel() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-[var(--gold-500)] bg-[var(--gold-50)] p-5">
+    <section className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-5">
       <h2 className="text-xl font-black">{t("admin.landing.signedInTitle")}</h2>
-      <p className="mt-2 leading-8 text-[var(--ink-600)]">{t("admin.landing.signedInBody")}</p>
+      <p className="mt-2 leading-8 text-muted">{t("admin.landing.signedInBody")}</p>
       <p className="mt-3 font-bold">
         {t("admin.landing.permissionCount").replace("{count}", String(session.permissions.length))}
       </p>
