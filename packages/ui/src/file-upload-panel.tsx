@@ -135,7 +135,7 @@ export function FileUploadPanel({
 
   return (
     <section className="flex flex-col gap-3" data-testid="file-upload-panel">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-[var(--ink-600)]">
         {labels.guidance(acceptedMediaTypes.join("، "), megabytes)}
       </p>
 

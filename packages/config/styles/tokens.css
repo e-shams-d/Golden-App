@@ -66,6 +66,30 @@
   --danger-500: #9f2727;
   --danger-700: #7a1c1c;
   --info: #175c8b;
+  /* Seven more names the admin screens were written against, defined for the reason the danger
+   * scale above gives. Each was read in a class and declared nowhere, so the browser dropped the
+   * declaration: the manual-crop workspace's "create crop" button had no background, the bank
+   * export's warning panels had no tint, the dialogs' error boxes had a dark border instead of a
+   * red one, and secondary text took the colour of the text around it.
+   * `apps/admin-web/test/tokens-are-defined.test.ts` now fails on the next one.
+   *
+   * Where a defined token already does the job, the name is an alias of it. The names are the
+   * authors' own and they say what a colour is for, so they stay: phase 1 of
+   * `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md` builds the semantic layer out of names like these. */
+  --muted: var(--ink-600);
+  /* 7.5:1 on white and over 6:1 on the danger tint, so it carries a border and a line of text. */
+  --danger-600: var(--danger-500);
+  --warning-600: var(--warning);
+  /* The crop selection and the "create crop" button. White on it is 8.1:1. */
+  --accent: var(--gold-700);
+  --on-accent: #ffffff;
+  /* Two tints the palette did not have. The warning colour on the first is 5.6:1. A paler first
+   * proposal, #fdf4e7, could not be told from --gold-50 (the brand tint that also marks the
+   * current item) or from the page canvas, so a warning panel looked either selected or untinted.
+   * The second is for a well or an inset background and never a state on its own: it is 1.08:1
+   * against the page canvas and 1.19:1 against white. */
+  --warning-50: #fbe5d2;
+  --surface-sunken: #efebe2;
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;

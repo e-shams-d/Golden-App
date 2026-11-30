@@ -10,7 +10,7 @@ This skill covers the two frontends and the package they share:
 - `apps/admin-web`: the desktop-first operations console.
 - `packages/ui`: the components both apps share.
 
-It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29.
+It summarises document 21 (`Implementation Docs/04_Frontend_and_Experience/21_UI_Design_System_and_Screen_Specification.md`) together with the decisions this codebase has already pinned in tests. It was measured on `main` `2a22124` on 2026-11-29, and §6 was updated when phase 0 of the design-system plan landed.
 
 Sections 1–5 apply to all UI work. Section 6 describes how styling works today, which is not what you'd guess from a typical Tailwind project; read it before changing any class.
 
@@ -97,7 +97,10 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
 
   Trader runs at Pixel 7 (412px) and again at 320×568, so design trader screens for 320px. Admin runs at Desktop Chrome size.
 - **Each page has exactly one `<main>`.** A screen wraps itself in its app's shell: `TraderShell` (`apps/trader-pwa/components/trader-shell.tsx`) or `AdminShell` (`apps/admin-web/components/admin-shell.tsx`). Both render `ApplicationShell`, which renders the `<main>`, so a page inside a shell renders a `div`. Only standalone pages render their own `<main>`: login, register, recover-password, offline, error, not-found, loading and `states/[kind]`.
-- **Give trader actions at least `min-h-11` (44px).** Doc 21 §5.3 asks for "minimum touch-target sizing" without a number. The sweep's WCAG 2.1 tags contain no target-size rule, so no check catches a small target. Whether 44px or 48px becomes the standard is still open; see the plan.
+- **Touch targets: the owner decided the sizes on 2026-11-29, and phase 3 builds them into `Button`.**
+  - Trader: at least `min-h-11` (44px) for every control, and `min-h-12` (48px) for a screen's primary action.
+  - Admin: `min-h-9` (36px) for ordinary controls, `min-h-8` (32px) in compact queues and grids, and `min-h-11` for the crop controls. Doc 21 calls admin desktop-first (§2.1, §19.2) and wants compact density for accountant queues (§3.8). Its touch-target rule (§5.3) covers the trader's primary actions and the mobile crop controls.
+  - The sweep's WCAG 2.1 tags contain no target-size rule, so nothing catches a small target until phase 3 adds axe's `target-size` (WCAG 2.2 AA, 24px).
 - **Keyboard and focus.**
   - Keep the global `:focus-visible` outline from `globals.css`. Never write `outline-none` without a visible replacement.
   - Escape closes non-destructive overlays (§5.1).
@@ -113,19 +116,20 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Every token, with the role it plays, is in `references/tokens.md`.
 - **Use only tokens that `tokens.css` defines.**
   - An undefined `var(--x)` is neither a build error nor a lint error. The declaration becomes invalid when the browser computes it, so a text colour silently inherits, a background goes transparent and a border takes `currentColor`.
-  - Seven undefined names are in use right now, all in `apps/admin-web`: `--muted`, `--danger-600`, `--surface-sunken`, `--accent`, `--on-accent`, `--warning-50` and `--warning-600`.
-  - One visible result: the manual-crop workspace's "create crop" button has no background and looks like plain bold text.
-  - Don't copy these names from a neighbouring line. `references/tokens.md` gives the defined token for each role.
-  - Before finishing, compare the `var(--…)` names in the files you touched against `tokens.css`.
+  - `apps/admin-web/test/tokens-are-defined.test.ts` fails on any `var(--name)` in either app or in `packages/ui` that `tokens.css` doesn't declare. It runs in `pnpm test`.
+  - It exists because this happened twice. The second time, admin used seven names that were never declared, and the manual-crop workspace's "create crop" button had no background. Phase 0 declared them, mostly as aliases: `--muted` is `--ink-600` and `--accent` is `--gold-700`. `references/tokens.md` lists them.
+  - Until phase 1, either spelling of an alias is fine. Don't add a third. If a role really has no token, declare one in `tokens.css` in the same change, with a comment saying what it is for.
 - **No raw colours.**
   - No hex or `rgb()` in `className` or `style`.
-  - No Tailwind palette colours. `text-slate-600` in `packages/ui/src/file-upload-panel.tsx` is the one stray.
+  - No Tailwind palette colours. Phase 0 replaced the last palette text colour. `bg-black/5` on the `<pre>` of `apps/admin-web/app/requests/[requestId]/publication/page.tsx` is the one tint left, for phase 2's gate to decide.
   - Plain `text-white` and `bg-white` appear more than 70 times between them. Prefer a token in new code.
+- **Mark a current or selected item with more than a tint.** `--gold-50` is 1.05:1 against white, so nobody can see it alone. Use the bundle workspace's `CHOICE` (`apps/admin-web/app/bank-result-bundles/[bundleId]/page.tsx`): the gold tint, `--gold-700` text, and a `--gold-500` border. The border is 4.1:1 against white, which meets the 3:1 that WCAG 1.4.11 asks of a state. Set `aria-current` as well, so the state is not carried by colour alone.
 - **Radius names don't mean what Tailwind says.**
   - `tokens.css` defines `--radius-sm`, `--radius-md` and `--radius-lg` (0.5, 0.875 and 1.25 rem) outside any cascade layer. They override Tailwind's theme variables with the same names.
   - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.
   - **`rounded-lg` is rounder than `rounded-xl`.** Choose by the rendered value and match the neighbouring elements.
   - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards.
+  - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. Phase 3 applies it under role names. Until then, add no new 20px corner.
 - **Elevation:** use `shadow-[var(--shadow-raised)]`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-[var(--border)]`.
 - **Z-index:** there is no scale yet, though §3.10 asks for one.
   - `z-40`: the bottom navigation.
@@ -135,7 +139,7 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
 - **No base components exist yet.**
   - Of doc 21 §8's components, only `FileUploadPanel` and `SecureFileViewer` exist. The general ones don't: `CommandButton`, `MoneyDisplay`, `StatusBadge`, `ConfirmationDialog`, `PageHeader` and the rest.
   - `packages/ui` exports only `ApplicationShell`, `BidiText`, `FileUploadPanel`, `Icon`, `Instant`/`formatInstant`, `LoginForm`, `SecureFileViewer` and `StateView`.
-  - The dark primary action is hand-written as 12 different class strings across the two apps. Until a `Button` exists, reuse the closest existing string verbatim rather than writing a 13th. At minimum give it `min-h-11` and `inline-flex items-center justify-center`, plus `disabled:opacity-60` if it can be disabled.
+  - The dark primary action is hand-written as 12 different class strings across the two apps. Until a `Button` exists, reuse the closest existing string verbatim rather than writing a 13th. At minimum give it the decided height (`min-h-12` for a trader primary action, `min-h-9` in admin) and `inline-flex items-center justify-center`, plus `disabled:opacity-60` if it can be disabled.
 - **Don't copy the pattern of the three admin dialogs.** `correction-dialog.tsx`, `decision-dialog.tsx` and `mark-sent-dialog.tsx` are inline panels marked `role="dialog" aria-modal="true"`, with no Escape handling and no focus handling. Don't use that pattern for a new overlay; the plan moves these three to native `<dialog>`.
 
 The plan that changes this section is `docs/handoff/UI_DESIGN_SYSTEM_PLAN.md`. **When one of its phases lands, update this section in the same PR.** A skill that describes yesterday's code teaches the next session to undo today's work.
