@@ -25,7 +25,7 @@ The "role" column uses the semantic names from document 21 §3.2. A role is the 
 | `--success` | `#17663a` | 11 | | `state.success` |
 | `--warning` | `#8b4a08` | 5 | | `state.warning` |
 | `--danger` | `#9f2727` | 0 | | `state.danger`, the same value as `--danger-500` |
-| `--danger-50` | `#fdf1f1` | 17 | | danger tint (background) |
+| `--danger-50` | `#fde2df` | 17 | | danger tint (background). Not the paler `#fdf1f1` it first had: that could not be told from the page canvas |
 | `--danger-500` | `#9f2727` | 14 | | danger border |
 | `--danger-700` | `#7a1c1c` | 11 | | danger text on the `-50` tint (AA) |
 | `--info` | `#175c8b` | 0 | | `state.info` |
