@@ -110,7 +110,7 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Escape closes non-destructive overlays (§5.1).
   - Enter never fires a financial command without a confirmation step (§5.1).
 - **Icons come from `Icon`** in `@gold/ui` (`ICON_NAMES`). It is `aria-hidden` and `focusable="false"` by default, so an icon-only control must carry its own accessible name, for example `aria-label` on the button.
-- **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally.
+- **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally, and declares `--motion-fast` (120ms), `--motion-base` (220ms) and `--ease-out`. The trader's motion lives in one block at the end of `apps/trader-pwa/app/globals.css`: press feedback (scale 0.97), the sheet rising, panels unfolding, a screen settling 8px, and `.trader-spinner`. It animates transform and the backdrop only, never the opacity of content, because the a11y sweep measures contrast.
 
 ## 6. Styling: how it works today
 

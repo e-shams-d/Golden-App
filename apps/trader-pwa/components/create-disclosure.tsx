@@ -26,7 +26,7 @@ export function CreateDisclosure({
   const open = opened || forceOpen;
   return (
     <details
-      className="mt-6"
+      className="trader-create-disclosure mt-6"
       onToggle={(event) => setOpened(event.currentTarget.open)}
       open={open}
     >
@@ -43,7 +43,7 @@ export function CreateDisclosure({
         <Icon name={open ? "cross" : "plus"} size={20} />
         {label}
       </summary>
-      <div className="mt-3">{children}</div>
+      <div className="trader-create-disclosure-body mt-3">{children}</div>
     </details>
   );
 }

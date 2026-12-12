@@ -261,3 +261,129 @@ body {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
+
+/* Motion. Doc 21 §3.7 allows "short state transition" and "drawer opening", and forbids
+ * decoration, celebration of money movement, and anything that delays a confirmation. So:
+ * press feedback, a sheet that rises, panels that unfold, and nothing else. Every duration
+ * here becomes 0.01ms under `prefers-reduced-motion` (tokens.css).
+ *
+ * Transform and the backdrop only, never the opacity of content: the accessibility sweep
+ * measures contrast, and text caught mid-fade would be measured paler than it is. */
+@layer components {
+  /* Press feedback. A phone has no hover, so without this a tap shows nothing until the
+   * next screen arrives, and a slow network reads as a missed tap. */
+  .trader-shell-main :where(button, summary, a[class*="min-h-"], a[class*="rounded"]),
+  .trader-standalone-page :where(button, a[class*="min-h-"]),
+  .trader-bottom-navigation-link,
+  .trader-navigation-more-link,
+  .trader-confirm-sheet button {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out);
+  }
+
+  .trader-shell-main :where(button, summary, a[class*="min-h-"], a[class*="rounded"]):active:not(:disabled),
+  .trader-standalone-page :where(button, a[class*="min-h-"]):active:not(:disabled),
+  .trader-bottom-navigation-link:active,
+  .trader-navigation-more-link:active,
+  .trader-confirm-sheet button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* A screen settles into place on arrival, the way a native screen slides in. 8px and
+   * 220ms: enough to say "new screen", short enough never to be waited for. */
+  .trader-page {
+    animation: trader-settle var(--motion-base) var(--ease-out);
+  }
+
+  /* The confirmation sheet rises from the bottom edge and its backdrop dims in; closing
+   * reverses. `@starting-style` and `allow-discrete` animate a native dialog's entry and
+   * exit; a browser without them simply shows and hides it, as before. */
+  .trader-confirm-sheet {
+    transform: translateY(0);
+    transition:
+      transform var(--motion-base) var(--ease-out),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
+  }
+
+  .trader-confirm-sheet:not([open]) {
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .trader-confirm-sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .trader-confirm-sheet::backdrop {
+    transition:
+      background-color var(--motion-base) var(--ease-out),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
+  }
+
+  .trader-confirm-sheet:not([open])::backdrop {
+    background-color: transparent;
+  }
+
+  @starting-style {
+    .trader-confirm-sheet[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    /* A centred card does not rise a whole screen; it settles 1rem. */
+    .trader-confirm-sheet:not([open]) {
+      transform: translateY(1rem);
+    }
+
+    @starting-style {
+      .trader-confirm-sheet[open] {
+        transform: translateY(1rem);
+      }
+    }
+  }
+
+  /* The "more" panel and a folded "+ add" form unfold from where they were opened. */
+  .trader-navigation-more[open] .trader-navigation-more-panel {
+    animation: trader-rise var(--motion-base) var(--ease-out);
+  }
+
+  .trader-create-disclosure[open] > .trader-create-disclosure-body {
+    animation: trader-settle var(--motion-base) var(--ease-out);
+  }
+
+  /* The busy indicator on a command button: a progress cue, which §3.7 allows. */
+  .trader-spinner {
+    display: inline-block;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 9999px;
+    animation: trader-spin 700ms linear infinite;
+  }
+}
+
+@keyframes trader-settle {
+  from {
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes trader-rise {
+  from {
+    transform: translateY(1rem) scale(0.98);
+  }
+}
+
+@keyframes trader-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

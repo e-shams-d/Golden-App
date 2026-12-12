@@ -91,6 +91,12 @@
   --warning-50: #fbe5d2;
   --surface-sunken: #efebe2;
   --space-page: clamp(1rem, 2vw, 2rem);
+  /* Motion (doc 21 §3.7: restrained and functional). Two durations and one curve, so a
+   * press, a sheet and a disclosure move alike. `prefers-reduced-motion` below cuts all of
+   * them to nothing. */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Tahoma stays as the first fallback rather than being dropped: it is installed on every
    * Windows machine in the deployment country, so a browser that has not yet loaded the
    * webfont — or refuses it — still renders Persian correctly rather than falling through

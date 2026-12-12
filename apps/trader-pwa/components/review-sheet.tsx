@@ -87,12 +87,19 @@ export function ConfirmSheet({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
           <button
             aria-busy={busy}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-80 sm:w-fit"
             disabled={busy}
             onClick={onConfirm}
             type="button"
           >
-            {busy ? busyLabel : confirmLabel}
+            {busy ? (
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="trader-spinner" />
+                {busyLabel}
+              </span>
+            ) : (
+              confirmLabel
+            )}
           </button>
           <button
             className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-default bg-panel px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
