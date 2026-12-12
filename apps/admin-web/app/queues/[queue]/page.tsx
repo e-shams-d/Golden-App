@@ -2,12 +2,13 @@
 
 import { queueLabel, t } from "@gold/localization";
 import { StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
 import { QueueTable } from "../../../components/queue-table";
+import { PageHeader } from "../../../components/ui/page-header";
+import { TableSkeleton } from "../../../components/ui/table-skeleton";
 import { listQueues, readQueue, type QueueListing, type QueueRow } from "../../../src/queues";
 
 /**
@@ -125,23 +126,13 @@ export default function AdminQueuePage() {
 
   return (
     <AdminShell>
-      <section aria-labelledby="queue-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="queue-heading">
-            {queueLabel(name)}
-          </h1>
-          <Link className="rounded border px-3 py-1 text-sm" href="/">
-            {t("queues.backToIndex")}
-          </Link>
-        </div>
+      <section className="space-y-4">
+        {/* The trail replaces the old "back to the list of queues" button: its one link is the
+            dashboard, which is where the queues are listed. */}
+        <PageHeader title={queueLabel(name)} crumbs={[]} />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <TableSkeleton columns={4} label={t("adminUi.loadingList")} />
         ) : null}
 
         {phase.kind === "unknown" ? (

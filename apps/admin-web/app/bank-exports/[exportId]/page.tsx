@@ -1,12 +1,16 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { Instant, StateView } from "@gold/ui";
+import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
 import { MarkSentDialog } from "../../../components/mark-sent-dialog";
+import { Amount } from "../../../components/ui/amount";
+import { CopyButton } from "../../../components/ui/copy-button";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   DOWNLOAD_IS_NOT_SENDING,
   downloadPath,
@@ -79,16 +83,14 @@ export default function BankExportPage({
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.export.title")}</h1>
+      <section>
+        <PageHeader
+          crumbs={[{ href: "/batches", label: t("admin.nav.batches") }]}
+          title={t("admin.export.title")}
+        />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("admin.export.loading")}
-            headingLevel={2}
-            kind="loading"
-            title={t("admin.export.loading")}
-          />
+          <PageSkeleton label={t("admin.export.loading")} />
         ) : null}
 
         {phase.kind === "forbidden" ? (
@@ -113,7 +115,7 @@ export default function BankExportPage({
           <StateView
             actions={
               <button
-                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                className="rounded-control border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -166,7 +168,7 @@ export default function BankExportPage({
 function AwaitingConfirmation() {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-warning bg-warning-subtle p-4"
+      className="mt-4 rounded-card border-2 border-warning bg-warning-subtle p-4"
       data-testid="awaiting-send-confirmation"
       role="status"
     >
@@ -196,7 +198,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
   if (view.sent_to_bank_marked_at !== null) {
     return (
       <div
-        className="mt-4 rounded-2xl border border-default bg-subtle p-4"
+        className="mt-4 rounded-card border border-default bg-subtle p-4"
         data-testid="already-sent"
       >
         <p className="font-bold">{t("admin.export.alreadySent")}</p>
@@ -208,7 +210,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-default bg-subtle p-4">
+    <div className="mt-4 rounded-card border border-default bg-subtle p-4">
       {/*
         §14.6, verbatim, then in Persian. The English is the sentence the specification requires;
         the Persian is the one the accountant reads. `dir="ltr"` for the same reason as §14.1's
@@ -232,7 +234,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
           filename is the one that should land on disk.
         */}
         <a
-          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
+          className="admin-press inline-flex min-h-10 items-center rounded-control bg-accent px-5 font-bold text-inverse"
           data-testid="download-export"
           href={downloadPath(view.id)}
           rel="noreferrer"
@@ -240,7 +242,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
           {t("admin.export.download")}
         </a>
         <button
-          className="rounded-lg border border-default px-4 py-2 font-bold"
+          className="admin-press inline-flex min-h-10 items-center rounded-control border border-default bg-panel px-5 font-bold hover:bg-subtle"
           data-testid="open-mark-sent"
           onClick={() => setOpen(true)}
           type="button"
@@ -276,7 +278,7 @@ function Actions({ onDone, view }: { readonly onDone: () => void; readonly view:
 function PreviewBanner() {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-warning bg-warning-subtle p-4"
+      className="mt-4 rounded-card border-2 border-warning bg-warning-subtle p-4"
       data-testid="preview-banner"
       role="status"
     >
@@ -319,7 +321,7 @@ function PreviewBanner() {
 function Quarantine({ view }: { view: ExportDetail }) {
   return (
     <div
-      className="mt-4 rounded-2xl border-2 border-danger bg-danger-subtle p-4"
+      className="mt-4 rounded-card border-2 border-danger bg-danger-subtle p-4"
       data-testid="integrity-quarantine"
       role="alert"
     >
@@ -339,7 +341,7 @@ function Quarantine({ view }: { view: ExportDetail }) {
           {view.integrity_failed_checks.map((described) => {
             const { name, detail } = splitCheck(described);
             return (
-              <li className="rounded-lg border border-danger bg-panel p-2" key={described}>
+              <li className="rounded-control border border-danger bg-panel p-2" key={described}>
                 {/* §15.5's own name for the comparison, unchanged. An operator who finds
                     `export_total_matches_version` in a report should find the same string here. */}
                 <code dir="ltr" lang="en">
@@ -368,10 +370,18 @@ function Detail({ view }: { view: ExportDetail }) {
 
   return (
     <>
-      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-        <Cell label={t("admin.export.reference")}>{view.export_number}</Cell>
+      <dl className="admin-surface mt-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3 xl:grid-cols-4">
+        <Cell label={t("admin.export.reference")}>
+          <span className="inline-flex items-center gap-2">
+            <BidiText>{view.export_number}</BidiText>
+            <CopyButton label={t("admin.export.reference")} value={view.export_number} />
+          </span>
+        </Cell>
         <Cell label={t("admin.export.fileName")}>
-          <span dir="ltr">{view.file_name}</span>
+          <span className="inline-flex items-center gap-2">
+            <BidiText className="break-all">{view.file_name}</BidiText>
+            <CopyButton label={t("admin.export.fileName")} value={view.file_name} />
+          </span>
         </Cell>
         {/*
           §14.3's states, and only the eight the catalogue has. §14.3 also names `requested` and
@@ -389,10 +399,10 @@ function Detail({ view }: { view: ExportDetail }) {
         </Cell>
         <Cell label={t("admin.export.batch")}>
           <Link
-            className="underline"
+            className="text-accent underline"
             href={`/batches/${view.batch_id}/versions/${view.payment_batch_version_id}`}
           >
-            {view.batch_number}
+            <BidiText>{view.batch_number}</BidiText>
           </Link>
         </Cell>
         <Cell label={t("admin.export.exactVersion")}>
@@ -405,9 +415,13 @@ function Detail({ view }: { view: ExportDetail }) {
           says so. `UI-PREVIEW-002` asserts the wording differs between the two kinds.
         */}
         <Cell label={preview ? t("admin.export.checksumPreview") : t("admin.export.checksum")}>
-          <code data-testid="export-checksum" dir="ltr" title={view.file_sha256_hash}>
-            {view.file_sha256_hash.slice(0, 12)}
-          </code>
+          <span className="inline-flex items-center gap-2">
+            <code data-testid="export-checksum" dir="ltr" title={view.file_sha256_hash}>
+              {view.file_sha256_hash.slice(0, 12)}
+            </code>
+            {/* The whole checksum, for comparing against the file the bank portal received. */}
+            <CopyButton label={t("admin.export.checksum")} value={view.file_sha256_hash} />
+          </span>
         </Cell>
         <Cell label={t("admin.export.approvalMatch")}>
           <span data-testid="approval-hash-match">
@@ -419,10 +433,16 @@ function Detail({ view }: { view: ExportDetail }) {
           </span>
         </Cell>
         <Cell label={t("admin.export.rowCount")}>{toPersianDigits(String(view.row_count))}</Cell>
-        <Cell label={t("admin.export.total")}>{toPersianDigits(view.total_amount_irr)}</Cell>
+        <Cell label={t("admin.export.total")}>
+          <Amount className="text-lg" unit="IRR" value={view.total_amount_irr} />
+        </Cell>
         <Cell label={t("admin.export.bank")}>{view.bank ?? t("common.unknown")}</Cell>
         <Cell label={t("admin.export.sourceAccount")}>
-          {view.source_account ?? t("common.unknown")}
+          {view.source_account === null ? (
+            t("common.unknown")
+          ) : (
+            <BidiText>{view.source_account}</BidiText>
+          )}
         </Cell>
         <Cell label={t("admin.export.mapping")}>
           {view.mapping_version === null

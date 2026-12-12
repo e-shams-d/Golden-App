@@ -1,11 +1,14 @@
 "use client";
 
-import { normalizeDigits, t, tehranWallClockToInstant } from "@gold/localization";
+import { normalizeDigits, t, tehranWallClockToInstant, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
+import { CopyButton } from "../../../components/ui/copy-button";
 import {
   confirmEvidenceLink,
   confirmFailed,
@@ -19,6 +22,7 @@ import {
   type EvidenceLink,
   type PaymentAttempt,
 } from "../../../src/payment-results";
+import { Amount } from "../../../components/ui/amount";
 
 /**
  * What the bank did with one attempt, and the four things the centre may record about it.
@@ -144,18 +148,25 @@ export default function AdminAttemptPage() {
   return (
     <AdminShell>
       <section aria-labelledby="attempt-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="attempt-heading">
-          {t("attempt.title")}
-        </h1>
+        {/* An attempt belongs to one payment request; once it has been read the trail leads back
+            to that request, which is where an accountant came from. */}
+        <PageHeader
+          crumbs={[
+            { href: "/requests", label: t("admin.nav.requests") },
+            ...(phase.kind === "ready"
+              ? [
+                  {
+                    href: `/requests/${phase.attempt.payment_request_id}`,
+                    label: t("admin.request.title"),
+                  },
+                ]
+              : []),
+          ]}
+          title={t("attempt.title")}
+          titleId="attempt-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -168,10 +179,10 @@ export default function AdminAttemptPage() {
 
         {phase.kind === "ready" ? (
           <>
-            <dl className="grid gap-3 sm:grid-cols-2">
+            <dl className="admin-surface grid gap-4 p-5 sm:grid-cols-2">
               <div>
                 <dt className="text-sm font-medium">{t("attempt.number")}</dt>
-                <dd>{phase.attempt.attempt_number}</dd>
+                <dd>{toPersianDigits(String(phase.attempt.attempt_number))}</dd>
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("attempt.status")}</dt>
@@ -185,7 +196,7 @@ export default function AdminAttemptPage() {
                     amount field at all — a client figure could disagree with the row. */}
                 <dt className="text-sm font-medium">{t("attempt.amount")}</dt>
                 <dd>
-                  <BidiText>{phase.attempt.amount_irr}</BidiText>
+                  <Amount className="font-bold" unit="IRR" value={phase.attempt.amount_irr} />
                 </dd>
               </div>
               <div>
@@ -197,8 +208,12 @@ export default function AdminAttemptPage() {
               {phase.attempt.bank_tracking_number !== null ? (
                 <div>
                   <dt className="text-sm font-medium">{t("attempt.tracking")}</dt>
-                  <dd>
+                  <dd className="flex flex-wrap items-center gap-2">
                     <BidiText>{phase.attempt.bank_tracking_number}</BidiText>
+                    <CopyButton
+                      label={t("attempt.tracking")}
+                      value={phase.attempt.bank_tracking_number}
+                    />
                   </dd>
                 </div>
               ) : null}
@@ -213,7 +228,7 @@ export default function AdminAttemptPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -233,7 +248,7 @@ export default function AdminAttemptPage() {
             {phase.attempt.confirmed_at === null ? (
               <div className="flex flex-wrap gap-2">
                 <button
-                  className="rounded border px-3 py-1"
+                  className="rounded-control border border-default px-3 py-1"
                   disabled={busy}
                   onClick={() => setForm(form === "paid" ? "none" : "paid")}
                   type="button"
@@ -241,7 +256,7 @@ export default function AdminAttemptPage() {
                   {t("attempt.confirmPaid")}
                 </button>
                 <button
-                  className="rounded border px-3 py-1"
+                  className="rounded-control border border-default px-3 py-1"
                   disabled={busy}
                   onClick={() => setForm(form === "failed" ? "none" : "failed")}
                   type="button"
@@ -249,7 +264,7 @@ export default function AdminAttemptPage() {
                   {t("attempt.confirmFailed")}
                 </button>
                 <button
-                  className="rounded border px-3 py-1"
+                  className="rounded-control border border-default px-3 py-1"
                   disabled={busy}
                   onClick={() => setForm(form === "retry-required" ? "none" : "retry-required")}
                   type="button"
@@ -262,7 +277,7 @@ export default function AdminAttemptPage() {
             {phase.attempt.status === "retry_required" ? (
               <div>
                 <button
-                  className="rounded border px-3 py-1"
+                  className="rounded-control border border-default px-3 py-1"
                   disabled={busy}
                   onClick={() => setForm(form === "retry" ? "none" : "retry")}
                   type="button"
@@ -274,7 +289,7 @@ export default function AdminAttemptPage() {
 
             {form === "paid" ? (
               <form
-                className="space-y-3 rounded border p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   // The bank's clock is Tehran's, whatever zone this browser is in. Sent as
@@ -308,7 +323,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.tracking")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setTracking(event.target.value)}
                     required
@@ -318,7 +333,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.resultAt")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setResultAt(event.target.value)}
                     required
@@ -330,7 +345,7 @@ export default function AdminAttemptPage() {
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="font-medium">{t("attempt.evidenceUnavailable")}</span>
                     <input
-                      className="rounded border px-2 py-1"
+                      className="rounded-control border border-default px-2 py-1"
                       data-testid="attempt-evidence-unavailable"
                       disabled={busy}
                       onChange={(event) => setUnavailableReason(event.target.value)}
@@ -351,7 +366,7 @@ export default function AdminAttemptPage() {
                     </BidiText>
                   </p>
                 )}
-                <button className="rounded border px-3 py-1" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1" disabled={busy} type="submit">
                   {t("attempt.submit")}
                 </button>
               </form>
@@ -359,7 +374,7 @@ export default function AdminAttemptPage() {
 
             {form === "failed" ? (
               <form
-                className="space-y-3 rounded border p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -377,7 +392,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.failureCode")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setFailureCode(event.target.value)}
                     required
@@ -387,7 +402,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.failureReason")}</span>
                   <textarea
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setFailureReason(event.target.value)}
                     required
@@ -395,7 +410,7 @@ export default function AdminAttemptPage() {
                     value={failureReason}
                   />
                 </label>
-                <button className="rounded border px-3 py-1" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1" disabled={busy} type="submit">
                   {t("attempt.submit")}
                 </button>
               </form>
@@ -403,7 +418,7 @@ export default function AdminAttemptPage() {
 
             {form === "retry-required" ? (
               <form
-                className="space-y-3 rounded border p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() => markRetryRequired(attemptId, phase.ifMatch, reason));
@@ -413,7 +428,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.reason")}</span>
                   <textarea
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setReason(event.target.value)}
                     required
@@ -421,7 +436,7 @@ export default function AdminAttemptPage() {
                     value={reason}
                   />
                 </label>
-                <button className="rounded border px-3 py-1" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1" disabled={busy} type="submit">
                   {t("attempt.submit")}
                 </button>
               </form>
@@ -429,7 +444,7 @@ export default function AdminAttemptPage() {
 
             {form === "retry" ? (
               <form
-                className="space-y-3 rounded border p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -452,7 +467,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.revisionId")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setRevisionId(event.target.value)}
                     required
@@ -462,7 +477,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.retryAmount")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     inputMode="numeric"
                     onChange={(event) => setAmount(event.target.value)}
@@ -473,7 +488,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.reason")}</span>
                   <textarea
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setReason(event.target.value)}
                     required
@@ -481,7 +496,7 @@ export default function AdminAttemptPage() {
                     value={reason}
                   />
                 </label>
-                <button className="rounded border px-3 py-1" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1" disabled={busy} type="submit">
                   {t("attempt.submit")}
                 </button>
               </form>
@@ -512,7 +527,7 @@ export default function AdminAttemptPage() {
               ) : (
                 <ul className="space-y-2" data-testid="attempt-evidence-list">
                   {links.map((link) => (
-                    <li className="rounded border p-3 text-sm" data-status={link.status} key={link.id}>
+                    <li className="rounded-card border border-default p-3 text-sm" data-status={link.status} key={link.id}>
                       <BidiText>
                         <span className="break-all font-mono text-xs">
                           {link.receipt_segment_id}
@@ -529,7 +544,7 @@ export default function AdminAttemptPage() {
                       {link.status === "active" ? (
                         <span className="ms-3 flex flex-wrap gap-2 pt-2">
                           <button
-                            className="rounded border px-2 py-1 disabled:opacity-50"
+                            className="rounded-control border border-default px-2 py-1 disabled:opacity-50"
                             data-testid="attempt-evidence-replace"
                             disabled={busy || segmentId.trim() === "" || reason.trim() === ""}
                             onClick={() =>
@@ -545,7 +560,7 @@ export default function AdminAttemptPage() {
                             {t("attempt.evidenceReplace")}
                           </button>
                           <button
-                            className="rounded border px-2 py-1 disabled:opacity-50"
+                            className="rounded-control border border-default px-2 py-1 disabled:opacity-50"
                             data-testid="attempt-evidence-void"
                             disabled={busy || reason.trim() === ""}
                             onClick={() => void act(() => voidEvidenceLink(link.id, reason))}
@@ -560,7 +575,7 @@ export default function AdminAttemptPage() {
                 </ul>
               )}
 
-              <div className="space-y-3 rounded border p-4">
+              <div className="space-y-3 rounded-card border border-default p-4">
                 <p className="text-sm text-muted">{t("attempt.evidenceHint")}</p>
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.evidenceSegment")}</span>
@@ -571,7 +586,7 @@ export default function AdminAttemptPage() {
                       cannot see would be worse than a field they can paste into from the bundle
                       workspace, which is where segment ids are visible today. */}
                   <input
-                    className="rounded border px-2 py-1 font-mono"
+                    className="rounded-control border border-default px-2 py-1 font-mono"
                     data-testid="attempt-evidence-segment"
                     disabled={busy}
                     onChange={(event) => setSegmentId(event.target.value)}
@@ -581,7 +596,7 @@ export default function AdminAttemptPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.reason")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     data-testid="attempt-evidence-reason"
                     disabled={busy}
                     onChange={(event) => setReason(event.target.value)}
@@ -589,7 +604,7 @@ export default function AdminAttemptPage() {
                   />
                 </label>
                 <button
-                  className="rounded border px-3 py-1 disabled:opacity-50"
+                  className="rounded-control border border-default px-3 py-1 disabled:opacity-50"
                   data-testid="attempt-evidence-confirm"
                   disabled={busy || segmentId.trim() === "" || activeLink !== null}
                   onClick={() =>

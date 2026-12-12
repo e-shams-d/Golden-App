@@ -1,10 +1,14 @@
 "use client";
 
-import { t } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { t, toPersianDigits } from "@gold/localization";
+import { BidiText, StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { SearchField, matchesQuery } from "../../components/ui/search-field";
+import { SegmentedControl } from "../../components/ui/segmented-control";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { approveTrader, listTraders, readTrader, rejectTrader, type Trader } from "../../src/traders";
 
 /**
@@ -52,6 +56,11 @@ export default function AdminTradersPage() {
   const [busyId, setBusyId] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  // Narrowing what is already on screen: the list is returned whole, so a filter here is exact
+  // and costs no request. Everything by default, so a decision just made stays in view with its
+  // new status; "waiting" is one click away and carries its count.
+  const [show, setShow] = useState<"pending" | "all">("all");
+  const [query, setQuery] = useState("");
 
   // A 403 is a different screen from a 500: one says "not for you", the other says "try
   // again". Rendering the same panel for both would send an operator to fix a network
@@ -122,31 +131,56 @@ export default function AdminTradersPage() {
     [reasons, refresh],
   );
 
+  const visible =
+    phase.kind === "ready"
+      ? phase.traders.filter(
+          (trader) =>
+            (show === "all" || trader.approval_status === PENDING) &&
+            matchesQuery(query, [trader.display_name, trader.legal_name, trader.primary_phone]),
+        )
+      : [];
+
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.traders.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">
-          {t("admin.traders.description")}
-        </p>
-
+      <PageHeader crumbs={[]} description={t("admin.traders.description")} title={t("admin.traders.title")} />
+      <section>
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+            className="mb-4 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
           </p>
         ) : null}
 
-        <div className="mt-6">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <SegmentedControl
+            hideLegend
+            legend={t("admin.traders.status")}
+            name="trader-filter"
+            onChange={setShow}
+            options={[
+              { value: "all", label: t("admin.requests.filterAll") },
+              {
+                value: "pending",
+                label: t("status.pending_approval"),
+                ...(phase.kind === "ready"
+                  ? {
+                      count: toPersianDigits(
+                        phase.traders.filter((trader) => trader.approval_status === PENDING).length,
+                      ),
+                    }
+                  : {}),
+              },
+            ]}
+            value={show}
+          />
+          <SearchField label={t("adminUi.search")} onChange={setQuery} value={query} />
+        </div>
+
+        <div>
           {phase.kind === "loading" ? (
-            <StateView
-              headingLevel={2}
-              description={t("admin.traders.loading")}
-              kind="loading"
-              title={t("admin.traders.loading")}
-            />
+            <TableSkeleton columns={4} label={t("admin.traders.loading")} />
           ) : null}
 
           {phase.kind === "forbidden" ? (
@@ -163,7 +197,7 @@ export default function AdminTradersPage() {
               headingLevel={2}
               actions={
                 <button
-                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                  className="rounded-control border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => void refresh()}
                   type="button"
                 >
@@ -185,38 +219,50 @@ export default function AdminTradersPage() {
             />
           ) : null}
 
-          {phase.kind === "ready" && phase.traders.length > 0 ? (
-            <table className="w-full border-collapse text-start">
+          {phase.kind === "ready" && phase.traders.length > 0 && visible.length === 0 ? (
+            <p className="admin-surface p-6 text-muted" role="status">
+              {query.trim() === ""
+                ? t("admin.traders.empty")
+                : t("adminUi.noMatches").replace("{query}", query)}
+            </p>
+          ) : null}
+
+          {phase.kind === "ready" && visible.length > 0 ? (
+            <div className="admin-table-wrap">
+            <table className="admin-table">
               <caption className="sr-only">{t("admin.traders.title")}</caption>
               <thead>
-                <tr className="border-b border-default text-sm text-muted">
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.traders.name")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.traders.phone")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.traders.status")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.traders.actions")}
-                  </th>
+                <tr>
+                  <th scope="col">{t("admin.traders.name")}</th>
+                  <th scope="col">{t("admin.traders.phone")}</th>
+                  <th scope="col">{t("admin.traders.status")}</th>
+                  <th scope="col">{t("admin.traders.actions")}</th>
                 </tr>
               </thead>
               <tbody>
-                {phase.traders.map((trader) => (
-                  <tr className="border-b border-default align-top" key={trader.id}>
-                    <td className="p-3 font-bold">{trader.display_name}</td>
+                {visible.map((trader) => (
+                  <tr key={trader.id}>
+                    <td className="font-bold">{trader.display_name}</td>
                     {/* The phone is a Latin-digit identifier inside a right-to-left
-                        page, so it is isolated: without `dir="ltr"` the leading `+`
-                        renders at the wrong end and the number reads as a different
-                        one. */}
-                    <td className="p-3" dir="ltr">
-                      {trader.primary_phone}
+                        page, so it is isolated: without it the leading `+` renders at the
+                        wrong end and the number reads as a different one. */}
+                    <td>
+                      <BidiText>{trader.primary_phone}</BidiText>
                     </td>
-                    <td className="p-3">{statusLabel(trader.approval_status)}</td>
-                    <td className="p-3">
+                    <td>
+                      <span
+                        className={`inline-block rounded-full border px-3 py-0.5 text-xs font-bold ${
+                          trader.approval_status === PENDING
+                            ? "border-warning text-warning"
+                            : trader.approval_status === "approved"
+                              ? "border-success text-success"
+                              : "border-default text-muted"
+                        }`}
+                      >
+                        {statusLabel(trader.approval_status)}
+                      </span>
+                    </td>
+                    <td>
                       {trader.approval_status === PENDING ? (
                         <div className="flex flex-wrap items-center gap-2">
                           {/* Two clicks, and the second one names the business. Approval is
@@ -230,14 +276,14 @@ export default function AdminTradersPage() {
                               position, which is exactly what a misplaced click gets wrong. */}
                           {confirmingId === trader.id ? (
                             <span
-                              className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-accent-strong px-3 py-2"
+                              className="flex flex-wrap items-center gap-2 rounded-control border-2 border-accent-strong bg-panel px-3 py-2"
                               data-testid="trader-approve-confirm"
                             >
                               <span>
                                 {t("admin.traders.approveConfirm")} <b>{trader.display_name}</b>
                               </span>
                               <button
-                                className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-60"
+                                className="admin-press inline-flex min-h-8 items-center rounded-control bg-accent px-3 text-sm font-bold text-inverse disabled:opacity-60"
                                 data-testid="trader-approve-yes"
                                 disabled={busyId === trader.id}
                                 onClick={() => void decide(trader, "approve")}
@@ -248,7 +294,7 @@ export default function AdminTradersPage() {
                                   : t("admin.traders.approveYes")}
                               </button>
                               <button
-                                className="rounded-lg border border-default px-4 py-2"
+                                className="admin-press inline-flex min-h-8 items-center rounded-control border border-default bg-panel px-3 text-sm"
                                 disabled={busyId === trader.id}
                                 onClick={() => setConfirmingId(undefined)}
                                 type="button"
@@ -258,7 +304,7 @@ export default function AdminTradersPage() {
                             </span>
                           ) : (
                             <button
-                              className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-60"
+                              className="admin-press inline-flex min-h-8 items-center rounded-control bg-accent px-3 text-sm font-bold text-inverse disabled:opacity-60"
                               disabled={busyId === trader.id}
                               onClick={() => setConfirmingId(trader.id)}
                               type="button"
@@ -271,7 +317,7 @@ export default function AdminTradersPage() {
                           <label className="flex items-center gap-2">
                             <span className="sr-only">{t("admin.traders.reasonLabel")}</span>
                             <input
-                              className="rounded-lg border border-default px-3 py-2"
+                              className="min-h-8 rounded-control border border-default bg-panel px-3 text-sm"
                               onChange={(event) =>
                                 setReasons((current) => ({
                                   ...current,
@@ -284,7 +330,7 @@ export default function AdminTradersPage() {
                             />
                           </label>
                           <button
-                            className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
+                            className="admin-press inline-flex min-h-8 items-center rounded-control border border-danger bg-panel px-3 text-sm font-bold text-danger hover:bg-danger-subtle disabled:opacity-60"
                             disabled={busyId === trader.id}
                             onClick={() => void decide(trader, "reject")}
                             type="button"
@@ -300,6 +346,7 @@ export default function AdminTradersPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           ) : null}
         </div>
       </section>

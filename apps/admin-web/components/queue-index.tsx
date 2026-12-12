@@ -1,11 +1,12 @@
 "use client";
 
-import { queueLabel, t } from "@gold/localization";
+import { queueLabel, t, toPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { listQueues, type QueueListing } from "../src/queues";
+import { TableSkeleton } from "./ui/table-skeleton";
 
 /**
  * The per-role landing surface §10.3 asks for: every queue that is this person's, with how much is
@@ -49,12 +50,9 @@ export function QueueIndexPanel() {
 
   if (phase.kind === "loading") {
     return (
-      <StateView
-        description={t("state.loading.description")}
-        headingLevel={3}
-        kind="loading"
-        title={t("state.loading.title")}
-      />
+      <div className="mt-4">
+        <TableSkeleton columns={4} label={t("state.loading.title")} rows={2} />
+      </div>
     );
   }
 
@@ -85,27 +83,39 @@ export function QueueIndexPanel() {
       {/* Announced, not only drawn. The sum across a person's own queues is the number they act
           on — "is there anything for me today" — and it is deliberately not a system-wide total:
           two roles asking get different answers because they have different work. */}
-      <p aria-live="polite" className="text-sm">
-        {t("queues.total").replace("{count}", String(phase.total))}
+      <p aria-live="polite" className="mt-1 text-sm text-muted">
+        {toPersianDigits(t("queues.total").replace("{count}", String(phase.total)))}
       </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {phase.items.map((listing) => (
+          // The whole card opens the queue: the link is stretched over it, so the target is the
+          // card a person aims at, not a small button inside it. One link per card, named after
+          // its queue, so a screen reader's list of links says where each one goes.
           <article
-            className="rounded-2xl border border-default bg-panel p-5"
+            className={`relative rounded-card border bg-panel p-4 transition-colors hover:border-accent hover:bg-raised ${
+              listing.waiting > 0 ? "border-default" : "border-default text-muted"
+            }`}
             key={listing.name}
           >
-            <h3 className="font-black">{queueLabel(listing.name)}</h3>
-            <p className="mt-4 text-3xl font-black">{listing.waiting}</p>
+            <h3 className="font-bold leading-6">{queueLabel(listing.name)}</h3>
+            <p
+              aria-hidden="true"
+              className={`mt-3 text-3xl font-black tabular-nums ${listing.waiting > 0 ? "text-primary" : ""}`}
+            >
+              {toPersianDigits(listing.waiting)}
+            </p>
             {/* The count is repeated in words for a screen reader, because a bare numeral in a
                 card says nothing about what it counts. */}
             <p className="sr-only">
-              {t("admin.queueWaiting").replace("{count}", String(listing.waiting))}
+              {t("admin.queueWaiting").replace("{count}", toPersianDigits(listing.waiting))}
             </p>
             <Link
-              className="mt-4 inline-block rounded-lg border border-default px-3 py-2 text-sm font-bold"
+              aria-label={t("adminUi.openQueue").replace("{queue}", queueLabel(listing.name))}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-accent after:absolute after:inset-0 after:rounded-card after:content-['']"
               href={`/queues/${listing.name}`}
             >
               {t("admin.queueOpen")}
+              <span aria-hidden="true">←</span>
             </Link>
           </article>
         ))}

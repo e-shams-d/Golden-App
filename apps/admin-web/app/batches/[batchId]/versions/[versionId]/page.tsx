@@ -1,12 +1,18 @@
 "use client";
 
 import { errorMessage, t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../../../components/admin-shell";
 import { type DecisionKind, DecisionDialog } from "../../../../../components/decision-dialog";
+import { DialogSummary, SummaryRow } from "../../../../../components/ui/admin-dialog";
+import { Amount } from "../../../../../components/ui/amount";
+import { CopyButton } from "../../../../../components/ui/copy-button";
+import { PageSkeleton } from "../../../../../components/ui/table-skeleton";
+import { IbanText } from "../../../../../components/ui/iban-text";
+import { PageHeader } from "../../../../../components/ui/page-header";
 import { adminAuthAdapter } from "../../../../../src/auth";
 import {
   APPROVE_PURPOSE,
@@ -83,16 +89,14 @@ export default function ApprovalDetailPage({
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.approval.title")}</h1>
+      <section>
+        <PageHeader
+          crumbs={[{ href: "/batches", label: t("admin.nav.batches") }]}
+          title={t("admin.approval.title")}
+        />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("admin.approval.loading")}
-            headingLevel={2}
-            kind="loading"
-            title={t("admin.approval.loading")}
-          />
+          <PageSkeleton label={t("admin.approval.loading")} />
         ) : null}
 
         {phase.kind === "forbidden" ? (
@@ -117,7 +121,7 @@ export default function ApprovalDetailPage({
           <StateView
             actions={
               <button
-                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                className="rounded-control border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -144,14 +148,14 @@ export default function ApprovalDetailPage({
             */}
             {isStale(versionId, phase.view) ? (
               <div
-                className="mt-4 rounded-2xl border-2 border-danger bg-danger-subtle p-4"
+                className="mt-4 rounded-card border-2 border-danger bg-danger-subtle p-4"
                 data-testid="stale-banner"
                 role="alert"
               >
                 <p className="text-lg font-black">{t("admin.decide.staleTitle")}</p>
                 <p className="mt-2 leading-8">{t("admin.decide.staleBody")}</p>
                 <Link
-                  className="mt-3 inline-block rounded-lg border border-danger px-3 py-1 font-bold"
+                  className="mt-3 inline-block rounded-control border border-danger px-3 py-1 font-bold"
                   data-testid="stale-current-link"
                   href={`/batches/${phase.view.batch.id}/versions/${phase.view.version.id}`}
                 >
@@ -206,7 +210,7 @@ function Decide({
 
   if (view.prior_decision) {
     return (
-      <p className="mt-4 rounded-2xl border border-default bg-subtle p-4">
+      <p className="mt-4 rounded-card border border-default bg-subtle p-4">
         {t("admin.decide.recorded")}
       </p>
     );
@@ -280,8 +284,34 @@ function Decide({
       .finally(() => setBusy(false));
   };
 
+  // The two buttons stay on the page while the dialog is open, so closing it returns focus to
+  // the one that opened it; the modal makes them inert in the meantime.
+  const buttons = (
+    <div className="flex flex-wrap gap-3">
+      <button
+        className="admin-press inline-flex min-h-10 items-center rounded-control bg-accent px-5 font-bold text-inverse"
+        data-testid="open-approve"
+        onClick={() => openFor("approve")}
+        type="button"
+      >
+        {t("admin.decide.approve")}
+      </button>
+      <button
+        className="admin-press inline-flex min-h-10 items-center rounded-control border border-danger bg-panel px-5 font-bold text-danger hover:bg-danger-subtle"
+        data-testid="open-reject"
+        onClick={() => openFor("reject")}
+        type="button"
+      >
+        {t("admin.decide.reject")}
+      </button>
+    </div>
+  );
+
+  // One tree whether or not the dialog is open: if opening it re-created the buttons, the one
+  // that opened it would be gone by the time the dialog closed, and focus would fall to the page.
+  let dialog: React.ReactNode = null;
   if (open !== null) {
-    return (
+    dialog = (
       <DecisionDialog
         busy={busy}
         error={error}
@@ -291,29 +321,52 @@ function Decide({
           setCaptured(null);
         }}
         onSubmit={submit}
+        summary={<DecisionSummary view={view} />}
       />
     );
   }
 
   return (
-    <div className="mt-4 flex flex-wrap gap-3">
-      <button
-        className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
-        data-testid="open-approve"
-        onClick={() => openFor("approve")}
-        type="button"
-      >
-        {t("admin.decide.approve")}
-      </button>
-      <button
-        className="rounded-lg border border-danger px-4 py-2 font-bold text-[var(--danger-600)]"
-        data-testid="open-reject"
-        onClick={() => openFor("reject")}
-        type="button"
-      >
-        {t("admin.decide.reject")}
-      </button>
+    <div>
+      {buttons}
+      {dialog}
     </div>
+  );
+}
+
+/**
+ * What the manager is about to approve or reject, from the view the page rendered: the same
+ * numbers as the detail below, gathered where the decision is made. The fingerprint is the
+ * shortened content hash, so a manager comparing it with the preview file sees the same string.
+ */
+function DecisionSummary({ view }: { view: ApprovalView }) {
+  return (
+    <DialogSummary testId="decision-summary">
+      <SummaryRow label={t("admin.approval.batchReference")}>
+        <BidiText>{view.batch.batch_number}</BidiText> ·{" "}
+        {t("admin.approval.exactVersion")} {toPersianDigits(String(view.version.version_number))}
+      </SummaryRow>
+      <SummaryRow label={t("admin.approval.rowCount")}>
+        {toPersianDigits(String(view.version.row_count))}
+      </SummaryRow>
+      <SummaryRow emphasis label={t("admin.approval.totalIrr")}>
+        <Amount value={view.version.total_amount_irr} />
+      </SummaryRow>
+      <SummaryRow label={t("admin.approval.totalToman")}>
+        <Amount value={tomanFromIrr(view.version.total_amount_irr)} />
+      </SummaryRow>
+      <SummaryRow label={t("admin.approval.bank")}>
+        {view.bank ?? t("common.unknown")} ·{" "}
+        {view.source_account === null ? (
+          t("common.unknown")
+        ) : (
+          <BidiText>{view.source_account}</BidiText>
+        )}
+      </SummaryRow>
+      <SummaryRow label={t("admin.approval.fingerprint")}>
+        <BidiText>{fingerprint(view.version.content_hash)}</BidiText>
+      </SummaryRow>
+    </DialogSummary>
   );
 }
 
@@ -324,7 +377,7 @@ function Detail({ view }: { view: ApprovalView }) {
     <>
       {/* The separation status first, because it decides whether the rest is actionable. */}
       <div
-        className={`mt-4 rounded-2xl border p-4 ${
+        className={`mt-4 rounded-card border p-4 ${
           view.separation_of_duty.may_decide
             ? "border-default bg-subtle"
             : "border-danger bg-danger-subtle"
@@ -344,7 +397,7 @@ function Detail({ view }: { view: ApprovalView }) {
 
       {view.prior_decision ? (
         <div
-          className="mt-4 rounded-2xl border border-default bg-subtle p-4"
+          className="mt-4 rounded-card border border-default bg-subtle p-4"
           data-testid="prior-decision"
         >
           <p className="font-bold">
@@ -356,17 +409,22 @@ function Detail({ view }: { view: ApprovalView }) {
         </div>
       ) : null}
 
-      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-        <Cell label={t("admin.approval.batchReference")}>{view.batch.batch_number}</Cell>
+      <dl className="admin-surface mt-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3 xl:grid-cols-4">
+        <Cell label={t("admin.approval.batchReference")}>
+          <span className="inline-flex items-center gap-2">
+            <BidiText>{view.batch.batch_number}</BidiText>
+            <CopyButton label={t("admin.approval.batchReference")} value={view.batch.batch_number} />
+          </span>
+        </Cell>
         <Cell label={t("admin.approval.exactVersion")}>
           {toPersianDigits(String(view.version.version_number))}
         </Cell>
         <Cell label={t("admin.approval.immutableStatus")}>{view.version.status}</Cell>
         <Cell label={t("admin.approval.totalIrr")}>
-          {toPersianDigits(view.version.total_amount_irr)}
+          <Amount className="text-lg" value={view.version.total_amount_irr} />
         </Cell>
         <Cell label={t("admin.approval.totalToman")}>
-          {toPersianDigits(tomanFromIrr(view.version.total_amount_irr))}
+          <Amount value={tomanFromIrr(view.version.total_amount_irr)} />
         </Cell>
         <Cell label={t("admin.approval.requestCount")}>
           {toPersianDigits(String(view.request_count))}
@@ -392,7 +450,11 @@ function Detail({ view }: { view: ApprovalView }) {
             : toPersianDigits(String(view.mapping_version))}
         </Cell>
         <Cell label={t("admin.approval.sourceAccount")}>
-          {view.source_account ?? t("common.unknown")}
+          {view.source_account === null ? (
+            t("common.unknown")
+          ) : (
+            <BidiText>{view.source_account}</BidiText>
+          )}
         </Cell>
         <Cell label={t("admin.approval.preparedBy")}>
           {view.prepared_by ?? t("common.unknown")}
@@ -407,7 +469,7 @@ function Detail({ view }: { view: ApprovalView }) {
         </Cell>
       </dl>
 
-      <h2 className="mt-8 text-2xl font-black">{t("admin.approval.warnings")}</h2>
+      <h2 className="mt-8 text-xl font-black">{t("admin.approval.warnings")}</h2>
       {warnings.length === 0 ? (
         <p className="mt-2 text-muted">{t("admin.approval.noWarnings")}</p>
       ) : (
@@ -418,24 +480,46 @@ function Detail({ view }: { view: ApprovalView }) {
         </ul>
       )}
 
-      <h2 className="mt-8 text-2xl font-black">{t("admin.approval.rows")}</h2>
-      <ul className="mt-2 grid gap-2" data-testid="ordered-rows">
-        {view.items.map((item) => (
-          <li
-            className="rounded-xl border border-default bg-subtle p-3"
-            key={item.id}
-          >
-            <span className="font-bold">{toPersianDigits(String(item.row_order))}.</span>{" "}
-            {item.beneficiary_name} — {item.beneficiary_iban} —{" "}
-            {toPersianDigits(item.amount_irr)}
-          </li>
-        ))}
-      </ul>
+      <h2 className="mt-8 text-xl font-black">{t("admin.approval.rows")}</h2>
+      {/* The rows in file order, as a table: an accountant checks a name against an IBAN against
+          an amount, and three columns line them up where a dash-joined sentence did not. The IBAN
+          is grouped in fours and copyable as stored; the amount is grouped and right-aligned by
+          the table's tabular digits. */}
+      <div className="admin-table-wrap mt-3">
+        <table className="admin-table" data-testid="ordered-rows">
+          <caption className="sr-only">{t("admin.approval.rows")}</caption>
+          <thead>
+            <tr>
+              <th className="w-14" scope="col">{t("adminUi.rowNumber")}</th>
+              <th scope="col">{t("adminUi.beneficiary")}</th>
+              <th scope="col">{t("adminUi.iban")}</th>
+              <th scope="col">{t("adminUi.amount")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.items.map((item) => (
+              <tr key={item.id}>
+                <td className="admin-num text-muted">{toPersianDigits(String(item.row_order))}</td>
+                <td className="font-bold">{item.beneficiary_name}</td>
+                <td>
+                  <span className="inline-flex items-center gap-2">
+                    <IbanText value={item.beneficiary_iban} />
+                    <CopyButton label={t("adminUi.iban")} value={item.beneficiary_iban} />
+                  </span>
+                </td>
+                <td className="admin-num font-bold">
+                  <Amount value={item.amount_irr} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <h2 className="mt-8 text-2xl font-black">{t("admin.approval.preview")}</h2>
+      <h2 className="mt-8 text-xl font-black">{t("admin.approval.preview")}</h2>
       {view.preview_export_id ? (
         <Link
-          className="mt-2 inline-block rounded-lg border border-default px-3 py-1 font-bold"
+          className="mt-2 inline-block rounded-control border border-default px-3 py-1 font-bold"
           data-testid="preview-export-link"
           href={`/bank-exports/${view.preview_export_id}`}
         >
@@ -450,9 +534,9 @@ function Detail({ view }: { view: ApprovalView }) {
 
 function Cell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-bold">{children}</dd>
+    <div className="min-w-0">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 break-words font-bold">{children}</dd>
     </div>
   );
 }

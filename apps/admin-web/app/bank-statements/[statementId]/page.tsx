@@ -3,10 +3,11 @@
 import { stateForError } from "@gold/api-client";
 import { errorMessage, t } from "@gold/localization";
 import { BidiText, StateView, kindForApplicationState } from "@gold/ui";
-import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   listImportRuns,
   readBankStatement,
@@ -82,21 +83,13 @@ export default function BankStatementPage({
   return (
     <AdminShell>
       <section aria-labelledby="statement-heading" className="space-y-6">
-        <Link className="text-sm underline" href="/bank-statements">
-          {t("statement.backToList")}
-        </Link>
-        <h1 className="text-xl font-semibold" id="statement-heading">
-          {t("statement.detailTitle")}
-        </h1>
+        <PageHeader
+          crumbs={[{ href: "/bank-statements", label: t("statement.nav") }]}
+          title={t("statement.detailTitle")}
+          titleId="statement-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "state" ? (
           <StateView
@@ -110,12 +103,12 @@ export default function BankStatementPage({
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="polite" className="rounded border p-3 text-sm" role="status">
+              <p aria-live="polite" className="rounded-card border border-default p-3 text-sm" role="status">
                 {notice}
               </p>
             ) : null}
 
-            <dl className="space-y-1 rounded border p-4 text-sm" data-testid="statement-summary">
+            <dl className="space-y-1 rounded-card border border-default p-4 text-sm" data-testid="statement-summary">
               <div>
                 <dt className="inline font-medium">{t("statement.statusLabel")}: </dt>
                 <dd className="inline">
@@ -149,7 +142,7 @@ export default function BankStatementPage({
               ) : (
                 <ul className="space-y-2" data-testid="import-run-list">
                   {runs.map((run) => (
-                    <li className="rounded border p-3 text-sm" key={run.id}>
+                    <li className="rounded-card border border-default p-3 text-sm" key={run.id}>
                       <span className="font-medium">
                         {t("statement.runNumber")}{" "}
                         <BidiText>{String(run.run_number)}</BidiText>
@@ -183,7 +176,7 @@ export default function BankStatementPage({
 
               <p className="text-sm text-muted">{t("statement.startRunHint")}</p>
               <button
-                className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                 data-testid="start-import-run"
                 disabled={busy || inFlight}
                 onClick={() => {

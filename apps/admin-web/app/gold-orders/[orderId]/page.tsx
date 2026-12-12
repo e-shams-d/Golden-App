@@ -1,12 +1,13 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import { normalizeDigits, t, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import { closeOrder, recordDispatch } from "../../../src/dispatch";
 import {
   createPricingVersion,
@@ -14,6 +15,7 @@ import {
   type GoldOrder,
   type PricingVersion,
 } from "../../../src/gold-orders";
+import { Amount } from "../../../components/ui/amount";
 
 /**
  * The pricing workspace. §17.2 (`15_Agent_Implementation_Plan.md:1944`).
@@ -166,23 +168,13 @@ export default function AdminGoldOrderPage() {
   return (
     <AdminShell>
       <section aria-labelledby="pricing-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="pricing-heading">
-            {t("pricing.title")}
-          </h1>
-          <Link className="rounded border px-3 py-1 text-sm" href="/gold-orders">
-            {t("gold.backToList")}
-          </Link>
-        </div>
+        <PageHeader
+          crumbs={[{ href: "/gold-orders", label: t("gold.nav") }]}
+          title={t("pricing.title")}
+          titleId="pricing-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -228,14 +220,14 @@ export default function AdminGoldOrderPage() {
                   {phase.order.expected_amount_irr === null ? (
                     <span>{t("pricing.none")}</span>
                   ) : (
-                    <BidiText>{phase.order.expected_amount_irr}</BidiText>
+                    <Amount unit="IRR" value={phase.order.expected_amount_irr} />
                   )}
                 </dd>
               </div>
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -245,14 +237,14 @@ export default function AdminGoldOrderPage() {
                 inventing a panel that pretended to read one would be a screen claiming a source
                 it does not have. */}
             {phase.priced !== null ? (
-              <section aria-labelledby="priced-heading" className="rounded border p-4">
+              <section aria-labelledby="priced-heading" className="rounded-card border border-default p-4">
                 <h2 className="font-semibold" id="priced-heading">
                   {t("pricing.currentTitle")}
                 </h2>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.version")}</dt>
-                    <dd>{phase.priced.version_number}</dd>
+                    <dd>{toPersianDigits(phase.priced.version_number)}</dd>
                   </div>
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.method")}</dt>
@@ -263,13 +255,13 @@ export default function AdminGoldOrderPage() {
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.unitPrice")}</dt>
                     <dd>
-                      <BidiText>{phase.priced.unit_price_irr}</BidiText>
+                      <Amount unit="IRR" value={phase.priced.unit_price_irr} />
                     </dd>
                   </div>
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.expectedAmount")}</dt>
                     <dd>
-                      <BidiText>{phase.priced.expected_amount_irr}</BidiText>
+                      <Amount unit="IRR" value={phase.priced.expected_amount_irr} />
                     </dd>
                   </div>
                   <div>
@@ -284,7 +276,7 @@ export default function AdminGoldOrderPage() {
 
             <form
               aria-labelledby="new-pricing-heading"
-              className="space-y-3 rounded border p-4"
+              className="space-y-3 rounded-card border border-default p-4"
               onSubmit={(event) => {
                 event.preventDefault();
                 void price(phase.ifMatch);
@@ -298,7 +290,7 @@ export default function AdminGoldOrderPage() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-medium">{t("pricing.unitPrice")}</span>
                 <input
-                  className="rounded border px-2 py-1"
+                  className="rounded-control border border-default px-2 py-1"
                   disabled={busy}
                   inputMode="numeric"
                   onChange={(event) => setUnitPrice(event.target.value)}
@@ -310,7 +302,7 @@ export default function AdminGoldOrderPage() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-medium">{t("pricing.note")}</span>
                 <textarea
-                  className="rounded border px-2 py-1"
+                  className="rounded-control border border-default px-2 py-1"
                   disabled={busy}
                   onChange={(event) => setNote(event.target.value)}
                   rows={3}
@@ -318,7 +310,7 @@ export default function AdminGoldOrderPage() {
                 />
               </label>
 
-              <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
+              <button className="rounded-control border border-default px-3 py-1 font-bold" disabled={busy} type="submit">
                 {t("pricing.submit")}
               </button>
             </form>
@@ -336,7 +328,7 @@ export default function AdminGoldOrderPage() {
               is *pretend* to know which of them will be refused, because that would be a second
               copy of the catalogue.
             */}
-            <section aria-labelledby="dispatch-heading" className="space-y-3 rounded border p-4">
+            <section aria-labelledby="dispatch-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="font-semibold" id="dispatch-heading">
                 {t("dispatch.title")}
               </h2>
@@ -352,7 +344,7 @@ export default function AdminGoldOrderPage() {
                 <div>
                   <dt className="text-sm font-medium">{t("dispatch.confirmedTotal")}</dt>
                   <dd>
-                    <BidiText>{phase.order.final_amount_irr ?? 0}</BidiText>
+                    <Amount unit="IRR" value={phase.order.final_amount_irr ?? 0} />
                   </dd>
                 </div>
                 <div>
@@ -361,7 +353,7 @@ export default function AdminGoldOrderPage() {
                     {phase.order.expected_amount_irr === null ? (
                       <span>{t("gold.notPricedYet")}</span>
                     ) : (
-                      <BidiText>{phase.order.expected_amount_irr}</BidiText>
+                      <Amount unit="IRR" value={phase.order.expected_amount_irr} />
                     )}
                   </dd>
                 </div>
@@ -390,7 +382,7 @@ export default function AdminGoldOrderPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("dispatch.type")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setDispatchType(event.target.value)}
                     required
@@ -401,7 +393,7 @@ export default function AdminGoldOrderPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("dispatch.weight")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     inputMode="decimal"
                     onChange={(event) => setDispatchWeight(event.target.value)}
@@ -412,7 +404,7 @@ export default function AdminGoldOrderPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("dispatch.recipient")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setRecipient(event.target.value)}
                     value={recipient}
@@ -434,7 +426,7 @@ export default function AdminGoldOrderPage() {
                   </span>
                   <textarea
                     aria-describedby="override-hint"
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setOverrideReason(event.target.value)}
                     rows={2}
@@ -442,13 +434,13 @@ export default function AdminGoldOrderPage() {
                   />
                 </label>
 
-                <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1 font-bold" disabled={busy} type="submit">
                   {t("dispatch.record")}
                 </button>
               </form>
             </section>
 
-            <section aria-labelledby="close-heading" className="space-y-3 rounded border p-4">
+            <section aria-labelledby="close-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="font-semibold" id="close-heading">
                 {t("dispatch.closeTitle")}
               </h2>
@@ -459,7 +451,7 @@ export default function AdminGoldOrderPage() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-medium">{t("dispatch.closureNote")}</span>
                 <textarea
-                  className="rounded border px-2 py-1"
+                  className="rounded-control border border-default px-2 py-1"
                   disabled={busy}
                   onChange={(event) => setClosureNote(event.target.value)}
                   rows={2}
@@ -467,7 +459,7 @@ export default function AdminGoldOrderPage() {
                 />
               </label>
               <button
-                className="rounded border px-3 py-1"
+                className="rounded-control border border-default px-3 py-1"
                 disabled={busy}
                 onClick={() =>
                   act(async () => {

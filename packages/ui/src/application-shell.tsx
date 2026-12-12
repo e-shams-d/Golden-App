@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AdminNavigation } from "./admin-navigation";
 import { Icon, type IconName } from "./icon";
 
 export type NavigationItem = Readonly<{
@@ -66,6 +67,8 @@ export type ApplicationShellProps = Readonly<{
    * into this shared package and leaves existing callers unchanged.
    */
   moreNavigationLabel?: string;
+  /** Admin only: the button that unfolds the navigation below the large breakpoint. */
+  menuLabel?: string;
 }>;
 
 export function ApplicationShell({
@@ -78,6 +81,7 @@ export function ApplicationShell({
   skipToContentLabel,
   currentPath,
   moreNavigationLabel,
+  menuLabel,
 }: ApplicationShellProps) {
   const isTrader = variant === "trader";
   const hasTraderNavigation = isTrader && navigation.length > 0;
@@ -94,8 +98,8 @@ export function ApplicationShell({
       <a
         className={
           isTrader
-            ? "trader-skip-link fixed z-50 -translate-y-24 rounded-lg bg-action px-4 py-2 text-inverse focus:translate-y-0"
-            : "fixed start-4 top-3 z-50 -translate-y-24 rounded-lg bg-action px-4 py-2 text-inverse focus:translate-y-0"
+            ? "trader-skip-link fixed z-50 -translate-y-24 rounded-control bg-action px-4 py-2 text-inverse focus:translate-y-0"
+            : "fixed start-4 top-3 z-50 -translate-y-24 rounded-control bg-action px-4 py-2 text-inverse focus:translate-y-0"
         }
         href="#main-content"
       >
@@ -145,24 +149,12 @@ export function ApplicationShell({
         }
       >
         {!isTrader ? (
-          <nav
-            aria-label={navigationLabel}
-            className="border-b border-default bg-panel p-4 lg:min-h-[calc(100dvh-4.5rem)] lg:border-b-0 lg:border-l"
-          >
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
-              {navigation.map((item) => (
-                <li key={item.href}>
-                  <a
-                    className="flex items-center gap-3 rounded-lg px-3 py-3 font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    href={item.href}
-                  >
-                    {item.icon ? <Icon name={item.icon} /> : null}
-                    <span>{item.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <AdminNavigation
+            currentPath={currentPath}
+            menuLabel={menuLabel ?? navigationLabel}
+            navigation={navigation}
+            navigationLabel={navigationLabel}
+          />
         ) : null}
         <main
           className={
@@ -198,7 +190,7 @@ export function ApplicationShell({
                 <li className="min-w-0" key={item.href}>
                   <a
                     aria-current={isCurrent ? "page" : undefined}
-                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus ${
+                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus ${
                       isCurrent ? "trader-bottom-navigation-link--current" : ""
                     }`}
                     href={item.href}
@@ -213,7 +205,7 @@ export function ApplicationShell({
               <li className="min-w-0">
                 <details className="trader-navigation-more h-full">
                   <summary
-                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus ${
+                    className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-control px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus ${
                       overflowContainsCurrent ? "trader-bottom-navigation-link--current" : ""
                     }`}
                   >
@@ -230,7 +222,7 @@ export function ApplicationShell({
                           <li key={item.href}>
                             <a
                               aria-current={isCurrent ? "page" : undefined}
-                              className={`trader-navigation-more-link flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-focus ${
+                              className={`trader-navigation-more-link flex min-h-12 items-center gap-3 rounded-control px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-focus ${
                                 isCurrent ? "trader-navigation-more-link--current" : ""
                               }`}
                               href={item.href}

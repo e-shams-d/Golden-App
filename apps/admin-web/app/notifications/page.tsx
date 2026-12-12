@@ -1,10 +1,12 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import { Instant, StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import {
   listNotifications,
   markAllRead,
@@ -95,29 +97,26 @@ export default function AdminNotificationsPage() {
   return (
     <AdminShell>
       <section aria-labelledby="notifications-heading" className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h1 id="notifications-heading" className="text-xl font-semibold">
-            {t("notifications.title")}
-          </h1>
-          {phase.kind === "ready" && phase.unread > 0 ? (
-            <button
-              type="button"
-              onClick={readAll}
-              disabled={busy}
-              className="rounded border px-3 py-1 text-sm"
-            >
-              {t("notifications.markAllRead")}
-            </button>
-          ) : null}
-        </div>
+        <PageHeader
+          actions={
+            phase.kind === "ready" && phase.unread > 0 ? (
+              <button
+                type="button"
+                onClick={readAll}
+                disabled={busy}
+                className="admin-press inline-flex min-h-9 items-center rounded-control border border-default bg-panel px-4 text-sm font-bold hover:bg-subtle disabled:opacity-60"
+              >
+                {t("notifications.markAllRead")}
+              </button>
+            ) : null
+          }
+          crumbs={[]}
+          title={t("notifications.title")}
+          titleId="notifications-heading"
+        />
 
         {phase.kind === "loading" ? (
-          <StateView
-            kind="loading"
-            headingLevel={2}
-            title={t("state.loading.title")}
-            description={t("state.loading.description")}
-          />
+          <TableSkeleton label={t("state.loading.title")} />
         ) : null}
         {phase.kind === "failed" ? (
           <StateView
@@ -133,7 +132,7 @@ export default function AdminNotificationsPage() {
             {/* The count is announced rather than only drawn: a number that only exists as a
                 colour is a number a screen reader user does not have. */}
             <p aria-live="polite">
-              {t("notifications.unreadCount")}: {phase.unread}
+              {t("notifications.unreadCount")}: {toPersianDigits(phase.unread)}
             </p>
 
             {phase.items.length === 0 ? (
@@ -148,7 +147,7 @@ export default function AdminNotificationsPage() {
                 {phase.items.map((notification) => (
                   <li
                     key={notification.id}
-                    className="rounded border p-3"
+                    className="rounded-card border border-default p-3"
                     // The state is in the markup, not only in the styling, for the same reason
                     // the count is announced.
                     data-status={notification.status}
@@ -163,7 +162,7 @@ export default function AdminNotificationsPage() {
                         type="button"
                         onClick={() => readOne(notification.id)}
                         disabled={busy}
-                        className="mt-2 rounded border px-2 py-1 text-xs"
+                        className="mt-2 rounded-control border border-default px-2 py-1 text-xs"
                       >
                         {t("notifications.markRead")}
                       </button>

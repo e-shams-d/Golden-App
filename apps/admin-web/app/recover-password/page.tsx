@@ -3,8 +3,9 @@
 import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
+import { PasswordInput } from "../../components/ui/password-input";
 import { recoverAdminPassword } from "../../src/password";
 
 /**
@@ -48,6 +49,9 @@ export default function RecoverPasswordPage() {
   const [temporary, setTemporary] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
+  const temporaryId = useId();
+  const nextId = useId();
+  const againId = useId();
   const [notice, setNotice] = useState<string | null>(null);
 
   const submit = async () => {
@@ -85,7 +89,7 @@ export default function RecoverPasswordPage() {
           actions={
             // Without this the person is told "done" and left on a page that can do nothing else,
             // which reads as a failure. Recovery ends with a normal sign-in by design.
-            <Link className="rounded-lg border px-4 py-2 font-bold" href="/login">
+            <Link className="rounded-control border border-default px-4 py-2 font-bold" href="/login">
               {t("recover.goToLogin")}
             </Link>
           }
@@ -102,7 +106,7 @@ export default function RecoverPasswordPage() {
           <p className="text-sm text-muted">{t("recover.explanation")}</p>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+            <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
               {notice}
             </p>
           ) : null}
@@ -111,7 +115,7 @@ export default function RecoverPasswordPage() {
             <span className="font-medium">{t("recover.username")}</span>
             <input
               autoComplete="username"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="recover-username"
               disabled={busy}
               onChange={(event) => setUsername(event.target.value)}
@@ -119,50 +123,56 @@ export default function RecoverPasswordPage() {
             />
           </label>
 
-          <label className="block text-sm">
-            <span className="font-medium">{t("recover.temporary")}</span>
-            <input
+          <div className="text-sm">
+            <label className="font-medium" htmlFor={temporaryId}>
+              {t("recover.temporary")}
+            </label>
+            <PasswordInput
               // `current-password`: to a password manager this *is* the credential being replaced,
               // and labelling it `new-password` would offer to save the temporary one.
               autoComplete="current-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1"
               data-testid="recover-temporary"
               disabled={busy}
+              id={temporaryId}
               onChange={(event) => setTemporary(event.target.value)}
-              type="password"
               value={temporary}
             />
             <span className="text-muted">{t("recover.temporaryHint")}</span>
-          </label>
+          </div>
 
-          <label className="block text-sm">
-            <span className="font-medium">{t("recover.newPassword")}</span>
-            <input
+          <div className="text-sm">
+            <label className="font-medium" htmlFor={nextId}>
+              {t("recover.newPassword")}
+            </label>
+            <PasswordInput
               autoComplete="new-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1"
               data-testid="recover-new"
               disabled={busy}
+              id={nextId}
               onChange={(event) => setNext(event.target.value)}
-              type="password"
               value={next}
             />
-          </label>
+          </div>
 
-          <label className="block text-sm">
-            <span className="font-medium">{t("recover.repeatPassword")}</span>
-            <input
+          <div className="text-sm">
+            <label className="font-medium" htmlFor={againId}>
+              {t("recover.repeatPassword")}
+            </label>
+            <PasswordInput
               autoComplete="new-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1"
               data-testid="recover-again"
               disabled={busy}
+              id={againId}
               onChange={(event) => setAgain(event.target.value)}
-              type="password"
               value={again}
             />
-          </label>
+          </div>
 
           <button
-            className="rounded border px-4 py-2 font-bold disabled:opacity-50"
+            className="rounded-control border border-default px-4 py-2 font-bold disabled:opacity-50"
             data-testid="recover-submit"
             disabled={
               busy || username.trim() === "" || temporary === "" || next === "" || again === ""

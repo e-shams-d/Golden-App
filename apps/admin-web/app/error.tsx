@@ -12,7 +12,7 @@ export default function ErrorBoundary({
       <StateView
         actions={
           <button
-            className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
+            className="rounded-control bg-action px-4 py-3 font-bold text-inverse"
             onClick={reset}
             type="button"
           >

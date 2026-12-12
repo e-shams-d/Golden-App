@@ -140,7 +140,7 @@ export function FileUploadPanel({
       </p>
 
       {phase.name === "idle" && (
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-action px-4 py-2 font-bold text-inverse transition-colors hover:bg-action-hover">
+        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-card bg-action px-4 py-2 font-bold text-inverse transition-colors hover:bg-action-hover">
           <Icon name="upload" />
           <span>{labels.choose}</span>
           <input
@@ -159,7 +159,7 @@ export function FileUploadPanel({
       )}
 
       {phase.name === "uploading" && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-default bg-panel p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-panel p-3">
           <span role="status">{labels.uploading}</span>
           {/* Cancel is available only before the server has decided, which is what
               "cancel before finalization" means: afterwards there is a row to account
@@ -167,7 +167,7 @@ export function FileUploadPanel({
           <button
             type="button"
             onClick={cancel}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 font-bold underline"
+            className="inline-flex min-h-11 items-center rounded-control px-3 font-bold underline"
           >
             {labels.cancel}
           </button>
@@ -176,7 +176,7 @@ export function FileUploadPanel({
 
       {phase.name === "done" && phase.outcome.status === "available" && (
         <p
-          className="rounded-xl border border-success bg-panel p-3 font-bold text-success"
+          className="rounded-card border border-success bg-panel p-3 font-bold text-success"
           data-testid="upload-available"
           role="status"
         >
@@ -186,7 +186,7 @@ export function FileUploadPanel({
 
       {phase.name === "done" && phase.outcome.status === "quarantined" && (
         <p
-          className="rounded-xl border border-warning bg-panel p-3 leading-7 text-warning"
+          className="rounded-card border border-warning bg-panel p-3 leading-7 text-warning"
           data-testid="upload-quarantined"
           role="status"
         >
@@ -195,7 +195,7 @@ export function FileUploadPanel({
       )}
 
       {phase.name === "done" && phase.outcome.status === "failed" && (
-        <div className="rounded-xl border border-danger bg-danger-subtle p-4">
+        <div className="rounded-card border border-danger bg-danger-subtle p-4">
           <p
             className="leading-7 text-danger"
             data-testid="upload-failed"
@@ -210,7 +210,7 @@ export function FileUploadPanel({
             {chosen !== null && !exceedsCeiling(chosen.size, maxBytes) ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-panel px-4 font-bold"
+                className="inline-flex min-h-11 items-center rounded-control border border-danger bg-panel px-4 font-bold"
                 onClick={() => void start(chosen)}
               >
                 {labels.retry}
@@ -218,7 +218,7 @@ export function FileUploadPanel({
             ) : null}
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-lg px-4 font-bold underline"
+              className="inline-flex min-h-11 items-center rounded-control px-4 font-bold underline"
               onClick={() => {
                 setChosen(null);
                 setPhase({ name: "idle" });

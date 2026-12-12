@@ -76,7 +76,7 @@ export function BundleBatchLink({
       <p className="text-sm text-muted">{t("batchLink.notProof")}</p>
 
       {notice !== null ? (
-        <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+        <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
           {notice}
         </p>
       ) : null}
@@ -91,7 +91,7 @@ export function BundleBatchLink({
       ) : (
         <ul className="space-y-2" data-testid="batch-link-list">
           {active.map((link) => (
-            <li className="rounded border p-3 text-sm" key={link.id}>
+            <li className="rounded-card border border-default p-3 text-sm" key={link.id}>
               <span className="font-medium">
                 <BidiText>{link.batch_number}</BidiText>
               </span>
@@ -147,7 +147,7 @@ export function BundleBatchLink({
           <label className="block text-sm">
             <span className="font-medium">{t("batchLink.choose")}</span>
             <select
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="batch-link-choice"
               disabled={busy}
               onChange={(event) => setChosen(event.target.value)}
@@ -167,7 +167,7 @@ export function BundleBatchLink({
           </label>
 
           <button
-            className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+            className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
             data-testid="batch-link-submit"
             disabled={busy || (chosen || suggested?.id || "") === ""}
             onClick={() => {
