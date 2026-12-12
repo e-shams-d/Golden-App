@@ -27,6 +27,10 @@ const paths = [
   // platform, on whatever phone they own. Six labelled fields, their hints and their
   // objections is also the largest amount of form this app has anywhere.
   "/register",
+  // Password recovery: the request and the new-password step. Both are forms an
+  // unauthenticated person fills in, the kind that ships without labels.
+  "/forgot-password",
+  "/recover-password",
   // M5 slice 8's screens. Added with them, because the note above `/profile` describes exactly
   // what would otherwise have happened: `pnpm check` went green over three new screens this
   // sweep never visited, and the `/states/[kind]` page's own comment predicts the shape of it —

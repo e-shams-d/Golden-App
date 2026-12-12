@@ -106,6 +106,7 @@ export const faMessages = {
   "admin.nav.dashboard": "داشبورد",
   "admin.nav.queues": "صف‌های کاری",
   "admin.nav.traders": "طلافروشان",
+  "admin.nav.traderRecovery": "بازیابی گذرواژه",
   "admin.nav.requests": "درخواست‌های پرداخت",
   "admin.nav.batches": "دسته‌های پرداخت",
   "admin.nav.results": "نتایج بانک",
@@ -151,6 +152,32 @@ export const faMessages = {
   "admin.landing.signIn": "ورود کارکنان",
   // Staff administration. Slice 8E built ten routes and no way to reach them; these are the
   // words for the screen that reaches them.
+  // The trader password-recovery queue. Verification is a call to the number on record:
+  // the whole control is that staff dial that number, never one the caller offers.
+  "admin.traderRecovery.title": "بازیابی گذرواژه طلافروشان",
+  "admin.traderRecovery.description":
+    "طلافروشانی که گذرواژه‌شان را فراموش کرده‌اند. پیش از هر بازنشانی، خودتان با شماره‌ی ثبت‌شده‌ی زیر تماس بگیرید و هویت فرد را تأیید کنید؛ هرگز با شماره‌ای که تماس‌گیرنده اعلام می‌کند. گذرواژه‌ی موقت را فقط در همان تماس بگویید.",
+  "admin.traderRecovery.listTitle": "درخواست‌های در انتظار",
+  "admin.traderRecovery.emptyTitle": "درخواستی در انتظار نیست",
+  "admin.traderRecovery.emptyDescription": "وقتی طلافروشی درخواست بازیابی گذرواژه بدهد، اینجا نمایش داده می‌شود.",
+  "admin.traderRecovery.business": "کسب‌وکار",
+  "admin.traderRecovery.phone": "شماره‌ی ثبت‌شده",
+  "admin.traderRecovery.requestedAt": "زمان درخواست",
+  "admin.traderRecovery.reset": "تماس گرفتم و هویت تأیید شد؛ گذرواژه‌ی موقت بساز",
+  "admin.traderRecovery.confirmReset":
+    "فقط اگر با شماره‌ی ثبت‌شده تماس گرفته‌اید و با خود صاحب حساب صحبت کرده‌اید ادامه دهید. همه‌ی نشست‌های فعال او بسته می‌شود.",
+  "admin.traderRecovery.confirmResetAction": "تأیید و ساخت گذرواژه‌ی موقت",
+  "admin.traderRecovery.cancel": "انصراف",
+  "admin.traderRecovery.resetReason": "تأیید هویت با تماس به شماره‌ی ثبت‌شده",
+  "admin.traderRecovery.resetDone":
+    "گذرواژه‌ی موقت {name}: آن را همین حالا در تماس تلفنی بگویید. این گذرواژه دوباره نمایش داده نمی‌شود. طلافروش باید در صفحه‌ی «تعیین گذرواژه‌ی تازه» آن را عوض کند.",
+  "admin.traderRecovery.dismissReasonLabel": "دلیل بستن درخواست بدون بازنشانی",
+  "admin.traderRecovery.dismissReasonHint": "مثلاً: کسی پاسخ نداد، یا صاحب شماره چنین درخواستی نداده بود.",
+  "admin.traderRecovery.dismiss": "بستن درخواست",
+  "admin.traderRecovery.dismissed": "درخواست بسته شد. حساب طلافروش تغییری نکرد.",
+  "admin.traderRecovery.reasonRequired": "برای بستن درخواست، دلیل را بنویسید.",
+  "admin.traderRecovery.actionFailed": "انجام نشد",
+  "admin.traderRecovery.genericFailure": "دوباره تلاش کنید. اگر کس دیگری هم‌زمان روی همین درخواست کار کرده باشد، فهرست را تازه کنید.",
   "adminUsers.title": "مدیریت کارکنان",
   "adminUsers.description": "حساب‌های کارکنان مرکز، نقش‌هایشان و وضعیت دسترسی. تغییر وضعیت یک حساب، نشست‌های فعال آن را همان لحظه پایان می‌دهد.",
   "adminUsers.listTitle": "حساب‌های موجود",
@@ -923,6 +950,47 @@ export const faMessages = {
   "trader.register.done": "مرکز درخواست شما را بررسی می‌کند. برای دیدن وضعیت، با شماره موبایل و گذرواژه‌ای که ثبت کرده‌اید وارد شوید.",
   "trader.register.goToLogin": "ورود به حساب",
   "trader.register.backToLogin": "قبلاً درخواست داده‌اید؟ وارد شوید.",
+  // Password recovery, centre-assisted. There is no SMS provider, so the centre verifies the
+  // person by calling the registered number back and gives a temporary password on that call.
+  // The request screen's confirmation is true whether or not the number is registered: the
+  // endpoint answers identically, so promising a call would be a claim it cannot support.
+  "trader.recovery.forgotLink": "گذرواژه را فراموش کرده‌ام",
+  "trader.recovery.requestTitle": "فراموشی گذرواژه",
+  "trader.recovery.requestIntro":
+    "شماره موبایلی را که با آن وارد می‌شوید بنویسید. کارشناس مرکز برای تأیید هویت با همان شماره‌ی ثبت‌شده تماس می‌گیرد و یک گذرواژه‌ی موقت به شما می‌گوید.",
+  "trader.recovery.phone": "شماره موبایل",
+  "trader.recovery.phoneHint": "مثل ۰۹۱۲۳۴۵۶۷۸۹ — با ارقام فارسی یا انگلیسی",
+  "trader.recovery.invalidPhone": "شماره موبایل معتبر نیست. شماره‌ای مثل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید.",
+  "trader.recovery.requestSubmit": "ارسال درخواست",
+  "trader.recovery.requestSubmitting": "در حال ارسال…",
+  "trader.recovery.requestFailure": "ارسال درخواست ممکن نشد. لطفاً دوباره تلاش کنید.",
+  "trader.recovery.rateLimited": "تعداد درخواست‌ها زیاد بوده است. کمی بعد دوباره تلاش کنید.",
+  "trader.recovery.requestDoneTitle": "درخواست شما ثبت شد",
+  "trader.recovery.requestDone":
+    "اگر این شماره در سامانه ثبت شده باشد، کارشناس مرکز در ساعات کاری با همان شماره تماس می‌گیرد. گذرواژه‌ی موقت را فقط از طریق این تماس دریافت کنید و آن را به کسی ندهید.",
+  "trader.recovery.centrePhoneLabel": "تلفن مرکز:",
+  "trader.recovery.centrePhoneNote": "اگر تماسی دریافت نکردید، با تلفن مرکز تماس بگیرید.",
+  "trader.recovery.haveTemporary": "گذرواژه‌ی موقت دارید؟ گذرواژه‌ی تازه تعیین کنید.",
+  "trader.recovery.backToLogin": "بازگشت به صفحه ورود",
+  "trader.recovery.setTitle": "تعیین گذرواژه‌ی تازه",
+  "trader.recovery.setIntro":
+    "گذرواژه‌ی موقتی را که کارشناس مرکز به شما گفته وارد کنید و یک گذرواژه‌ی تازه برای خودتان انتخاب کنید. با گذرواژه‌ی موقت به‌تنهایی نمی‌توانید وارد شوید.",
+  "trader.recovery.temporary": "گذرواژه‌ی موقت",
+  "trader.recovery.temporaryHint": "همان که کارشناس مرکز در تماس تلفنی به شما گفت.",
+  "trader.recovery.newPassword": "گذرواژه‌ی تازه",
+  "trader.recovery.repeatPassword": "تکرار گذرواژه‌ی تازه",
+  "trader.recovery.requiredField": "این فیلد الزامی است.",
+  "trader.recovery.mismatch": "دو گذرواژه‌ی تازه یکسان نیستند.",
+  "trader.recovery.problemsTitle": "چند مورد را اصلاح کنید",
+  "trader.recovery.setSubmit": "ثبت گذرواژه‌ی تازه",
+  "trader.recovery.setSubmitting": "در حال ثبت…",
+  // One message for three causes, deliberately: the server answers the same for a wrong
+  // number, a wrong temporary password and an account nobody reset.
+  "trader.recovery.refused":
+    "انجام نشد. شماره موبایل و گذرواژه‌ی موقت را بررسی کنید. اگر هنوز با شما تماس گرفته نشده یا گذرواژه‌ی موقت را قبلاً استفاده کرده‌اید، دوباره درخواست دهید.",
+  "trader.recovery.setDoneTitle": "گذرواژه‌ی تازه‌ی شما ثبت شد",
+  "trader.recovery.setDone": "حالا با شماره موبایل و گذرواژه‌ی تازه‌تان وارد شوید.",
+  "trader.recovery.goToLogin": "ورود به حساب",
   // The way in. Until now the trader home page offered neither door: a goldsmith arriving
   // at the application had no link to sign in and no link to apply, so the only way past
   // the front page was to know a URL.
