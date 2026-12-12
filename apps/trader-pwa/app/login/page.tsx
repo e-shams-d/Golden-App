@@ -39,6 +39,7 @@ export default function TraderLoginPage() {
           </Link>
         }
         identifierHint={t("trader.login.identifierHint")}
+        identifierInputMode="tel"
         identifierLabel={t("trader.login.identifier")}
         onSubmit={async (input) => {
           await login(input);

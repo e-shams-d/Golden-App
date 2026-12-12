@@ -464,7 +464,7 @@ export default function TraderResultPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("result.disputeReason")}</span>
                   <select
-                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3 text-base"
                     disabled={busy}
                     onChange={(event) => setReasonCode(event.target.value)}
                     value={reasonCode}
@@ -486,7 +486,7 @@ export default function TraderResultPage() {
                   </span>
                   <textarea
                     aria-describedby="dispute-description-hint"
-                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3 text-base"
                     disabled={busy}
                     onChange={(event) => setDescription(event.target.value)}
                     required

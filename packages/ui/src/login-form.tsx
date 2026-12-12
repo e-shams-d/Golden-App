@@ -28,6 +28,9 @@ export type LoginFormProps = Readonly<{
   title: string;
   identifierLabel: string;
   identifierHint?: string;
+  /** The on-screen keyboard for the identifier: "tel" where it is a phone number, so a
+   * phone opens the digit pad instead of the full keyboard. Left out, the text keyboard. */
+  identifierInputMode?: "text" | "tel" | "email";
   passwordLabel: string;
   submitLabel: string;
   submittingLabel: string;
@@ -40,6 +43,7 @@ export function LoginForm({
   title,
   identifierLabel,
   identifierHint,
+  identifierInputMode,
   passwordLabel,
   submitLabel,
   submittingLabel,
@@ -102,7 +106,9 @@ export function LoginForm({
           autoComplete="username"
           className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
           dir="ltr"
+          enterKeyHint="next"
           id={identifierId}
+          inputMode={identifierInputMode}
           name="identifier"
           onChange={(event) => setIdentifier(event.target.value)}
           required
@@ -119,6 +125,7 @@ export function LoginForm({
           autoComplete="current-password"
           className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
           dir="ltr"
+          enterKeyHint="go"
           id={passwordId}
           name="password"
           onChange={(event) => setPassword(event.target.value)}

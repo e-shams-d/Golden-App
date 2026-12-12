@@ -30,6 +30,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Chrome on Android shrinks the layout when the keyboard opens, as iOS, Capacitor and the
+  // mini-app webviews already do, so a field and its button can always scroll into view.
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
