@@ -25,7 +25,7 @@ export default async function FoundationStatePage({
     <main className="trader-standalone-page">
       <StateView
         actions={
-          <Link className="rounded-lg border border-current px-4 py-3 font-bold" href="/">
+          <Link className="inline-flex min-h-12 items-center justify-center rounded-control border border-current px-4 py-3 font-bold" href="/">
             {kind === "conflict" ? t("common.refresh") : t("common.backToHome")}
           </Link>
         }

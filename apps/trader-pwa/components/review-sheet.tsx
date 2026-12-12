@@ -25,7 +25,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
  * - Nothing here is optimistic (§28 rule 30): the sheet closes when the caller says the
  *   server answered, and the screen shows the outcome the server reported.
  *
- * Bottom sheet below 40rem with the owner's sheet radius (20px, `rounded-t-lg` here); a
+ * Bottom sheet below 40rem with the owner's sheet radius (20px, `--radius-sheet`); a
  * centred card above it.
  */
 export function ConfirmSheet({
@@ -87,7 +87,7 @@ export function ConfirmSheet({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
           <button
             aria-busy={busy}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-80 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-80 sm:w-fit"
             disabled={busy}
             onClick={onConfirm}
             type="button"
@@ -102,7 +102,7 @@ export function ConfirmSheet({
             )}
           </button>
           <button
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-default bg-panel px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
             disabled={busy}
             onClick={onCancel}
             ref={cancel}

@@ -51,7 +51,7 @@ export default function EvidencePage() {
           {t("trader.evidence.description")}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5">
+        <div className="mt-6 rounded-card border border-default bg-raised p-4 sm:p-5">
           <FileUploadPanel
             acceptedMediaTypes={RECEIPT_LIMITS.acceptedMediaTypes}
             maxBytes={RECEIPT_LIMITS.maxBytes}

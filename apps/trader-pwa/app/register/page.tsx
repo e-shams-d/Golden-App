@@ -140,7 +140,7 @@ export default function TraderRegisterPage() {
         <StateView
           actions={
             <Link
-              className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
+              className="inline-flex min-h-12 items-center justify-center rounded-control bg-action px-4 py-3 font-bold text-inverse"
               href="/login"
             >
               {t("trader.register.goToLogin")}
@@ -160,7 +160,7 @@ export default function TraderRegisterPage() {
   return (
     <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
       <form
-        className="mx-auto w-full max-w-xl rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8"
+        className="mx-auto w-full max-w-xl rounded-card border border-default bg-panel p-6 shadow-raised sm:p-8"
         noValidate
         onSubmit={handleSubmit}
       >
@@ -172,7 +172,7 @@ export default function TraderRegisterPage() {
             is broken. */}
         {listed.length > 0 ? (
           <div
-            className="mt-6 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
+            className="mt-6 rounded-card border border-danger bg-danger-subtle p-4 leading-7"
             id={summaryId}
             role="alert"
           >
@@ -187,7 +187,7 @@ export default function TraderRegisterPage() {
 
         {phase.kind === "failed" ? (
           <p
-            className="mt-6 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
+            className="mt-6 rounded-card border border-danger bg-danger-subtle p-4 leading-7"
             role="alert"
           >
             {phase.rateLimited ? t("trader.register.rateLimited") : t("trader.register.failure")}
@@ -271,7 +271,7 @@ export default function TraderRegisterPage() {
 
         <button
           aria-busy={submitting}
-          className="mt-8 w-full rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
+          className="mt-8 w-full rounded-control bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
           disabled={submitting}
           type="submit"
         >
@@ -358,7 +358,7 @@ function Field({
           aria-describedby={describedBy || undefined}
           aria-invalid={problem ? true : undefined}
           autoComplete={autoComplete}
-          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
+          className="mt-2 w-full rounded-control border border-default bg-panel px-4 py-3"
           dir={direction}
           id={id}
           inputMode={inputMode}

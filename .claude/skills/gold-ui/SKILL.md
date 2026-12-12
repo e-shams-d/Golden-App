@@ -140,7 +140,7 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.
   - **`rounded-lg` is rounder than `rounded-xl`.** Choose by the rendered value and match the neighbouring elements.
   - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards.
-  - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. Phase 3 applies it under role names. Until then, add no new 20px corner.
+  - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. `tokens.css` names them `--radius-control`, `--radius-card` and `--radius-sheet`, so the classes are `rounded-control`, `rounded-card` and `rounded-sheet`. **The trader app uses only these and `rounded-full`**; admin and `packages/ui` move in phase 3. Add no new 20px corner outside a trader sheet.
 - **Elevation:** use `shadow-raised`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-default`.
 - **Z-index:** there is no scale yet, though §3.10 asks for one.
   - `z-40`: the bottom navigation.

@@ -36,6 +36,20 @@ body {
     outline-offset: 0.2rem;
   }
 
+  /* Native touch behaviour. The grey/blue flash Android and iOS draw over a tapped link is
+   * replaced by the press feedback at the end of this file, and `manipulation` drops the
+   * double-tap-to-zoom wait, so a tap acts at once. Pinch zoom is untouched. */
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   ::selection {
     background: var(--gold-100);
     color: var(--ink-950);
@@ -66,7 +80,7 @@ body {
 
   .trader-shell-header-context a {
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
   }
 
   .trader-shell-main {
@@ -104,7 +118,7 @@ body {
       margin: 0;
       padding: 1.5rem;
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: var(--radius-card);
     }
   }
 
@@ -188,7 +202,7 @@ body {
     margin-inline: auto;
     padding: 0.5rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--surface);
     box-shadow: var(--shadow-raised);
   }
@@ -222,7 +236,7 @@ body {
     overflow-y: auto;
     border: 1px solid var(--border);
     border-block-end: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--surface);
     color: var(--ink-950);
     box-shadow: var(--shadow-raised);
@@ -239,7 +253,7 @@ body {
       margin: auto;
       padding: 0;
       border-block-end: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: var(--radius-card);
     }
   }
 

@@ -167,6 +167,13 @@
  * `--shadow-raised` directly, so they must still be emitted as variables, and the same test
  * checks that they are. */
 @theme {
+  /* The owner's radius scale (decision 3, 2026-11-29), by role: `rounded-control` for buttons,
+   * inputs, selects and chips; `rounded-card` for cards, panels, notices and dialogs;
+   * `rounded-sheet` for the trader's bottom sheets only. The trader app uses these; admin and
+   * `packages/ui` still use the three names below until design-system phase 3 moves them. */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-sheet: 1.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;

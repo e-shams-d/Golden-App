@@ -38,7 +38,7 @@ export function EntryPanel() {
   if (session.kind === "loading") {
     return (
       <section
-        className="mt-5 rounded-xl border border-default bg-panel p-5"
+        className="mt-5 rounded-card border border-default bg-panel p-5"
         role="status"
       >
         <p className="text-muted">{t("trader.entry.loading")}</p>
@@ -82,7 +82,7 @@ export function EntryPanel() {
           />
         </div>
         <Link
-          className="mt-3 flex min-h-12 items-center gap-3 rounded-xl border border-default bg-panel px-4 py-3 transition-colors hover:border-accent"
+          className="mt-3 flex min-h-12 items-center gap-3 rounded-control border border-default bg-panel px-4 py-3 transition-colors hover:border-accent"
           href="/profile"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-subtle text-accent">
@@ -103,7 +103,7 @@ export function EntryPanel() {
   }
 
   return (
-    <section className="mt-5 rounded-xl border border-accent bg-accent-subtle p-5">
+    <section className="mt-5 rounded-card border border-accent bg-accent-subtle p-5">
       <h2 className="text-xl font-black">{t("trader.entry.anonymousTitle")}</h2>
       <p className="mt-2 leading-8 text-muted">{t("trader.entry.anonymousBody")}</p>
       {/* Both doors, and registration is the wider one on purpose: a goldsmith meeting this
@@ -111,13 +111,13 @@ export function EntryPanel() {
           write is the one that gives them one. */}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Link
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-5 py-3 font-bold text-inverse sm:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 py-3 font-bold text-inverse sm:w-auto"
           href="/register"
         >
           {t("trader.entry.register")}
         </Link>
         <Link
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-strong bg-panel px-5 py-3 font-bold sm:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-strong bg-panel px-5 py-3 font-bold sm:w-auto"
           href="/login"
         >
           {t("trader.entry.signIn")}
@@ -135,7 +135,7 @@ function QuickAction({
 }: Readonly<{ description: string; href: string; icon: IconName; title: string }>) {
   return (
     <Link
-      className="flex min-h-32 flex-col gap-2 rounded-xl border border-default bg-panel p-4 transition-colors hover:border-accent hover:bg-accent-subtle focus-visible:border-focus active:bg-accent-subtle"
+      className="flex min-h-32 flex-col gap-2 rounded-card border border-default bg-panel p-4 transition-colors hover:border-accent hover:bg-accent-subtle focus-visible:border-focus active:bg-accent-subtle"
       href={href}
     >
       <span className="flex size-10 items-center justify-center rounded-full bg-accent-subtle text-accent">

@@ -29,12 +29,12 @@ export function SegmentedChoice<T extends string>({
   return (
     <fieldset className="flex min-w-0 flex-col gap-2" disabled={disabled}>
       <legend className="mb-2 font-bold">{legend}</legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-default bg-subtle p-1">
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-control border border-default bg-subtle p-1">
         {options.map((option) => {
           const checked = option.value === value;
           return (
             <label
-              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-4 text-center font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 ${
+              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-control px-4 text-center font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 ${
                 checked ? "border border-accent bg-panel text-accent" : "text-muted"
               }`}
               key={option.value}

@@ -36,7 +36,7 @@ export function CreateDisclosure({
         onClick={(event) => {
           if (forceOpen) event.preventDefault();
         }}
-        className={`flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-dashed border-accent px-5 py-3 font-bold text-accent transition-colors hover:bg-accent-subtle [&::-webkit-details-marker]:hidden ${
+        className={`flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-control border border-dashed border-accent px-5 py-3 font-bold text-accent transition-colors hover:bg-accent-subtle [&::-webkit-details-marker]:hidden ${
           open ? "bg-accent-subtle" : "bg-panel"
         }`}
       >

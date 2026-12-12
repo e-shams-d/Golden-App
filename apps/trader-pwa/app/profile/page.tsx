@@ -115,7 +115,7 @@ export default function TraderProfilePage() {
               headingLevel={2}
               actions={
                 <button
-                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                  className="inline-flex min-h-11 items-center rounded-control border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => setAttempt((count) => count + 1)}
                   type="button"
                 >
@@ -132,7 +132,7 @@ export default function TraderProfilePage() {
         {phase.kind === "ready" ? (
           <>
             <div
-              className={`mt-6 rounded-2xl border p-5 leading-8 ${toneClass[standingFor(phase.profile).tone]}`}
+              className={`mt-6 rounded-card border p-5 leading-8 ${toneClass[standingFor(phase.profile).tone]}`}
               role="status"
             >
               <h2 className="text-xl font-black">{standingFor(phase.profile).title}</h2>
@@ -140,17 +140,17 @@ export default function TraderProfilePage() {
             </div>
 
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="min-w-0 rounded-2xl bg-raised p-4">
+              <div className="min-w-0 rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("trader.profile.name")}</dt>
                 <dd className="mt-1 break-words font-bold">{phase.profile.display_name}</dd>
               </div>
-              <div className="min-w-0 rounded-2xl bg-raised p-4">
+              <div className="min-w-0 rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("trader.profile.legalName")}</dt>
                 <dd className="mt-1 break-words font-bold">
                   {phase.profile.legal_name ?? t("trader.profile.notProvided")}
                 </dd>
               </div>
-              <div className="min-w-0 rounded-2xl bg-raised p-4">
+              <div className="min-w-0 rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("trader.profile.phone")}</dt>
                 {/* Latin digits inside a right-to-left page: without the isolation the
                     leading `+` renders at the wrong end and the number reads as a

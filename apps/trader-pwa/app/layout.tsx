@@ -13,6 +13,15 @@ export const metadata: Metadata = {
   description: t("trader.shellDescription"),
   applicationName: t("trader.appName"),
   manifest: "/manifest.webmanifest",
+  // iOS reads neither the manifest's icons nor its display mode: without these, "Add to Home
+  // Screen" showed a page thumbnail and opened in Safari's chrome. `default` keeps dark status
+  // text on a light bar, matching the shell's light header.
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: t("trader.appShortName"),
+  },
 };
 
 export const viewport: Viewport = {

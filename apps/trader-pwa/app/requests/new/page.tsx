@@ -103,7 +103,7 @@ export default function NewTraderRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 leading-7 text-danger"
+            className="mt-4 rounded-card border border-danger bg-danger-subtle p-4 leading-7 text-danger"
             role="alert"
           >
             {notice}
@@ -133,7 +133,7 @@ export default function NewTraderRequestPage() {
             headingLevel={2}
             actions={
               <Link
-                className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 py-2 font-bold text-inverse"
+                className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 py-2 font-bold text-inverse"
                 href="/beneficiaries"
               >
                 {t("trader.newRequest.addBeneficiary")}
@@ -156,7 +156,7 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.beneficiary")}</span>
               <select
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                className="w-full rounded-control border border-default bg-panel px-4 py-3"
                 disabled={busy}
                 onChange={(event) => setBeneficiaryId(event.target.value)}
                 required
@@ -182,7 +182,7 @@ export default function NewTraderRequestPage() {
                     float can carry without rounding. The value stays a string all the way
                     to the wire. */}
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
                   inputMode="numeric"
@@ -224,7 +224,7 @@ export default function NewTraderRequestPage() {
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.note")}</span>
               <textarea
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                className="w-full rounded-control border border-default bg-panel px-4 py-3"
                 disabled={busy}
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
@@ -235,7 +235,7 @@ export default function NewTraderRequestPage() {
             <div>
               <button
                 aria-busy={busy}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                 disabled={busy || !beneficiaryId}
                 type="submit"
               >

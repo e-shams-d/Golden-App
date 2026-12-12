@@ -132,7 +132,7 @@ export default function TraderGoldOrdersPage() {
         >
           <form
             aria-labelledby="new-order-heading"
-            className="rounded-2xl border border-default bg-raised p-4 sm:p-5"
+            className="rounded-card border border-default bg-raised p-4 sm:p-5"
             onSubmit={(event) => {
               event.preventDefault();
               void file();
@@ -153,7 +153,7 @@ export default function TraderGoldOrdersPage() {
                 </span>
                 <input
                   aria-describedby="gold-type-hint"
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setGoldType(event.target.value)}
                   required
@@ -164,7 +164,7 @@ export default function TraderGoldOrdersPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("gold.purity")}</span>
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
                   inputMode="decimal"
@@ -181,7 +181,7 @@ export default function TraderGoldOrdersPage() {
                 </span>
                 <input
                   aria-describedby="gold-weight-hint"
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
                   inputMode="decimal"
@@ -206,7 +206,7 @@ export default function TraderGoldOrdersPage() {
             {notice !== null ? (
               <p
                 aria-live={notice.kind === "error" ? "assertive" : "polite"}
-                className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
+                className={`mt-4 rounded-card border p-4 text-sm leading-7 ${
                   notice.kind === "error"
                     ? "border-danger bg-danger-subtle text-danger"
                     : notice.kind === "warning"
@@ -221,7 +221,7 @@ export default function TraderGoldOrdersPage() {
 
             <button
               aria-busy={busy}
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+              className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
               disabled={busy}
               type="submit"
             >
@@ -259,7 +259,7 @@ export default function TraderGoldOrdersPage() {
               <ul className="space-y-3 sm:hidden">
                 {phase.orders.map((order) => (
                   <li
-                    className="rounded-2xl border border-default bg-raised p-4"
+                    className="rounded-card border border-default bg-raised p-4"
                     data-status={order.status}
                     key={order.id}
                   >
@@ -294,7 +294,7 @@ export default function TraderGoldOrdersPage() {
                       </div>
                     </dl>
                     <Link
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-accent-strong px-4 font-bold text-accent"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-control border border-accent-strong px-4 font-bold text-accent"
                       href={`/gold-orders/${order.id}`}
                     >
                       {t("gold.open")}

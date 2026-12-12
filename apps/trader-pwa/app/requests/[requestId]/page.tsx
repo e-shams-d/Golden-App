@@ -235,7 +235,7 @@ export default function TraderRequestPage() {
         {allowed.includes(ACKNOWLEDGE_RESULT) || allowed.includes(DISPUTE_RESULT) ? (
           <p className="mt-4">
             <Link
-              className="rounded-lg border border-accent bg-accent-subtle px-4 py-2 font-bold"
+              className="inline-flex min-h-11 items-center rounded-control border border-accent bg-accent-subtle px-4 py-2 font-bold"
               href={`/requests/${requestId}/result`}
             >
               {t("result.viewResult")}
@@ -244,7 +244,7 @@ export default function TraderRequestPage() {
         ) : null}
 
         {notice_from_centre ? (
-          <section className="mt-5 rounded-2xl border border-accent bg-accent-subtle p-5">
+          <section className="mt-5 rounded-card border border-accent bg-accent-subtle p-5">
             <h2 className="text-xl font-black">{t("trader.requests.reviewNote")}</h2>
             <p className="mt-2 leading-8">{notice_from_centre}</p>
           </section>
@@ -252,7 +252,7 @@ export default function TraderRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+            className="mt-4 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -266,7 +266,7 @@ export default function TraderRequestPage() {
               const amount = amountForDisplay(revision);
               return (
                 <li
-                  className={`rounded-xl border p-4 ${
+                  className={`rounded-card border p-4 ${
                     isCurrent ? "border-accent" : "border-default"
                   }`}
                   key={revision.id}
@@ -328,7 +328,7 @@ export default function TraderRequestPage() {
         </section>
 
         {mayCorrect ? (
-          <section className="mt-8 rounded-2xl border border-default p-5">
+          <section className="mt-8 rounded-card border border-default p-5">
             <h2 className="text-xl font-black">{t("trader.request.correctTitle")}</h2>
             <p className="mt-2 leading-8 text-muted">
               {t("trader.request.correctBody")}
@@ -344,7 +344,7 @@ export default function TraderRequestPage() {
                 <label className="flex min-w-0 flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.amount")}</span>
                   <input
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
@@ -368,7 +368,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>
                 <textarea
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={2}
@@ -378,7 +378,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.request.reason")}</span>
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setReason(event.target.value)}
                   type="text"
@@ -388,7 +388,7 @@ export default function TraderRequestPage() {
               <div>
                 <button
                   aria-busy={busy}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-default px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   type="submit"
                 >
@@ -403,7 +403,7 @@ export default function TraderRequestPage() {
           <div className="mt-6">
             <button
               aria-busy={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
               disabled={busy}
               onClick={() => setConfirming(currentRevision)}
               type="button"
@@ -429,7 +429,7 @@ export default function TraderRequestPage() {
           {confirming !== null ? (
             <>
               <p className="text-sm leading-7 text-muted">{t("trader.request.confirmBody")}</p>
-              <dl className="mt-4 flex flex-col gap-3 rounded-xl border border-default bg-subtle p-4">
+              <dl className="mt-4 flex flex-col gap-3 rounded-card border border-default bg-subtle p-4">
                 <div>
                   <dt className="text-sm text-muted">{t("trader.requests.beneficiary")}</dt>
                   <dd className="mt-1 break-words font-bold">

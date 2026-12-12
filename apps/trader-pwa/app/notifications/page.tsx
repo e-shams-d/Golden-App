@@ -113,7 +113,7 @@ export default function TraderNotificationsPage() {
               onClick={readAll}
               disabled={busy}
               aria-busy={busy}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-default bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60 sm:w-auto"
             >
               {t("notifications.markAllRead")}
             </button>
@@ -132,7 +132,7 @@ export default function TraderNotificationsPage() {
             description={t("state.error.description")}
             actions={
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-action px-5 py-2 font-bold text-inverse"
+                className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 py-2 font-bold text-inverse"
                 onClick={() => void refresh()}
                 type="button"
               >
@@ -165,7 +165,7 @@ export default function TraderNotificationsPage() {
                 {phase.items.map((notification) => (
                   <li
                     key={notification.id}
-                    className={`rounded-2xl border p-4 ${
+                    className={`rounded-card border p-4 ${
                       notification.status === "unread"
                         ? "border-accent bg-accent-subtle"
                         : "border-default bg-raised"
@@ -187,7 +187,7 @@ export default function TraderNotificationsPage() {
                         type="button"
                         onClick={() => readOne(notification.id)}
                         disabled={busy}
-                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-accent-strong bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60"
+                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-control border border-accent-strong bg-panel px-4 py-2 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60"
                       >
                         {t("notifications.markRead")}
                       </button>
