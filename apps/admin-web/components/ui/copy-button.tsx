@@ -97,6 +97,9 @@ async function writeToClipboard(value: string): Promise<boolean> {
     area.style.opacity = "0";
     (document.querySelector("dialog[open]") ?? document.body).append(area);
     area.select();
+    // Safari on an iPad, where admin also runs, selects nothing with `select()` alone on a
+    // read-only field, and then copies nothing.
+    area.setSelectionRange(0, value.length);
     return document.execCommand("copy");
   } catch {
     return false;
