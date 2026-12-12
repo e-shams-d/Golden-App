@@ -82,6 +82,8 @@ export default function TraderGoldOrderPage() {
   const [notice, setNotice] = useState<Feedback | null>(null);
   // Which command's confirmation sheet is open (owner's decision, 2026-12-12).
   const [confirming, setConfirming] = useState<"submit" | "acknowledge" | null>(null);
+  // The payment claim gets its own sheet: its summary is the form's values, not the order's.
+  const [confirmingClaim, setConfirmingClaim] = useState(false);
 
   // M11 Screens slice 6. The payment claim.
   const [claimAmount, setClaimAmount] = useState("");
@@ -460,7 +462,9 @@ export default function TraderGoldOrderPage() {
                 className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void claim();
+                  // The browser's `required` has already refused an empty amount; the sheet
+                  // shows what was typed, grouped, beside the centre's price, before it goes.
+                  setConfirmingClaim(true);
                 }}
               >
                 <h2 className="text-xl font-black" id="claim-heading">
@@ -517,6 +521,57 @@ export default function TraderGoldOrderPage() {
                   {t("receipt.submit")}
                 </button>
               </form>
+            ) : null}
+
+            {/* The owner asked for this sheet on 2026-12-12, after the three order commands. A
+                claim is checked by the centre against the bank statement, but a mistyped amount
+                still sends the accountant looking for a transfer that does not exist. */}
+            {phase.order.expected_amount_irr !== null ? (
+              <ConfirmSheet
+                busy={busy}
+                busyLabel={t("admin.request.working")}
+                confirmLabel={t("receipt.claimConfirmSend")}
+                onCancel={() => setConfirmingClaim(false)}
+                onConfirm={() => {
+                  void claim().finally(() => setConfirmingClaim(false));
+                }}
+                open={confirmingClaim}
+                title={t("receipt.claimConfirmTitle")}
+              >
+                <p className="text-sm leading-7 text-muted">{t("receipt.claimExplains")}</p>
+                <dl className="mt-4 flex flex-col gap-3 rounded-xl border border-default bg-subtle p-4">
+                  <div>
+                    <dt className="text-sm text-muted">{t("receipt.amount")}</dt>
+                    <dd className="mt-1 text-xl font-black">
+                      <BidiText>
+                        {toGroupedPersianDigits(normalizeDigits(claimAmount).trim())}
+                      </BidiText>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-muted">{t("gold.expectedAmount")}</dt>
+                    <dd className="mt-1 font-bold">
+                      <BidiText>
+                        {toGroupedPersianDigits(phase.order.expected_amount_irr)}
+                      </BidiText>
+                    </dd>
+                  </div>
+                  {tracking.trim() ? (
+                    <div>
+                      <dt className="text-sm text-muted">{t("receipt.tracking")}</dt>
+                      <dd className="mt-1 font-bold">
+                        <BidiText>{tracking.trim()}</BidiText>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {sourceBank.trim() ? (
+                    <div>
+                      <dt className="text-sm text-muted">{t("receipt.sourceBank")}</dt>
+                      <dd className="mt-1 font-bold">{sourceBank.trim()}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </ConfirmSheet>
             ) : null}
           </>
         ) : null}

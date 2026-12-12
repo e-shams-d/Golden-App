@@ -768,6 +768,9 @@ export const faMessages = {
   "receipt.optionalHelps":
     "پر کردن این موارد اختیاری است و پیدا کردن تراکنش شما را برای مرکز آسان‌تر می‌کند.",
   "receipt.submit": "ثبت اعلام پرداخت",
+  // The confirmation sheet before a payment claim is filed (owner's decision, 2026-12-12).
+  "receipt.claimConfirmTitle": "ثبت اعلام پرداخت",
+  "receipt.claimConfirmSend": "تأیید و ثبت",
   "receipt.submitted": "اعلام پرداخت شما ثبت شد. پس از بررسی مرکز، نتیجه اعلام می‌شود.",
   "receipt.failed": "ثبت اعلام پرداخت انجام نشد. مقادیر را بررسی کنید و دوباره تلاش کنید.",
   // The centre's review screen.
