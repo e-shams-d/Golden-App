@@ -1,12 +1,13 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import { normalizeDigits, t, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import { closeOrder, recordDispatch } from "../../../src/dispatch";
 import {
   createPricingVersion,
@@ -167,23 +168,13 @@ export default function AdminGoldOrderPage() {
   return (
     <AdminShell>
       <section aria-labelledby="pricing-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="pricing-heading">
-            {t("pricing.title")}
-          </h1>
-          <Link className="rounded-control border border-default px-3 py-1 text-sm" href="/gold-orders">
-            {t("gold.backToList")}
-          </Link>
-        </div>
+        <PageHeader
+          crumbs={[{ href: "/gold-orders", label: t("gold.nav") }]}
+          title={t("pricing.title")}
+          titleId="pricing-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -236,7 +227,7 @@ export default function AdminGoldOrderPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -246,14 +237,14 @@ export default function AdminGoldOrderPage() {
                 inventing a panel that pretended to read one would be a screen claiming a source
                 it does not have. */}
             {phase.priced !== null ? (
-              <section aria-labelledby="priced-heading" className="rounded-control border border-default p-4">
+              <section aria-labelledby="priced-heading" className="rounded-card border border-default p-4">
                 <h2 className="font-semibold" id="priced-heading">
                   {t("pricing.currentTitle")}
                 </h2>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.version")}</dt>
-                    <dd>{phase.priced.version_number}</dd>
+                    <dd>{toPersianDigits(phase.priced.version_number)}</dd>
                   </div>
                   <div>
                     <dt className="text-sm font-medium">{t("pricing.method")}</dt>
@@ -285,7 +276,7 @@ export default function AdminGoldOrderPage() {
 
             <form
               aria-labelledby="new-pricing-heading"
-              className="space-y-3 rounded-control border border-default p-4"
+              className="space-y-3 rounded-card border border-default p-4"
               onSubmit={(event) => {
                 event.preventDefault();
                 void price(phase.ifMatch);
@@ -337,7 +328,7 @@ export default function AdminGoldOrderPage() {
               is *pretend* to know which of them will be refused, because that would be a second
               copy of the catalogue.
             */}
-            <section aria-labelledby="dispatch-heading" className="space-y-3 rounded-control border border-default p-4">
+            <section aria-labelledby="dispatch-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="font-semibold" id="dispatch-heading">
                 {t("dispatch.title")}
               </h2>
@@ -449,7 +440,7 @@ export default function AdminGoldOrderPage() {
               </form>
             </section>
 
-            <section aria-labelledby="close-heading" className="space-y-3 rounded-control border border-default p-4">
+            <section aria-labelledby="close-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="font-semibold" id="close-heading">
                 {t("dispatch.closeTitle")}
               </h2>

@@ -15,6 +15,8 @@ export type Crumb = Readonly<{ href: string; label: string }>;
  *
  * The separator is `←`: in a right-to-left trail the next step is to the left, and arrows do not
  * mirror under bidi (`gold-ui` §3).
+ *
+ * `titleId` puts an id on the `<h1>` for a section that is labelled by it (`aria-labelledby`).
  */
 export function PageHeader({
   title,
@@ -22,8 +24,10 @@ export function PageHeader({
   crumbs,
   actions,
   meta,
+  titleId,
 }: Readonly<{
   title: ReactNode;
+  titleId?: string;
   description?: ReactNode;
   crumbs?: readonly Crumb[];
   actions?: ReactNode;
@@ -52,7 +56,9 @@ export function PageHeader({
       ) : null}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-black">{title}</h1>
+          <h1 className="text-2xl font-black" id={titleId}>
+            {title}
+          </h1>
           {meta ? <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">{meta}</div> : null}
           {description ? (
             <p className="mt-2 max-w-3xl leading-7 text-muted">{description}</p>

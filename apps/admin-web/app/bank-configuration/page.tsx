@@ -7,6 +7,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { CopyButton } from "../../components/ui/copy-button";
+import { IbanText } from "../../components/ui/iban-text";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import {
   createBankAccount,
   createBankProfile,
@@ -116,17 +120,10 @@ export default function BankConfigurationPage() {
   return (
     <AdminShell>
       <section aria-labelledby="bank-heading" className="space-y-6">
-        <h1 className="text-xl font-semibold" id="bank-heading">
-          {t("bank.title")}
-        </h1>
+        <PageHeader crumbs={[]} title={t("bank.title")} titleId="bank-heading" />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <TableSkeleton label={t("state.loading.title")} />
         ) : null}
 
         {phase.kind === "state" ? (
@@ -141,7 +138,7 @@ export default function BankConfigurationPage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -160,7 +157,7 @@ export default function BankConfigurationPage() {
               ) : (
                 <ul className="space-y-2" data-testid="bank-profile-list">
                   {phase.profiles.map((profile) => (
-                    <li className="rounded-control border border-default p-3" key={profile.id}>
+                    <li className="rounded-card border border-default p-3" key={profile.id}>
                       <Link
                         className="font-medium underline"
                         href={`/bank-configuration/${profile.id}`}
@@ -179,7 +176,7 @@ export default function BankConfigurationPage() {
               )}
             </section>
 
-            <section aria-labelledby="bank-new-profile-heading" className="space-y-3 rounded-control border border-default p-4">
+            <section aria-labelledby="bank-new-profile-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="text-lg font-semibold" id="bank-new-profile-heading">
                 {t("bank.newProfile")}
               </h2>
@@ -323,15 +320,29 @@ export default function BankConfigurationPage() {
               ) : (
                 <ul className="space-y-2" data-testid="bank-account-list">
                   {phase.accounts.map((account) => (
-                    <li className="rounded-control border border-default p-3" key={account.id}>
+                    <li
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-default p-3"
+                      key={account.id}
+                    >
                       <BidiText>{account.display_name}</BidiText>
-                      <span className="ms-3 text-sm">
+                      <span className="text-sm">
                         <BidiText>{account.account_role}</BidiText>
                       </span>
-                      <span className="ms-3 font-mono text-sm">
-                        <BidiText>{account.normalized_iban ?? "—"}</BidiText>
-                      </span>
-                      <span className="ms-3 text-sm">
+                      {/* In groups of four, as the server sent it. The server masks it to the
+                          last four digits for anybody without `source_bank_account.manage`, and
+                          a masked value gets no copy button: pasting asterisks into a bank
+                          portal helps nobody. The screen masks nothing itself. */}
+                      {account.normalized_iban === null ? (
+                        <span className="text-sm">—</span>
+                      ) : (
+                        <span className="inline-flex items-center gap-2 text-sm">
+                          <IbanText value={account.normalized_iban} />
+                          {account.normalized_iban.includes("*") ? null : (
+                            <CopyButton label={t("bank.iban")} value={account.normalized_iban} />
+                          )}
+                        </span>
+                      )}
+                      <span className="text-sm">
                         <BidiText>{account.status}</BidiText>
                       </span>
                     </li>
@@ -340,7 +351,7 @@ export default function BankConfigurationPage() {
               )}
             </section>
 
-            <section aria-labelledby="bank-new-account-heading" className="space-y-3 rounded-control border border-default p-4">
+            <section aria-labelledby="bank-new-account-heading" className="space-y-3 rounded-card border border-default p-4">
               <h2 className="text-lg font-semibold" id="bank-new-account-heading">
                 {t("bank.newAccount")}
               </h2>

@@ -1,7 +1,7 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
@@ -244,13 +244,10 @@ export default function AdminTradersPage() {
                   <tr key={trader.id}>
                     <td className="font-bold">{trader.display_name}</td>
                     {/* The phone is a Latin-digit identifier inside a right-to-left
-                        page, so it is isolated: without `dir="ltr"` the leading `+`
-                        renders at the wrong end and the number reads as a different
-                        one. */}
+                        page, so it is isolated: without it the leading `+` renders at the
+                        wrong end and the number reads as a different one. */}
                     <td>
-                      <span className="font-mono" dir="ltr">
-                        {trader.primary_phone}
-                      </span>
+                      <BidiText>{trader.primary_phone}</BidiText>
                     </td>
                     <td>
                       <span

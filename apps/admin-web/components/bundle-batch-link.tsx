@@ -76,7 +76,7 @@ export function BundleBatchLink({
       <p className="text-sm text-muted">{t("batchLink.notProof")}</p>
 
       {notice !== null ? (
-        <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+        <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
           {notice}
         </p>
       ) : null}
@@ -91,7 +91,7 @@ export function BundleBatchLink({
       ) : (
         <ul className="space-y-2" data-testid="batch-link-list">
           {active.map((link) => (
-            <li className="rounded-control border border-default p-3 text-sm" key={link.id}>
+            <li className="rounded-card border border-default p-3 text-sm" key={link.id}>
               <span className="font-medium">
                 <BidiText>{link.batch_number}</BidiText>
               </span>

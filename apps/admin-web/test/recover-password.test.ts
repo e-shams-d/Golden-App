@@ -155,7 +155,12 @@ describe("the fields tell a password manager the truth", () => {
   it("hides every credential field", () => {
     const source = code(SCREEN);
 
-    // Three password inputs, three `type="password"`. The username is deliberately not one.
-    expect(source.match(/type="password"/g)).toHaveLength(3);
+    // Three credential fields, each hidden: a `type="password"` input or the console's
+    // `PasswordInput`, which adds a show/hide button and starts hidden. The username is
+    // deliberately not one.
+    expect(source.match(/type="password"|<PasswordInput\b/g)).toHaveLength(3);
+    const control = code(join(APP_ROOT, "components", "ui", "password-input.tsx"));
+    expect(control).toContain("useState(false)");
+    expect(control).toContain('type={visible ? "text" : "password"}');
   });
 });

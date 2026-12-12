@@ -1,7 +1,7 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { Instant, StateView } from "@gold/ui";
+import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 
@@ -373,15 +373,13 @@ function Detail({ view }: { view: ExportDetail }) {
       <dl className="admin-surface mt-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3 xl:grid-cols-4">
         <Cell label={t("admin.export.reference")}>
           <span className="inline-flex items-center gap-2">
-            <span dir="ltr">{view.export_number}</span>
+            <BidiText>{view.export_number}</BidiText>
             <CopyButton label={t("admin.export.reference")} value={view.export_number} />
           </span>
         </Cell>
         <Cell label={t("admin.export.fileName")}>
           <span className="inline-flex items-center gap-2">
-            <span className="break-all" dir="ltr">
-              {view.file_name}
-            </span>
+            <BidiText className="break-all">{view.file_name}</BidiText>
             <CopyButton label={t("admin.export.fileName")} value={view.file_name} />
           </span>
         </Cell>
@@ -404,7 +402,7 @@ function Detail({ view }: { view: ExportDetail }) {
             className="text-accent underline"
             href={`/batches/${view.batch_id}/versions/${view.payment_batch_version_id}`}
           >
-            {view.batch_number}
+            <BidiText>{view.batch_number}</BidiText>
           </Link>
         </Cell>
         <Cell label={t("admin.export.exactVersion")}>
@@ -443,9 +441,7 @@ function Detail({ view }: { view: ExportDetail }) {
           {view.source_account === null ? (
             t("common.unknown")
           ) : (
-            <span className="font-mono" dir="ltr">
-              {view.source_account}
-            </span>
+            <BidiText>{view.source_account}</BidiText>
           )}
         </Cell>
         <Cell label={t("admin.export.mapping")}>

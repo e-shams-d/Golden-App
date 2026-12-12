@@ -53,8 +53,13 @@ body {
     background: var(--surface);
   }
 
+  /* The frame a table scrolls in. `position: sticky` sticks to the nearest box that scrolls, and
+   * this one does as soon as a table is wider than a tablet, so a frame that only scrolled
+   * sideways kept the headings from ever sticking. Capped at the screen's height instead: a long
+   * list scrolls inside it, and the column headings stay in view over the rows. */
   .admin-table-wrap {
-    overflow-x: auto;
+    max-block-size: calc(100dvh - 6rem);
+    overflow: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--surface);

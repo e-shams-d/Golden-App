@@ -6,6 +6,8 @@ import { StateView, kindForApplicationState } from "@gold/ui";
 import { useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listRoles, type Role } from "../../src/admin-users";
 
 /**
@@ -57,22 +59,14 @@ export default function RolesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-card border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("roles.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">{t("roles.description")}</p>
-        <p className="mt-5 rounded-card border border-accent bg-accent-subtle p-4 leading-7">
-          {t("roles.readOnlyNotice")}
-        </p>
-      </section>
+      <PageHeader crumbs={[]} description={t("roles.description")} title={t("roles.title")} />
+      <p className="rounded-card border border-accent bg-accent-subtle p-4 leading-7">
+        {t("roles.readOnlyNotice")}
+      </p>
 
       {phase.kind === "loading" ? (
         <div className="mt-6">
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <TableSkeleton label={t("state.loading.title")} />
         </div>
       ) : null}
 
@@ -111,7 +105,7 @@ export default function RolesPage() {
               {/* The codes themselves, in a scrolling region. An operator being shown why a
                   navigation item is missing needs to see the code, and a truncated list
                   would send them to the database to finish the sentence. */}
-              <div className="mt-3 max-h-40 overflow-y-auto rounded-control border border-default bg-subtle p-3">
+              <div className="mt-3 max-h-40 overflow-y-auto rounded-card border border-default bg-subtle p-3">
                 <ul className="grid gap-1 text-sm" dir="ltr">
                   {[...role.permission_codes].sort().map((code) => (
                     <li key={code}>{code}</li>

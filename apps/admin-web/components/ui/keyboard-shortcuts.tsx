@@ -17,25 +17,41 @@ import { AdminDialog } from "./admin-dialog";
  *
  * Ignored while a person is typing in a field, while a modifier is held (so the browser's and the
  * screen reader's own shortcuts keep working), and while a dialog is open.
+ *
+ * **Keys are matched by where they are, not only by what they type.** Staff here type Persian, and
+ * with the Persian layout active the key printed G types «گ», H types «ا» and `?` types «؟». So a
+ * letter matches either its character or its physical key (`KeyboardEvent.code`), the way the
+ * keycaps in Iran carry both alphabets. A checkbox or a radio with focus is not typing: the
+ * selection checkboxes in a table keep the shortcuts working.
  */
 const SECTIONS = [
-  { key: "h", href: "/", label: "admin.nav.dashboard" },
-  { key: "r", href: "/requests", label: "admin.nav.requests" },
-  { key: "b", href: "/batches", label: "admin.nav.batches" },
-  { key: "t", href: "/traders", label: "admin.nav.traders" },
-  { key: "o", href: "/gold-orders", label: "gold.nav" },
-  { key: "n", href: "/notifications", label: "notifications.nav" },
+  { key: "h", code: "KeyH", href: "/", label: "admin.nav.dashboard" },
+  { key: "r", code: "KeyR", href: "/requests", label: "admin.nav.requests" },
+  { key: "b", code: "KeyB", href: "/batches", label: "admin.nav.batches" },
+  { key: "t", code: "KeyT", href: "/traders", label: "admin.nav.traders" },
+  { key: "o", code: "KeyO", href: "/gold-orders", label: "gold.nav" },
+  { key: "n", code: "KeyN", href: "/notifications", label: "notifications.nav" },
 ] as const;
+
+/** Input types that take no text, so a key pressed on them is not somebody typing. */
+const NOT_TEXT = new Set(["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"]);
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLInputElement) return !NOT_TEXT.has(target.type);
   return (
     target.isContentEditable ||
-    target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
     target instanceof HTMLSelectElement
   );
 }
+
+const isSlash = (event: KeyboardEvent) =>
+  event.key === "/" || (event.code === "Slash" && !event.shiftKey);
+const isQuestion = (event: KeyboardEvent) =>
+  event.key === "?" || event.key === "؟" || (event.code === "Slash" && event.shiftKey);
+const isG = (event: KeyboardEvent) =>
+  event.key === "g" || event.key === "G" || event.key === "گ" || event.code === "KeyG";
 
 export function KeyboardShortcuts() {
   const router = useRouter();
@@ -45,13 +61,16 @@ export function KeyboardShortcuts() {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.isComposing || event.repeat) return;
       if (isTyping(event.target)) return;
       if (document.querySelector("dialog[open]") !== null) return;
 
       if (pendingG.current !== null) {
         window.clearTimeout(pendingG.current);
         pendingG.current = null;
-        const section = SECTIONS.find((candidate) => candidate.key === event.key.toLowerCase());
+        const section = SECTIONS.find(
+          (candidate) => candidate.key === event.key.toLowerCase() || candidate.code === event.code,
+        );
         if (section) {
           event.preventDefault();
           router.push(section.href);
@@ -59,7 +78,7 @@ export function KeyboardShortcuts() {
         return;
       }
 
-      if (event.key === "/") {
+      if (isSlash(event)) {
         const search = document.querySelector<HTMLInputElement>("[data-page-search]");
         if (search) {
           event.preventDefault();
@@ -68,12 +87,12 @@ export function KeyboardShortcuts() {
         }
         return;
       }
-      if (event.key === "?") {
+      if (isQuestion(event)) {
         event.preventDefault();
         setHelpOpen(true);
         return;
       }
-      if (event.key === "g" || event.key === "G" || event.key === "گ") {
+      if (isG(event)) {
         pendingG.current = window.setTimeout(() => {
           pendingG.current = null;
         }, 1200);

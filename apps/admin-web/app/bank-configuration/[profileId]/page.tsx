@@ -1,13 +1,14 @@
 "use client";
 
 import { stateForError } from "@gold/api-client";
-import { errorMessage, t } from "@gold/localization";
+import { errorMessage, t, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView, kindForApplicationState } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   activateBankProfileVersion,
   readBankProfile,
@@ -104,23 +105,13 @@ export default function BankProfilePage() {
   return (
     <AdminShell>
       <section aria-labelledby="bank-profile-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="bank-profile-heading">
-            {t("bank.profileTitle")}
-          </h1>
-          <Link className="rounded-control border border-default px-3 py-1 text-sm" href="/bank-configuration">
-            {t("bank.backToList")}
-          </Link>
-        </div>
+        <PageHeader
+          crumbs={[{ href: "/bank-configuration", label: t("bank.nav") }]}
+          title={t("bank.profileTitle")}
+          titleId="bank-profile-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "state" ? (
           <StateView
@@ -134,7 +125,7 @@ export default function BankProfilePage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -192,7 +183,7 @@ export default function BankProfilePage() {
                   <tbody>
                     {phase.profile.versions.map((version) => (
                       <tr data-status={version.status} key={version.id}>
-                        <td>{version.version_number}</td>
+                        <td>{toPersianDigits(version.version_number)}</td>
                         <td>
                           <BidiText>{version.status}</BidiText>
                         </td>

@@ -2,8 +2,8 @@
 
 import { stateForError } from "@gold/api-client";
 import { t, toPersianDigits } from "@gold/localization";
-import { StateView, kindForApplicationState } from "@gold/ui";
-import { useCallback, useEffect, useState } from "react";
+import { BidiText, StateView, kindForApplicationState } from "@gold/ui";
+import { useCallback, useEffect, useId, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
 import {
@@ -12,7 +12,6 @@ import {
   DialogSummary,
   SummaryRow,
 } from "../../components/ui/admin-dialog";
-import { CopyButton } from "../../components/ui/copy-button";
 import { PageHeader } from "../../components/ui/page-header";
 import { PasswordInput } from "../../components/ui/password-input";
 import { SearchField, matchesQuery } from "../../components/ui/search-field";
@@ -79,15 +78,13 @@ export default function AdminUsersPage() {
   const [draft, setDraft] = useState(NEW_ACCOUNT);
   const [busyId, setBusyId] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
-  // The temporary password a reset just issued, kept only so it can be copied once. Cleared by
-  // the next action, as the notice that shows it is.
-  const [issued, setIssued] = useState<string | undefined>(undefined);
   // The suspension or reset waiting for its confirmation. Reactivation needs none: it restores
   // access rather than removing it, and it is one click to undo.
   const [pending, setPending] = useState<
     { readonly account: AdminUser; readonly action: "suspend" | "reset" } | undefined
   >(undefined);
   const [query, setQuery] = useState("");
+  const newPasswordId = useId();
 
   /** Every failure goes through the one mapping, with the server's message kept beside it. */
   const failed = (error: unknown): Phase => {
@@ -146,7 +143,6 @@ export default function AdminUsersPage() {
   async function changeState(account: AdminUser, action: "suspend" | "reactivate") {
     setBusyId(account.id);
     setNotice(undefined);
-    setIssued(undefined);
     try {
       // Re-read, so the precondition is one request old rather than one page old.
       const { ifMatch } = await readAdminUser(account.id);
@@ -168,7 +164,6 @@ export default function AdminUsersPage() {
     const temporary = `Reset-${globalThis.crypto.randomUUID().slice(0, 12)}`;
     setBusyId(account.id);
     setNotice(undefined);
-    setIssued(undefined);
     try {
       const { ifMatch } = await readAdminUser(account.id);
       await resetAdminUserPassword(
@@ -178,7 +173,6 @@ export default function AdminUsersPage() {
         t("adminUsers.defaultResetReason"),
       );
       setNotice(t("adminUsers.resetDone").replace("{password}", temporary));
-      setIssued(temporary);
       await refresh();
     } catch (error) {
       setPhase(failed(error));
@@ -233,15 +227,15 @@ export default function AdminUsersPage() {
       {phase.kind === "ready" ? (
         <>
           {notice ? (
-            <div
-              className="mb-6 flex flex-wrap items-center gap-3 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
+            // The temporary password a reset issued is in this notice, to be read out, and has no
+            // copy button on purpose: on a shared machine a clipboard outlives the page, which
+            // is the same reason the recovery queue shows its passwords without one.
+            <p
+              className="mb-6 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
               role="status"
             >
-              <p className="min-w-0 flex-1">{notice}</p>
-              {issued !== undefined ? (
-                <CopyButton label={t("adminUsers.password")} value={issued} />
-              ) : null}
-            </div>
+              {notice}
+            </p>
           ) : null}
 
           <section aria-labelledby="accounts-heading">
@@ -289,14 +283,10 @@ export default function AdminUsersPage() {
                       <tr key={account.id}>
                         <td className="font-bold">{account.full_name}</td>
                         <td>
-                          <span className="font-mono" dir="ltr">
-                            {account.username}
-                          </span>
+                          <BidiText>{account.username}</BidiText>
                         </td>
                         <td>
-                          <span className="font-mono text-xs" dir="ltr">
-                            {account.role_codes.join(", ")}
-                          </span>
+                          <BidiText className="text-xs">{account.role_codes.join(", ")}</BidiText>
                         </td>
                         <td>
                           {/* The word carries the state; the border only frames it. */}
@@ -375,14 +365,10 @@ export default function AdminUsersPage() {
                 <DialogSummary>
                   <SummaryRow label={t("adminUi.account")}>{pending.account.full_name}</SummaryRow>
                   <SummaryRow label={t("adminUi.username")}>
-                    <span className="font-mono" dir="ltr">
-                      {pending.account.username}
-                    </span>
+                    <BidiText>{pending.account.username}</BidiText>
                   </SummaryRow>
                   <SummaryRow label={t("adminUi.roles")}>
-                    <span className="font-mono" dir="ltr">
-                      {pending.account.role_codes.join(", ")}
-                    </span>
+                    <BidiText>{pending.account.role_codes.join(", ")}</BidiText>
                   </SummaryRow>
                   <SummaryRow label={t("trader.request.status")}>
                     {statusLabel(pending.account.status)}
@@ -433,17 +419,21 @@ export default function AdminUsersPage() {
                   value={draft.fullName}
                 />
               </label>
-              <label className="grid gap-2 font-bold">
-                {t("adminUsers.password")}
+              {/* Labelled by `htmlFor`, not by wrapping: a wrapping label would also take in the
+                  show/hide button's words, and the field's name would end in «نمایش گذرواژه». */}
+              <div className="grid gap-2">
+                <label className="font-bold" htmlFor={newPasswordId}>
+                  {t("adminUsers.password")}
+                </label>
                 <PasswordInput
                   autoComplete="new-password"
-                  className="font-normal"
+                  id={newPasswordId}
                   name="password"
                   onChange={(event) => setDraft({ ...draft, password: event.target.value })}
                   required
                   value={draft.password}
                 />
-              </label>
+              </div>
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.role")}
                 <select

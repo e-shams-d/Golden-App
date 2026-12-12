@@ -125,7 +125,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
       <p className="text-sm text-muted">{t("candidate.advisory")}</p>
 
       {notice !== null ? (
-        <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+        <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
           {notice}
         </p>
       ) : null}
@@ -160,7 +160,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
           ) : (
             <ul className="space-y-2" data-testid="candidate-list">
               {phase.candidates.map((candidate) => (
-                <li className="rounded-control border border-default p-3 text-sm" key={candidate.id}>
+                <li className="rounded-card border border-default p-3 text-sm" key={candidate.id}>
                   <p>
                     <span className="font-medium">{t("candidate.attempt")}: </span>
                     <BidiText>{candidate.payment_attempt_id}</BidiText>
@@ -228,7 +228,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             </ul>
           )}
 
-          <section aria-labelledby={`propose-${segment.id}`} className="space-y-3 rounded-control border border-default p-3">
+          <section aria-labelledby={`propose-${segment.id}`} className="space-y-3 rounded-card border border-default p-3">
             <h4 className="font-bold" id={`propose-${segment.id}`}>
               {t("candidate.propose")}
             </h4>

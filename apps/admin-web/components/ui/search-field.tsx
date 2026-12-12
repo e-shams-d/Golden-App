@@ -7,8 +7,9 @@ import { normalizeDigits, t } from "@gold/localization";
  * (`KeyboardShortcuts`), and Escape inside it clears it.
  *
  * It filters the rows already on screen and sends nothing: the lists it sits on are returned whole
- * by the server, so narrowing them locally is exact and costs no request. Persian digits typed on a
- * Persian keyboard are folded, so «۰۹۱۲» finds a phone number stored as `0912`.
+ * by the server, so narrowing them locally is exact and costs no request. What a Persian search
+ * should not tell apart is folded on both sides (`fold`), so «۰۹۱۲» finds a phone number stored as
+ * `0912` and «علي» typed on an Arabic layout finds «علی».
  */
 export function SearchField({
   label,
@@ -34,25 +35,41 @@ export function SearchField({
           type="search"
           value={value}
         />
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute end-2 rounded-control border border-default bg-subtle px-1.5 font-mono text-xs text-muted"
-          title={t("adminUi.shortcutSearch")}
-        >
-          /
-        </kbd>
+        {/* Hidden once something is typed: the browser's own clear button takes that corner. */}
+        {value === "" ? (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute end-2 rounded-control border border-default bg-subtle px-1.5 font-mono text-xs text-muted"
+            title={t("adminUi.shortcutSearch")}
+          >
+            /
+          </kbd>
+        ) : null}
       </span>
     </label>
   );
 }
 
+/**
+ * What a search should not tell apart: Persian and Arabic-Indic digits (`normalizeDigits`), the
+ * Arabic yeh and kaf an Arabic keyboard layout types for «ی» and «ک», the zero-width non-joiner
+ * («درخواست‌ها» and «درخواستها» are one word), and letter case.
+ */
+export function fold(text: string): string {
+  return normalizeDigits(text)
+    .replace(/[\u064A\u0649]/gu, "\u06CC")
+    .replace(/\u0643/gu, "\u06A9")
+    .replace(/\u200C/gu, "")
+    .toLowerCase();
+}
+
 /** Whether a row matches a query: every word must appear in one of the row's fields. */
 export function matchesQuery(query: string, fields: readonly (string | null | undefined)[]): boolean {
-  const words = normalizeDigits(query).trim().toLowerCase().split(/\s+/u).filter(Boolean);
+  const words = fold(query).trim().split(/\s+/u).filter(Boolean);
   if (words.length === 0) return true;
   const haystack = fields
     .filter((field): field is string => typeof field === "string")
-    .map((field) => normalizeDigits(field).toLowerCase())
+    .map(fold)
     .join(" ");
   return words.every((word) => haystack.includes(word));
 }

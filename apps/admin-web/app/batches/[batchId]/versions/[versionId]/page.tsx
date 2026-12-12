@@ -1,7 +1,7 @@
 "use client";
 
 import { errorMessage, t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 
@@ -343,7 +343,7 @@ function DecisionSummary({ view }: { view: ApprovalView }) {
   return (
     <DialogSummary testId="decision-summary">
       <SummaryRow label={t("admin.approval.batchReference")}>
-        <span dir="ltr">{view.batch.batch_number}</span> ·{" "}
+        <BidiText>{view.batch.batch_number}</BidiText> ·{" "}
         {t("admin.approval.exactVersion")} {toPersianDigits(String(view.version.version_number))}
       </SummaryRow>
       <SummaryRow label={t("admin.approval.rowCount")}>
@@ -357,12 +357,14 @@ function DecisionSummary({ view }: { view: ApprovalView }) {
       </SummaryRow>
       <SummaryRow label={t("admin.approval.bank")}>
         {view.bank ?? t("common.unknown")} ·{" "}
-        <span className="font-mono" dir="ltr">
-          {view.source_account ?? t("common.unknown")}
-        </span>
+        {view.source_account === null ? (
+          t("common.unknown")
+        ) : (
+          <BidiText>{view.source_account}</BidiText>
+        )}
       </SummaryRow>
       <SummaryRow label={t("admin.approval.fingerprint")}>
-        <code dir="ltr">{fingerprint(view.version.content_hash)}</code>
+        <BidiText>{fingerprint(view.version.content_hash)}</BidiText>
       </SummaryRow>
     </DialogSummary>
   );
@@ -410,7 +412,7 @@ function Detail({ view }: { view: ApprovalView }) {
       <dl className="admin-surface mt-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3 xl:grid-cols-4">
         <Cell label={t("admin.approval.batchReference")}>
           <span className="inline-flex items-center gap-2">
-            <span dir="ltr">{view.batch.batch_number}</span>
+            <BidiText>{view.batch.batch_number}</BidiText>
             <CopyButton label={t("admin.approval.batchReference")} value={view.batch.batch_number} />
           </span>
         </Cell>
@@ -451,9 +453,7 @@ function Detail({ view }: { view: ApprovalView }) {
           {view.source_account === null ? (
             t("common.unknown")
           ) : (
-            <span className="font-mono" dir="ltr">
-              {view.source_account}
-            </span>
+            <BidiText>{view.source_account}</BidiText>
           )}
         </Cell>
         <Cell label={t("admin.approval.preparedBy")}>

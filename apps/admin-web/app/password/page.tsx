@@ -2,9 +2,11 @@
 
 import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { PasswordInput } from "../../components/ui/password-input";
 import { changeOwnPassword } from "../../src/password";
 
 /**
@@ -33,6 +35,9 @@ export default function AdminPasswordPage() {
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const currentId = useId();
+  const nextId = useId();
+  const againId = useId();
 
   const submit = async () => {
     setNotice(null);
@@ -60,10 +65,12 @@ export default function AdminPasswordPage() {
   return (
     <AdminShell>
       <section aria-labelledby="password-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="password-heading">
-          {t("password.title")}
-        </h1>
-        <p className="text-sm">{t("password.explains")}</p>
+        <PageHeader
+          crumbs={[]}
+          description={t("password.explains")}
+          title={t("password.title")}
+          titleId="password-heading"
+        />
 
         {phase.kind === "done" ? (
           <StateView
@@ -81,47 +88,50 @@ export default function AdminPasswordPage() {
             void submit();
           }}
         >
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.current")}</span>
-            <input
+          <div className="flex flex-col gap-1 text-sm">
+            <label className="font-medium" htmlFor={currentId}>
+              {t("password.current")}
+            </label>
+            <PasswordInput
               autoComplete="current-password"
-              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
+              id={currentId}
               onChange={(event) => setCurrent(event.target.value)}
               required
-              type="password"
               value={current}
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.next")}</span>
-            <input
+          <div className="flex flex-col gap-1 text-sm">
+            <label className="font-medium" htmlFor={nextId}>
+              {t("password.next")}
+            </label>
+            <PasswordInput
               autoComplete="new-password"
-              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
+              id={nextId}
               onChange={(event) => setNext(event.target.value)}
               required
-              type="password"
               value={next}
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t("password.again")}</span>
-            <input
+          <div className="flex flex-col gap-1 text-sm">
+            <label className="font-medium" htmlFor={againId}>
+              {t("password.again")}
+            </label>
+            <PasswordInput
               autoComplete="new-password"
-              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
+              id={againId}
               onChange={(event) => setAgain(event.target.value)}
               required
-              type="password"
               value={again}
             />
-          </label>
+          </div>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+            <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
               {notice}
             </p>
           ) : null}

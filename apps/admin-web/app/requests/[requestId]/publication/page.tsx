@@ -2,11 +2,12 @@
 
 import { errorMessage, t } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../../components/admin-shell";
+import { PageHeader } from "../../../../components/ui/page-header";
+import { PageSkeleton } from "../../../../components/ui/table-skeleton";
 import { CorrectionDialog } from "../../../../components/correction-dialog";
 import { approverReauthenticate } from "../../../../src/auth";
 import { readRequest } from "../../../../src/payment-requests";
@@ -271,23 +272,16 @@ export default function AdminPublicationPage() {
   return (
     <AdminShell>
       <section aria-labelledby="publication-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-xl font-semibold" id="publication-heading">
-            {t("publication.title")}
-          </h1>
-          <Link className="rounded-control border border-default px-3 py-1 text-sm" href={`/requests/${requestId}`}>
-            {t("result.backToRequest")}
-          </Link>
-        </div>
+        <PageHeader
+          crumbs={[
+            { href: "/requests", label: t("admin.nav.requests") },
+            { href: `/requests/${requestId}`, label: t("admin.request.title") },
+          ]}
+          title={t("publication.title")}
+          titleId="publication-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -301,7 +295,7 @@ export default function AdminPublicationPage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -321,7 +315,7 @@ export default function AdminPublicationPage() {
             </button>
 
             {preview !== null ? (
-              <div className="space-y-3 rounded-control border border-default p-4">
+              <div className="space-y-3 rounded-card border border-default p-4">
                 <dl className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <dt className="text-sm font-medium">{t("publication.nextVersion")}</dt>
@@ -340,7 +334,7 @@ export default function AdminPublicationPage() {
                 {/* The redacted payload exactly as the trader will see it, rendered rather than
                     summarised: §16.7's whole purpose is that somebody reads it before it becomes
                     immutable, and a summary is a second opinion about its contents. */}
-                <pre className="overflow-x-auto rounded-control bg-black/5 p-3 text-xs" dir="ltr">
+                <pre className="overflow-x-auto rounded-card bg-black/5 p-3 text-xs" dir="ltr">
                   {JSON.stringify(preview.summary_payload, null, 2)}
                 </pre>
 

@@ -6,7 +6,7 @@ import {
   toGroupedPersianDigits,
   toPersianDigits,
 } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -15,6 +15,7 @@ import { AdminShell } from "../../../components/admin-shell";
 import { CopyButton } from "../../../components/ui/copy-button";
 import { IbanText } from "../../../components/ui/iban-text";
 import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   listRevisions,
   markEligible,
@@ -164,15 +165,20 @@ export default function AdminRequestPage() {
     [internalNote, messageToTrader, reasonCode, refresh, requestId, reviewNote],
   );
 
+  // The header comes first in every state, so the way back to the list is there while the
+  // request loads and when it cannot be shown.
+  const header = (
+    <PageHeader
+      crumbs={[{ href: "/requests", label: t("admin.nav.requests") }]}
+      title={t("admin.request.title")}
+    />
+  );
+
   if (phase.kind === "loading") {
     return (
       <AdminShell>
-        <StateView
-          headingLevel={1}
-          description={t("admin.request.loading")}
-          kind="loading"
-          title={t("admin.request.loading")}
-        />
+        {header}
+        <PageSkeleton label={t("admin.request.loading")} />
       </AdminShell>
     );
   }
@@ -180,8 +186,9 @@ export default function AdminRequestPage() {
   if (phase.kind === "forbidden") {
     return (
       <AdminShell>
+        {header}
         <StateView
-          headingLevel={1}
+          headingLevel={2}
           description={t("admin.requests.forbidden")}
           kind="forbidden"
           title={t("admin.requests.forbiddenTitle")}
@@ -193,8 +200,9 @@ export default function AdminRequestPage() {
   if (phase.kind === "failed") {
     return (
       <AdminShell>
+        {header}
         <StateView
-          headingLevel={1}
+          headingLevel={2}
           description={t("admin.request.failed")}
           kind="error"
           title={t("admin.request.failedTitle")}
@@ -211,10 +219,8 @@ export default function AdminRequestPage() {
         crumbs={[{ href: "/requests", label: t("admin.nav.requests") }]}
         meta={
           <>
-            <span className="font-mono font-bold" dir="ltr">
-              {request.request_number}
-            </span>
-            <CopyButton label={t("admin.request.title")} value={request.request_number} />
+            <BidiText className="font-bold">{request.request_number}</BidiText>
+            <CopyButton label={t("adminUi.requestNumber")} value={request.request_number} />
             <span className="text-muted">·</span>
             <span className="text-muted">{t("trader.request.status")}:</span>
             <span className="font-bold">{paymentRequestStatusLabel(request.status)}</span>

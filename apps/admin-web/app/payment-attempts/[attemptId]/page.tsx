@@ -1,11 +1,14 @@
 "use client";
 
-import { normalizeDigits, t, tehranWallClockToInstant } from "@gold/localization";
+import { normalizeDigits, t, tehranWallClockToInstant, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
+import { CopyButton } from "../../../components/ui/copy-button";
 import {
   confirmEvidenceLink,
   confirmFailed,
@@ -145,18 +148,25 @@ export default function AdminAttemptPage() {
   return (
     <AdminShell>
       <section aria-labelledby="attempt-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="attempt-heading">
-          {t("attempt.title")}
-        </h1>
+        {/* An attempt belongs to one payment request; once it has been read the trail leads back
+            to that request, which is where an accountant came from. */}
+        <PageHeader
+          crumbs={[
+            { href: "/requests", label: t("admin.nav.requests") },
+            ...(phase.kind === "ready"
+              ? [
+                  {
+                    href: `/requests/${phase.attempt.payment_request_id}`,
+                    label: t("admin.request.title"),
+                  },
+                ]
+              : []),
+          ]}
+          title={t("attempt.title")}
+          titleId="attempt-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -169,10 +179,10 @@ export default function AdminAttemptPage() {
 
         {phase.kind === "ready" ? (
           <>
-            <dl className="grid gap-3 sm:grid-cols-2">
+            <dl className="admin-surface grid gap-4 p-5 sm:grid-cols-2">
               <div>
                 <dt className="text-sm font-medium">{t("attempt.number")}</dt>
-                <dd>{phase.attempt.attempt_number}</dd>
+                <dd>{toPersianDigits(String(phase.attempt.attempt_number))}</dd>
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("attempt.status")}</dt>
@@ -198,8 +208,12 @@ export default function AdminAttemptPage() {
               {phase.attempt.bank_tracking_number !== null ? (
                 <div>
                   <dt className="text-sm font-medium">{t("attempt.tracking")}</dt>
-                  <dd>
+                  <dd className="flex flex-wrap items-center gap-2">
                     <BidiText>{phase.attempt.bank_tracking_number}</BidiText>
+                    <CopyButton
+                      label={t("attempt.tracking")}
+                      value={phase.attempt.bank_tracking_number}
+                    />
                   </dd>
                 </div>
               ) : null}
@@ -214,7 +228,7 @@ export default function AdminAttemptPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -275,7 +289,7 @@ export default function AdminAttemptPage() {
 
             {form === "paid" ? (
               <form
-                className="space-y-3 rounded-control border border-default p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   // The bank's clock is Tehran's, whatever zone this browser is in. Sent as
@@ -360,7 +374,7 @@ export default function AdminAttemptPage() {
 
             {form === "failed" ? (
               <form
-                className="space-y-3 rounded-control border border-default p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -404,7 +418,7 @@ export default function AdminAttemptPage() {
 
             {form === "retry-required" ? (
               <form
-                className="space-y-3 rounded-control border border-default p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() => markRetryRequired(attemptId, phase.ifMatch, reason));
@@ -430,7 +444,7 @@ export default function AdminAttemptPage() {
 
             {form === "retry" ? (
               <form
-                className="space-y-3 rounded-control border border-default p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(() =>
@@ -513,7 +527,7 @@ export default function AdminAttemptPage() {
               ) : (
                 <ul className="space-y-2" data-testid="attempt-evidence-list">
                   {links.map((link) => (
-                    <li className="rounded-control border border-default p-3 text-sm" data-status={link.status} key={link.id}>
+                    <li className="rounded-card border border-default p-3 text-sm" data-status={link.status} key={link.id}>
                       <BidiText>
                         <span className="break-all font-mono text-xs">
                           {link.receipt_segment_id}
@@ -561,7 +575,7 @@ export default function AdminAttemptPage() {
                 </ul>
               )}
 
-              <div className="space-y-3 rounded-control border border-default p-4">
+              <div className="space-y-3 rounded-card border border-default p-4">
                 <p className="text-sm text-muted">{t("attempt.evidenceHint")}</p>
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("attempt.evidenceSegment")}</span>

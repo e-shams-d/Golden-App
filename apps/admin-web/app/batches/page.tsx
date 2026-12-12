@@ -1,7 +1,7 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { Instant, StateView } from "@gold/ui";
+import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -137,7 +137,7 @@ export default function AdminBatchesPage() {
                 <li className="admin-surface p-5" key={row.version_id ?? row.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <h2 className="text-lg font-black">
-                      {row.batch_number}
+                      <BidiText>{row.batch_number}</BidiText>
                       {/* §13.2's first sentence. The version is never implied by the batch. */}
                       <span className="mx-2 text-muted">·</span>
                       <span data-testid="version-number">
@@ -169,9 +169,7 @@ export default function AdminBatchesPage() {
                       {row.source_account === null ? (
                         t("common.unknown")
                       ) : (
-                        <span className="font-mono" dir="ltr">
-                          {row.source_account}
-                        </span>
+                        <BidiText>{row.source_account}</BidiText>
                       )}
                     </Cell>
                     <Cell label={t("admin.batches.mappingVersion")}>

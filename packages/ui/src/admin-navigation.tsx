@@ -34,7 +34,7 @@ export function AdminNavigation({
   return (
     <nav
       aria-label={navigationLabel}
-      className="border-b border-default bg-panel px-4 py-3 lg:min-h-[calc(100dvh-4.5rem)] lg:border-b-0 lg:border-l lg:p-4"
+      className="border-b border-default bg-panel px-4 py-3 lg:min-h-[calc(100dvh-4.5rem)] lg:border-b-0 lg:border-e lg:p-4"
     >
       <button
         aria-controls="admin-navigation-list"

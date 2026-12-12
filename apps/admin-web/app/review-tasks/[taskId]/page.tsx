@@ -6,6 +6,8 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import { listAdminUsers, type AdminUser } from "../../../src/admin-users";
 import {
   assignTask,
@@ -110,18 +112,9 @@ export default function AdminReviewTaskPage() {
   return (
     <AdminShell>
       <section aria-labelledby="task-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="task-heading">
-          {t("task.title")}
-        </h1>
+        <PageHeader crumbs={[]} title={t("task.title")} titleId="task-heading" />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -186,7 +179,7 @@ export default function AdminReviewTaskPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -197,7 +190,7 @@ export default function AdminReviewTaskPage() {
               <>
                 <form
                   aria-labelledby="assign-heading"
-                  className="space-y-2 rounded-control border border-default p-4"
+                  className="space-y-2 rounded-card border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() => assignTask(taskId, phase.ifMatch, assignee));
@@ -241,7 +234,7 @@ export default function AdminReviewTaskPage() {
 
                 <form
                   aria-labelledby="resolve-heading"
-                  className="space-y-2 rounded-control border border-default p-4"
+                  className="space-y-2 rounded-card border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() =>
@@ -293,7 +286,7 @@ export default function AdminReviewTaskPage() {
 
                 <form
                   aria-labelledby="cancel-heading"
-                  className="space-y-2 rounded-control border border-default p-4"
+                  className="space-y-2 rounded-card border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() => cancelTask(taskId, phase.ifMatch, cancelReason));

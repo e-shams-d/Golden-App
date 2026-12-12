@@ -1,6 +1,7 @@
 "use client";
 
 import { errorMessage, t, toPersianDigits } from "@gold/localization";
+import { BidiText } from "@gold/ui";
 import { useState } from "react";
 
 import { AdminDialog } from "./ui/admin-dialog";
@@ -106,12 +107,14 @@ export function MarkSentDialog({
         className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-card border border-default bg-subtle p-4 sm:grid-cols-2"
         data-testid="mark-sent-summary"
       >
-        <Row label={t("admin.export.reference")}>{view.export_number}</Row>
+        <Row label={t("admin.export.reference")}>
+          <BidiText>{view.export_number}</BidiText>
+        </Row>
         <Row label={t("admin.export.fileName")}>
-          <span dir="ltr">{view.file_name}</span>
+          <BidiText className="break-all">{view.file_name}</BidiText>
         </Row>
         <Row label={t("admin.export.batchAndVersion")}>
-          {view.batch_number} — {toPersianDigits(String(view.version_number))}
+          <BidiText>{view.batch_number}</BidiText> — {toPersianDigits(String(view.version_number))}
         </Row>
         <Row label={t("admin.export.checksumAndIntegrity")}>
           <code dir="ltr" title={view.file_sha256_hash}>
@@ -129,7 +132,12 @@ export function MarkSentDialog({
           </span>
         </Row>
         <Row label={t("admin.export.bankAndSourceAccount")}>
-          {view.bank ?? t("common.unknown")} — {view.source_account ?? t("common.unknown")}
+          {view.bank ?? t("common.unknown")} —{" "}
+          {view.source_account === null ? (
+            t("common.unknown")
+          ) : (
+            <BidiText>{view.source_account}</BidiText>
+          )}
         </Row>
         {/* The remaining three — channel, sent time and note — are the ones being *supplied*, so
             they appear as the controls below rather than as read-only rows. §14.7 lists them among
@@ -183,7 +191,7 @@ export function MarkSentDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-control border border-danger bg-danger-subtle p-3"
+          className="mt-4 rounded-card border border-danger bg-danger-subtle p-3"
           data-testid="mark-sent-error"
           role="alert"
         >

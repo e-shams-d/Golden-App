@@ -1419,10 +1419,9 @@ export const faMessages = {
   // Admin console UI, phase 2 of the UX work: shared controls (copy, dialogs, search,
   // shortcuts, breadcrumbs). Kept apart from `common.*` because the trader's copy button
   // (PR 219) brings its own `common.copy*` keys and the two land independently.
-  "adminUi.copy": "کپی",
-  "adminUi.copied": "کپی شد",
   "adminUi.copyFailed": "کپی نشد؛ متن را انتخاب و دستی کپی کنید",
   "adminUi.copySelected": "کپی شماره‌های انتخاب‌شده",
+  "adminUi.requestNumber": "شماره درخواست",
   "adminUi.selectedCount": "{count} مورد انتخاب شده",
   "adminUi.selectRow": "انتخاب {reference}",
   "adminUi.selectAll": "انتخاب همهٔ ردیف‌های این صفحه",

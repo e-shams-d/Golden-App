@@ -73,7 +73,8 @@ export function QueueTable({
   onFirstPage,
 }: QueueTableProps) {
   const ids = rows.map((row) => row.id);
-  const selection = useRowSelection(ids);
+  // New rows from the server (another page, sort or filter) clear the selection.
+  const selection = useRowSelection(ids, ids.join(" "));
   const selectedReferences = rows
     .filter((row) => selection.selected.has(row.id))
     .map((row) => row.reference);
@@ -161,7 +162,7 @@ export function QueueTable({
         <div className="admin-table-wrap">
           <table className="admin-table">
             <caption className="sr-only">
-              {t("queues.showing").replace("{count}", String(rows.length))}
+              {t("queues.showing").replace("{count}", toPersianDigits(rows.length))}
             </caption>
             <thead>
               <tr>

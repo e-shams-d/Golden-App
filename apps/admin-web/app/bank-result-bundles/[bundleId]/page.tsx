@@ -5,6 +5,8 @@ import { StateView } from "@gold/ui";
 import { use, useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import { BundleBatchLink } from "../../../components/bundle-batch-link";
 import { PagePreview } from "../../../components/page-preview";
 import { SegmentCandidates } from "../../../components/segment-candidates";
@@ -153,17 +155,14 @@ export default function BankResultBundlePage({
 
   return (
     <AdminShell>
-      <section className="rounded-card border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.workspace.title")}</h1>
+      <PageHeader
+        crumbs={[{ href: "/bank-result-bundles", label: t("admin.nav.bankResults") }]}
+        title={t("admin.workspace.title")}
+      />
+      {/* Framed once loaded; while loading the skeleton is its own frame. */}
+      <section className={phase.kind === "loading" ? "" : "admin-surface p-6"}>
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("admin.workspace.loading")}
-            headingLevel={2}
-            kind="loading"
-            title={t("admin.workspace.loading")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("admin.workspace.loading")} /> : null}
 
         {phase.kind === "forbidden" ? (
           <StateView

@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import { Icon } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -48,7 +48,7 @@ export function NotificationBell() {
       aria-label={
         unread === null
           ? t("notifications.nav")
-          : `${t("notifications.nav")} — ${t("notifications.unreadCount")}: ${unread}`
+          : `${t("notifications.nav")} — ${t("notifications.unreadCount")}: ${toPersianDigits(unread)}`
       }
       className="flex items-center gap-1"
       href="/notifications"
@@ -62,7 +62,7 @@ export function NotificationBell() {
           aria-hidden="true"
           className="rounded-full bg-highlight px-2 text-xs font-bold"
         >
-          {unread}
+          {toPersianDigits(unread)}
         </span>
       ) : null}
     </Link>

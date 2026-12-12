@@ -107,7 +107,7 @@ export function QueueIndexPanel() {
             {/* The count is repeated in words for a screen reader, because a bare numeral in a
                 card says nothing about what it counts. */}
             <p className="sr-only">
-              {t("admin.queueWaiting").replace("{count}", String(listing.waiting))}
+              {t("admin.queueWaiting").replace("{count}", toPersianDigits(listing.waiting))}
             </p>
             <Link
               aria-label={t("adminUi.openQueue").replace("{queue}", queueLabel(listing.name))}

@@ -1,12 +1,14 @@
 "use client";
 
 import { stateForError } from "@gold/api-client";
-import { errorMessage, t } from "@gold/localization";
+import { errorMessage, t, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView, kindForApplicationState } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listBankAccounts, listBankProfiles, readBankProfile } from "../../src/bank-configuration";
 import {
   createBankStatement,
@@ -119,17 +121,10 @@ export default function BankStatementsPage() {
   return (
     <AdminShell>
       <section aria-labelledby="statements-heading" className="space-y-6">
-        <h1 className="text-xl font-semibold" id="statements-heading">
-          {t("statement.title")}
-        </h1>
+        <PageHeader crumbs={[]} title={t("statement.title")} titleId="statements-heading" />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <TableSkeleton label={t("state.loading.title")} />
         ) : null}
 
         {phase.kind === "state" ? (
@@ -144,7 +139,7 @@ export default function BankStatementsPage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -159,7 +154,7 @@ export default function BankStatementsPage() {
             ) : (
               <ul className="space-y-2" data-testid="statement-list">
                 {phase.statements.map((statement) => (
-                  <li className="rounded-control border border-default p-3 text-sm" key={statement.id}>
+                  <li className="rounded-card border border-default p-3 text-sm" key={statement.id}>
                     <Link
                       className="font-medium underline"
                       href={`/bank-statements/${statement.id}`}
@@ -183,7 +178,7 @@ export default function BankStatementsPage() {
 
             <section
               aria-labelledby="statement-new-heading"
-              className="space-y-3 rounded-control border border-default p-4"
+              className="space-y-3 rounded-card border border-default p-4"
             >
               <h2 className="text-lg font-semibold" id="statement-new-heading">
                 {t("statement.fileNew")}
@@ -240,7 +235,7 @@ export default function BankStatementsPage() {
                       <option value="">{t("statement.chooseVersion")}</option>
                       {phase.versions.map((version) => (
                         <option key={version.id} value={version.id}>
-                          {`${version.version_number} — ${version.status}`}
+                          {`${toPersianDigits(version.version_number)} — ${version.status}`}
                         </option>
                       ))}
                     </select>

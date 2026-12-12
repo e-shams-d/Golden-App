@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from "@gold/localization";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { AdminDialog, DialogActions } from "./ui/admin-dialog";
 import { PasswordInput } from "./ui/password-input";
@@ -60,6 +60,7 @@ export function DecisionDialog({
   const [password, setPassword] = useState("");
   const [reason, setReason] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const passwordId = useId();
 
   // §13.5 requires "explicit confirmation" alongside the recent authentication. A password field
   // alone is a habit; a checkbox somebody has to tick is a decision. `UI-REJECT-001` makes the
@@ -98,20 +99,25 @@ export function DecisionDialog({
         </label>
       ) : null}
 
-      <label className="mt-4 block">
-        {/* The step-up. `12_Security_RBAC_Audit.md:512`: a valid session is not sufficient
-            assurance for this. It proves whoever holds the session was present a moment ago. */}
-        <span className="font-bold">{t("admin.decide.passwordLabel")}</span>
+      {/* The step-up. `12_Security_RBAC_Audit.md:512`: a valid session is not sufficient
+          assurance for this. It proves whoever holds the session was present a moment ago.
+          Labelled by `htmlFor` rather than by wrapping, so the show/hide button's words do not
+          become part of the field's name. */}
+      <div className="mt-4">
+        <label className="block font-bold" htmlFor={passwordId}>
+          {t("admin.decide.passwordLabel")}
+        </label>
         <PasswordInput
           autoComplete="current-password"
           data-autofocus={kind === "approve" ? "" : undefined}
           className="mt-1"
           data-testid="decision-password"
           disabled={busy}
+          id={passwordId}
           onChange={(event) => setPassword(event.target.value)}
           value={password}
         />
-      </label>
+      </div>
 
       <label className="mt-4 flex items-start gap-2">
         <input
@@ -129,7 +135,7 @@ export function DecisionDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-control border border-danger bg-danger-subtle p-3"
+          className="mt-4 rounded-card border border-danger bg-danger-subtle p-3"
           data-testid="decision-error"
           role="alert"
         >

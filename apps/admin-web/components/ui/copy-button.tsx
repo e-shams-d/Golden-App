@@ -9,8 +9,10 @@ import { useEffect, useRef, useState } from "react";
  *
  * Copies `value` exactly as stored (never the grouped display). The result is announced through a
  * polite live region, and a failed copy says so instead of pretending: the trader app's
- * `CopyButton` makes the same promise. A text button rather than an icon because a desktop console
- * has the room, and the word is clearer than a glyph to somebody new to the tool.
+ * `CopyButton` makes the same promise, with the same «کپی» / «کپی شد» words (`common.copy`). A text
+ * button rather than an icon because a desktop console has the room, and the word is clearer than
+ * a glyph to somebody new to the tool. Its accessible name starts with the word on screen in both
+ * states, so a voice-control user can say what they see.
  */
 export function CopyButton({
   value,
@@ -40,30 +42,40 @@ export function CopyButton({
     timer.current = setTimeout(() => setState("idle"), 2000);
   }
 
+  const word = state === "copied" ? t("common.copied") : (visibleLabel ?? t("common.copy"));
+
   return (
     <span className="inline-flex items-center gap-1 align-middle">
       <button
-        aria-label={visibleLabel === undefined ? `${t("adminUi.copy")} ${label}` : undefined}
+        aria-label={visibleLabel === undefined ? `${word} ${label}` : undefined}
         className={`admin-press inline-flex min-h-8 items-center rounded-control border border-default bg-panel px-2 text-xs font-bold transition-colors hover:bg-accent-subtle ${
           state === "copied" ? "text-success" : "text-accent"
         }`}
         onClick={() => void copy()}
         type="button"
       >
-        {state === "copied" ? t("adminUi.copied") : (visibleLabel ?? t("adminUi.copy"))}
+        {word}
       </button>
       <span
         aria-live="polite"
         className={state === "failed" ? "text-xs text-danger" : "sr-only"}
         role="status"
       >
-        {state === "copied" ? t("adminUi.copied") : state === "failed" ? t("adminUi.copyFailed") : ""}
+        {state === "copied" ? t("common.copied") : state === "failed" ? t("adminUi.copyFailed") : ""}
       </span>
     </span>
   );
 }
 
-/** The async Clipboard API where it exists, a hidden textarea where it does not. */
+/**
+ * The async Clipboard API where it exists, a hidden textarea where it does not (a page served over
+ * plain HTTP on the centre's network has no `navigator.clipboard`).
+ *
+ * The textarea has to take focus to be selected, so focus is handed back to whatever held it, the
+ * copy button itself: without that, a keyboard user who copied was left at the top of the page.
+ * The textarea goes inside an open modal when there is one, because everything outside a modal is
+ * inert and cannot be selected.
+ */
 async function writeToClipboard(value: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -73,18 +85,23 @@ async function writeToClipboard(value: string): Promise<boolean> {
   } catch {
     // Fall through to the legacy path: a denied permission is not the end of the road.
   }
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const area = document.createElement("textarea");
   try {
-    const area = document.createElement("textarea");
     area.value = value;
     area.setAttribute("readonly", "");
+    area.setAttribute("aria-hidden", "true");
+    area.tabIndex = -1;
     area.style.position = "fixed";
+    area.style.insetBlockStart = "0";
     area.style.opacity = "0";
-    document.body.append(area);
+    (document.querySelector("dialog[open]") ?? document.body).append(area);
     area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    area.remove();
+    previous?.focus({ preventScroll: true });
   }
 }

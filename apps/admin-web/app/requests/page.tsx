@@ -1,7 +1,7 @@
 "use client";
 
 import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -99,7 +99,11 @@ export default function AdminRequestsPage() {
       ),
     [phase, query],
   );
-  const selection = useRowSelection(shown.map(({ request }) => request.id));
+  // A new status filter is a new set of rows from the server, so it clears the selection.
+  const selection = useRowSelection(
+    shown.map(({ request }) => request.id),
+    status,
+  );
   const selectedNumbers = shown
     .filter(({ request }) => selection.selected.has(request.id))
     .map(({ request }) => request.request_number);
@@ -193,7 +197,7 @@ export default function AdminRequestsPage() {
                           someSelected={selection.selected.size > 0}
                         />
                       </th>
-                      <th scope="col">{t("admin.requests.title")}</th>
+                      <th scope="col">{t("adminUi.requestNumber")}</th>
                       <th scope="col">{t("trader.requests.beneficiary")}</th>
                       <th scope="col">{t("trader.requests.amount")}</th>
                       <th scope="col">{t("trader.request.status")}</th>
@@ -214,11 +218,11 @@ export default function AdminRequestsPage() {
                             parts do not reorder into a different number. */}
                         <td>
                           <span className="inline-flex items-center gap-2">
-                            <Link className="admin-row-link font-mono" dir="ltr" href={`/requests/${request.id}`}>
-                              {request.request_number}
+                            <Link className="admin-row-link" href={`/requests/${request.id}`}>
+                              <BidiText>{request.request_number}</BidiText>
                             </Link>
                             <CopyButton
-                              label={t("admin.requests.title")}
+                              label={t("adminUi.requestNumber")}
                               value={request.request_number}
                             />
                           </span>

@@ -6,6 +6,9 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { CopyButton } from "../../../components/ui/copy-button";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   confirmPayment,
   listMatches,
@@ -117,18 +120,25 @@ export default function AdminIncomingPaymentPage() {
   return (
     <AdminShell>
       <section aria-labelledby="receipt-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="receipt-heading">
-          {t("receipt.reviewTitle")}
-        </h1>
+        {/* The receipt belongs to a gold order, so the trail runs through it once the receipt
+            has been read and says which one. */}
+        <PageHeader
+          crumbs={[
+            { href: "/gold-orders", label: t("gold.nav") },
+            ...(phase.kind === "ready"
+              ? [
+                  {
+                    href: `/gold-orders/${phase.receipt.gold_sale_order_id}`,
+                    label: t("pricing.title"),
+                  },
+                ]
+              : []),
+          ]}
+          title={t("receipt.reviewTitle")}
+          titleId="receipt-heading"
+        />
 
-        {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        ) : null}
+        {phase.kind === "loading" ? <PageSkeleton label={t("state.loading.title")} /> : null}
 
         {phase.kind === "failed" ? (
           <StateView
@@ -175,15 +185,16 @@ export default function AdminIncomingPaymentPage() {
               {phase.receipt.tracking_number !== null ? (
                 <div>
                   <dt className="text-sm font-medium">{t("receipt.tracking")}</dt>
-                  <dd>
+                  <dd className="flex flex-wrap items-center gap-2">
                     <BidiText>{phase.receipt.tracking_number}</BidiText>
+                    <CopyButton label={t("receipt.tracking")} value={phase.receipt.tracking_number} />
                   </dd>
                 </div>
               ) : null}
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -201,7 +212,7 @@ export default function AdminIncomingPaymentPage() {
                       can read is indistinguishable from a row that was removed — and the sequence
                       of judgements is what makes a confirmation reviewable. */}
                   {phase.matches.map((match) => (
-                    <li className="rounded-control border border-default p-3" data-status={match.status} key={match.id}>
+                    <li className="rounded-card border border-default p-3" data-status={match.status} key={match.id}>
                       <p className="text-sm">
                         <span className="font-medium">{t("receipt.matchStatus")}: </span>
                         <BidiText>{match.status}</BidiText>
@@ -295,7 +306,7 @@ export default function AdminIncomingPaymentPage() {
               )}
 
               <form
-                className="space-y-2 rounded-control border border-default p-3"
+                className="space-y-2 rounded-card border border-default p-3"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(async () => {
@@ -337,7 +348,7 @@ export default function AdminIncomingPaymentPage() {
             {confirmMatchId !== "" ? (
               <form
                 aria-labelledby="confirm-heading"
-                className="space-y-3 rounded-control border border-default p-4"
+                className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(async () => {

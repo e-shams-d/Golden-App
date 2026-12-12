@@ -14,12 +14,22 @@ import { CopyButton } from "./copy-button";
  * wrong row slips through with the right ones. What a selection is for is the work around a
  * decision: pasting ten request numbers into a message to a colleague or a bank.
  *
- * The selection is local to the rows on screen. Changing the page, the sort or a filter replaces
- * the rows, and ids that are no longer shown drop out of it, so a copy never includes a row the
- * person cannot see.
+ * **A copy only ever includes rows on screen.** The selection is cleared whenever the server
+ * returns a different set of rows (another page, sort or status filter, named by `scope`): those
+ * are new rows, and ticks carried over from the old ones would be a surprise. Narrowing the rows
+ * already loaded with the search box keeps the ticks of the rows it hides, and they come back
+ * with them, but a hidden row is never copied.
  */
-export function useRowSelection(visibleIds: readonly string[]) {
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+export function useRowSelection(visibleIds: readonly string[], scope: string) {
+  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  // Reset during render when the scope changes, React's pattern for state that follows a prop:
+  // an effect would paint the stale ticks once first, and `react-hooks/set-state-in-effect`
+  // refuses it anyway.
+  const [pickedIn, setPickedIn] = useState(scope);
+  if (pickedIn !== scope) {
+    setPickedIn(scope);
+    setPicked(new Set());
+  }
 
   const selected = useMemo(
     () => new Set(visibleIds.filter((id) => picked.has(id))),
@@ -46,20 +56,26 @@ export function useRowSelection(visibleIds: readonly string[]) {
   return { selected, toggle, toggleAll, allSelected, clear };
 }
 
-/** The checkbox in a row. Labelled with the row's reference, not "select row 3". */
+/**
+ * The checkbox in a row. Labelled with the row's reference, not "select row 3". The box is 16px,
+ * and the label around it makes the target 32px, the console's compact size (`gold-ui` §5), so a
+ * click a little beside the box still lands.
+ */
 export function RowCheckbox({
   checked,
   onChange,
   reference,
 }: Readonly<{ checked: boolean; onChange: () => void; reference: string }>) {
   return (
-    <input
-      aria-label={t("adminUi.selectRow").replace("{reference}", reference)}
-      checked={checked}
-      className="size-4 cursor-pointer accent-[var(--gold-700)]"
-      onChange={onChange}
-      type="checkbox"
-    />
+    <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center">
+      <input
+        aria-label={t("adminUi.selectRow").replace("{reference}", reference)}
+        checked={checked}
+        className="size-4 cursor-pointer accent-[var(--gold-700)]"
+        onChange={onChange}
+        type="checkbox"
+      />
+    </label>
   );
 }
 
@@ -70,16 +86,18 @@ export function SelectAllCheckbox({
   onChange,
 }: Readonly<{ allSelected: boolean; someSelected: boolean; onChange: () => void }>) {
   return (
-    <input
-      aria-label={t("adminUi.selectAll")}
-      checked={allSelected}
-      className="size-4 cursor-pointer accent-[var(--gold-700)]"
-      onChange={onChange}
-      ref={(element) => {
-        if (element) element.indeterminate = someSelected && !allSelected;
-      }}
-      type="checkbox"
-    />
+    <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center">
+      <input
+        aria-label={t("adminUi.selectAll")}
+        checked={allSelected}
+        className="size-4 cursor-pointer accent-[var(--gold-700)]"
+        onChange={onChange}
+        ref={(element) => {
+          if (element) element.indeterminate = someSelected && !allSelected;
+        }}
+        type="checkbox"
+      />
+    </label>
   );
 }
 
