@@ -6,6 +6,7 @@ import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 
+import { AuthBrand } from "../../components/auth-brand";
 import { PasswordInput } from "../../components/password-input";
 import { normalisePhone, registerTrader } from "../../src/registration";
 
@@ -158,9 +159,10 @@ export default function TraderRegisterPage() {
   const listed = Object.values(problems).filter(Boolean);
 
   return (
-    <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
+    <main className="trader-standalone-page trader-auth-page mx-auto w-full max-w-3xl" dir="rtl">
+      <AuthBrand />
       <form
-        className="mx-auto w-full max-w-xl rounded-card border border-default bg-panel p-6 shadow-raised sm:p-8"
+        className="trader-auth-form mx-auto w-full max-w-xl"
         noValidate
         onSubmit={handleSubmit}
       >
@@ -194,7 +196,13 @@ export default function TraderRegisterPage() {
           </p>
         ) : null}
 
+        <h2 className="mt-8 border-b border-default pb-2 text-sm font-black text-muted">
+          {t("trader.register.businessSection")}
+        </h2>
+
         <Field
+          autoComplete="organization"
+          enterKeyHint="next"
           hint={t("trader.register.displayNameHint")}
           id={displayNameId}
           label={t("trader.register.displayName")}
@@ -206,6 +214,7 @@ export default function TraderRegisterPage() {
         />
 
         <Field
+          enterKeyHint="next"
           hint={t("trader.register.legalNameHint")}
           id={legalNameId}
           label={t("trader.register.legalName")}
@@ -216,6 +225,7 @@ export default function TraderRegisterPage() {
 
         <Field
           autoComplete="name"
+          enterKeyHint="next"
           id={contactId}
           label={t("trader.register.contactName")}
           name="contact_full_name"
@@ -228,9 +238,14 @@ export default function TraderRegisterPage() {
         {/* `dir="ltr"` on the input inside a right-to-left page: a phone number is a
             left-to-right sequence, and typing `09123456789` into an RTL field puts the
             caret and the digits in an order that reads as the field being broken. */}
+        <h2 className="mt-10 border-b border-default pb-2 text-sm font-black text-muted">
+          {t("trader.register.accountSection")}
+        </h2>
+
         <Field
           autoComplete="tel"
           direction="ltr"
+          enterKeyHint="next"
           hint={t("trader.register.phoneHint")}
           id={phoneId}
           inputMode="tel"
@@ -245,6 +260,7 @@ export default function TraderRegisterPage() {
         <Field
           autoComplete="new-password"
           direction="ltr"
+          enterKeyHint="next"
           hint={t("trader.register.passwordHint")}
           id={passwordId}
           label={t("trader.register.password")}
@@ -259,6 +275,7 @@ export default function TraderRegisterPage() {
         <Field
           autoComplete="new-password"
           direction="ltr"
+          enterKeyHint="send"
           id={confirmId}
           label={t("trader.register.passwordConfirm")}
           name="password_confirm"
@@ -271,7 +288,7 @@ export default function TraderRegisterPage() {
 
         <button
           aria-busy={submitting}
-          className="mt-8 w-full rounded-control bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
+          className="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
           disabled={submitting}
           type="submit"
         >
@@ -301,6 +318,7 @@ type FieldProps = Readonly<{
   direction?: "ltr" | "rtl";
   autoComplete?: string;
   inputMode?: "text" | "tel";
+  enterKeyHint?: "next" | "send";
 }>;
 
 /**
@@ -324,6 +342,7 @@ function Field({
   direction = "rtl",
   autoComplete,
   inputMode,
+  enterKeyHint,
 }: FieldProps) {
   const hintId = `${id}-hint`;
   const problemId = `${id}-problem`;
@@ -347,6 +366,7 @@ function Field({
           aria-invalid={problem ? true : undefined}
           autoComplete={autoComplete}
           className="mt-2"
+          enterKeyHint={enterKeyHint}
           id={id}
           name={name}
           onChange={(event) => onChange(event.target.value)}
@@ -360,6 +380,7 @@ function Field({
           autoComplete={autoComplete}
           className="mt-2 w-full rounded-control border border-default bg-panel px-4 py-3"
           dir={direction}
+          enterKeyHint={enterKeyHint}
           id={id}
           inputMode={inputMode}
           name={name}

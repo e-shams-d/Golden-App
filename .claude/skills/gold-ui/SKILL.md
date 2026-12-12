@@ -111,9 +111,10 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Enter never fires a financial command without a confirmation step (§5.1).
 - **The on-screen keyboard (trader).**
   - Every input, select and textarea renders at 16px or more (`text-base`). Below that, iOS zooms the whole page on focus. A `text-sm` label must not leave its control at 14px.
-  - Give a field its keyboard: `inputMode="decimal"` or `"numeric"` for amounts, `"tel"` for phone numbers (`LoginForm` takes `identifierInputMode`), and `enterKeyHint` where the next step is clear.
+  - Give a field its keyboard: `inputMode="decimal"` or `"numeric"` for amounts, `"tel"` for phone numbers (`LoginForm` takes `identifierInputMode`; it also takes `className` and `renderPasswordInput`, which the trader login uses for its full-width phone layout and the show/hide `PasswordInput`), and `enterKeyHint` where the next step is clear.
   - The viewport sets `interactiveWidget: "resizes-content"`, and `globals.css` hides the bottom bar and the update notice while a text field has focus on a touch screen. Don't add another fixed bottom element without adding it to that rule.
   - Inputs carry `scroll-margin-block: 6rem`, so a focused field scrolls clear of the header and the bar.
+- **Trader sign-in and registration** open with `AuthBrand` (the app's icon and name), and the form is `.trader-auth-form`: full width on a phone, a card from 40rem. The mark hides below 32rem of height, so with the keyboard open the sign-in button stays in view.
 - **Icons come from `Icon`** in `@gold/ui` (`ICON_NAMES`). It is `aria-hidden` and `focusable="false"` by default, so an icon-only control must carry its own accessible name, for example `aria-label` on the button.
 - **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally, and declares `--motion-fast` (120ms), `--motion-base` (220ms) and `--ease-out`. The trader's motion lives in one block at the end of `apps/trader-pwa/app/globals.css`: press feedback (scale 0.97), the sheet rising, panels unfolding, a screen settling 8px, and `.trader-spinner`. It animates transform and the backdrop only, never the opacity of content, because the a11y sweep measures contrast.
 

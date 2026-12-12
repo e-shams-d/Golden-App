@@ -435,3 +435,42 @@ body {
     gap: 0.375rem;
   }
 }
+
+/* Sign-in and registration. On a phone the form is the page: no floating card with a
+ * shadow and a margin of background around it, the way the platforms' own sign-in screens
+ * look, so the fields get the full width. From 40rem it becomes a card again. */
+@layer components {
+  .trader-auth-page {
+    padding-block-start: calc(2rem + env(safe-area-inset-top, 0px));
+  }
+
+  .trader-auth-form {
+    padding-block: 0.5rem;
+    /* The shared form's fields and button are `rounded-lg`, 20px here. Inside the trader's
+     * form that name reads the control radius, so they match every other trader field. */
+    --radius-lg: var(--radius-control);
+  }
+
+  @media (min-width: 40rem) {
+    .trader-auth-form {
+      padding: 2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-raised);
+    }
+  }
+}
+
+/* With the keyboard open the page is resized to what is left above it, about 400px on a
+ * phone. The mark steps aside there, so the fields and the sign-in button fit. Unlayered,
+ * to win over the mark's own utilities. */
+@media (max-height: 32rem) {
+  .trader-auth-brand {
+    display: none;
+  }
+
+  .trader-auth-page {
+    padding-block-start: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+}

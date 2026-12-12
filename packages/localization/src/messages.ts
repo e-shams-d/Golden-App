@@ -892,6 +892,8 @@ export const faMessages = {
   // has never seen the platform.
   "trader.register.title": "درخواست همکاری",
   "trader.register.intro": "اطلاعات کسب‌وکار خود را وارد کنید. پس از بررسی مرکز، نتیجه به شما اعلام می‌شود.",
+  "trader.register.businessSection": "کسب‌وکار",
+  "trader.register.accountSection": "اطلاعات ورود",
   "trader.register.displayName": "نام کسب‌وکار",
   "trader.register.displayNameHint": "نامی که مرکز با آن شما را می‌شناسد",
   "trader.register.legalName": "نام حقوقی (اختیاری)",

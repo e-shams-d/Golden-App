@@ -24,7 +24,7 @@ export function PasswordInput({
   const [visible, setVisible] = useState(false);
   return (
     <div
-      className={`flex w-full items-stretch rounded-card border border-default bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${className}`}
+      className={`flex w-full items-stretch rounded-control border border-default bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${className}`}
     >
       <input
         {...input}
