@@ -7,6 +7,14 @@ import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
 import {
+  AdminDialog,
+  DialogActions,
+  DialogSummary,
+  SummaryRow,
+} from "../../components/ui/admin-dialog";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
+import {
   dismissRecoveryRequest,
   generateTemporaryPassword,
   listRecoveryRequests,
@@ -24,9 +32,16 @@ import {
  * number shown here — the one on record — and speak to its owner before acting. So the reset
  * button says what the operator is attesting to, and asks once more before it acts.
  *
+ * **The asking is the console's confirmation dialog**, the one staff resets and suspensions
+ * use: it repeats who the person is, their business, the number on record and when they asked,
+ * so the operator confirms against what the server holds, with focus on cancel so Enter alone
+ * cannot reset anyone. It closes whatever the server answered; after a refusal the queue is
+ * read again before anyone can ask for the same reset twice.
+ *
  * **The temporary password is generated here and shown once.** The server returns nothing, by
  * design; the only place the value can be read is where it was chosen, and the operator reads
- * it out on the same call. It is cleared from the screen when anything else happens.
+ * it out on the same call. It is cleared from the screen when anything else happens. There is
+ * deliberately no copy button: the value is spoken on the call, not pasted into a message.
  *
  * **Every act re-reads the request first**, so the `If-Match` is one request old: two staff
  * members working the queue at once cannot both reset the same person and read out two
@@ -53,6 +68,9 @@ function statusLabel(value: string): string {
   };
   return known[value] ?? value;
 }
+
+const SECONDARY_BUTTON =
+  "admin-press inline-flex min-h-9 items-center justify-center rounded-control border border-default bg-panel px-4 py-2 font-bold transition-colors hover:bg-subtle disabled:opacity-60";
 
 export default function TraderPasswordRecoveryPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
@@ -106,6 +124,9 @@ export default function TraderPasswordRecoveryPage() {
       setNotice({ kind: "reset", name: request.full_name, password: temporary });
       await refresh();
     } catch (error) {
+      // Closed on a refusal too, so the dialog does not reopen over the refreshed queue: the
+      // operator looks at what the server now holds before asking for this reset again.
+      setConfirmingId(undefined);
       setPhase(failed(error));
     } finally {
       setBusyId(undefined);
@@ -133,35 +154,27 @@ export default function TraderPasswordRecoveryPage() {
     }
   }
 
+  // Looked up in the list as the server last returned it, so a request someone else closed
+  // in the meantime closes its dialog on the next refresh instead of confirming a stale row.
+  const confirming = requests.find((request) => request.trader_user_id === confirmingId);
+
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.traderRecovery.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">
-          {t("admin.traderRecovery.description")}
-        </p>
-      </section>
+      <PageHeader
+        crumbs={[]}
+        description={t("admin.traderRecovery.description")}
+        title={t("admin.traderRecovery.title")}
+      />
 
       {phase.kind === "loading" ? (
-        <div className="mt-6">
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        </div>
+        <TableSkeleton columns={3} label={t("adminUi.loadingList")} />
       ) : null}
 
       {phase.kind === "state" ? (
         <div className="mt-6">
           <StateView
             actions={
-              <button
-                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-default bg-panel px-4 py-2 font-bold"
-                onClick={() => void refresh()}
-                type="button"
-              >
+              <button className={SECONDARY_BUTTON} onClick={() => void refresh()} type="button">
                 {t("common.refresh")}
               </button>
             }
@@ -177,7 +190,7 @@ export default function TraderPasswordRecoveryPage() {
         <>
           {notice?.kind === "reset" ? (
             <div
-              className="mt-6 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+              className="mt-6 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
               role="status"
             >
               <p>{t("admin.traderRecovery.resetDone").replace("{name}", notice.name)}</p>
@@ -188,7 +201,7 @@ export default function TraderPasswordRecoveryPage() {
           ) : null}
           {notice?.kind === "dismissed" ? (
             <p
-              className="mt-6 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+              className="mt-6 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
               role="status"
             >
               {t("admin.traderRecovery.dismissed")}
@@ -216,7 +229,7 @@ export default function TraderPasswordRecoveryPage() {
                   const busy = busyId === id;
                   const reasonId = `dismiss-reason-${id}`;
                   return (
-                    <li className="rounded-2xl border border-default bg-panel p-5" key={id}>
+                    <li className="admin-surface p-5" key={id}>
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
                           <p className="text-lg font-black">{request.full_name}</p>
@@ -252,43 +265,19 @@ export default function TraderPasswordRecoveryPage() {
                         </span>
                       </div>
 
-                      {confirmingId === id ? (
-                        <div className="mt-4 rounded-xl border border-warning bg-warning-subtle p-4">
-                          <p className="leading-7">{t("admin.traderRecovery.confirmReset")}</p>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <button
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg bg-action px-4 py-2 font-bold text-inverse hover:bg-action-hover disabled:opacity-60"
-                              disabled={busy}
-                              onClick={() => void reset(request)}
-                              type="button"
-                            >
-                              {t("admin.traderRecovery.confirmResetAction")}
-                            </button>
-                            <button
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
-                              disabled={busy}
-                              onClick={() => setConfirmingId(undefined)}
-                              type="button"
-                            >
-                              {t("admin.traderRecovery.cancel")}
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="mt-4">
-                          <button
-                            className="inline-flex min-h-9 items-center justify-center rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
-                            disabled={busy}
-                            onClick={() => {
-                              setNotice(undefined);
-                              setConfirmingId(id);
-                            }}
-                            type="button"
-                          >
-                            {t("admin.traderRecovery.reset")}
-                          </button>
-                        </div>
-                      )}
+                      <div className="mt-4">
+                        <button
+                          className={SECONDARY_BUTTON}
+                          disabled={busy}
+                          onClick={() => {
+                            setNotice(undefined);
+                            setConfirmingId(id);
+                          }}
+                          type="button"
+                        >
+                          {t("admin.traderRecovery.reset")}
+                        </button>
+                      </div>
 
                       <div className="mt-4 border-t border-default pt-4">
                         <label className="block text-sm font-bold" htmlFor={reasonId}>
@@ -301,7 +290,7 @@ export default function TraderPasswordRecoveryPage() {
                           <input
                             aria-describedby={`${reasonId}-hint`}
                             aria-invalid={reasonProblem === id ? true : undefined}
-                            className="min-w-0 flex-1 rounded-lg border border-default bg-panel px-3 py-2"
+                            className="min-w-0 flex-1 rounded-control border border-default bg-panel px-3 py-2"
                             disabled={busy}
                             id={reasonId}
                             onChange={(event) =>
@@ -310,7 +299,7 @@ export default function TraderPasswordRecoveryPage() {
                             value={reasons[id] ?? ""}
                           />
                           <button
-                            className="inline-flex min-h-9 items-center justify-center rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
+                            className={SECONDARY_BUTTON}
                             disabled={busy}
                             onClick={() => void dismiss(request)}
                             type="button"
@@ -330,6 +319,44 @@ export default function TraderPasswordRecoveryPage() {
               </ul>
             )}
           </section>
+
+          <AdminDialog
+            busy={confirming !== undefined && busyId === confirming.trader_user_id}
+            description={t("admin.traderRecovery.confirmReset")}
+            onClose={() => setConfirmingId(undefined)}
+            open={confirming !== undefined}
+            testId="recovery-confirm"
+            title={
+              confirming === undefined
+                ? ""
+                : t("adminUi.resetTitle").replace("{name}", confirming.full_name)
+            }
+          >
+            {confirming !== undefined ? (
+              <>
+                <DialogSummary>
+                  <SummaryRow label={t("adminUi.account")}>{confirming.full_name}</SummaryRow>
+                  <SummaryRow label={t("admin.traderRecovery.business")}>
+                    {confirming.trader_display_name}
+                  </SummaryRow>
+                  <SummaryRow label={t("admin.traderRecovery.phone")}>
+                    <BidiText>{confirming.phone_number}</BidiText>
+                  </SummaryRow>
+                  <SummaryRow label={t("admin.traderRecovery.requestedAt")}>
+                    <Instant value={confirming.requested_at} />
+                  </SummaryRow>
+                </DialogSummary>
+                <DialogActions
+                  busy={busyId === confirming.trader_user_id}
+                  busyLabel={t("adminUi.working")}
+                  cancelLabel={t("admin.traderRecovery.cancel")}
+                  confirmLabel={t("admin.traderRecovery.confirmResetAction")}
+                  onCancel={() => setConfirmingId(undefined)}
+                  onConfirm={() => void reset(confirming)}
+                />
+              </>
+            ) : null}
+          </AdminDialog>
         </>
       ) : null}
     </AdminShell>
