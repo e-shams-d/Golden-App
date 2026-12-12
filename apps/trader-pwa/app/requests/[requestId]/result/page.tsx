@@ -564,8 +564,12 @@ export default function TraderResultPage() {
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{t("result.disputeDescription")}</span>
+                {/* `htmlFor`, not a wrapping label: wrapped, the hint became part of the
+                    field's name and was then read again as its description. */}
+                <div className="flex flex-col gap-1 text-sm">
+                  <label className="font-medium" htmlFor="dispute-description">
+                    {t("result.disputeDescription")}
+                  </label>
                   {/* The hint says the list does not bind them, because with only a general
                       option and one specific one a person could reasonably assume it does. */}
                   <span className="text-xs opacity-80" id="dispute-description-hint">
@@ -575,12 +579,13 @@ export default function TraderResultPage() {
                     aria-describedby="dispute-description-hint"
                     className="w-full rounded-control border border-default bg-panel px-4 py-3 text-base"
                     disabled={busy}
+                    id="dispute-description"
                     onChange={(event) => setDescription(event.target.value)}
                     required
                     rows={4}
                     value={description}
                   />
-                </label>
+                </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button className="inline-flex min-h-12 items-center justify-center rounded-control bg-danger px-5 py-3 font-bold text-inverse disabled:opacity-60" disabled={busy} type="submit">

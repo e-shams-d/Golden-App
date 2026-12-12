@@ -2,7 +2,7 @@
 
 import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { PasswordInput } from "../../components/password-input";
 import { TraderShell } from "../../components/trader-shell";
@@ -34,6 +34,11 @@ export default function TraderPasswordPage() {
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  // Labelled with `htmlFor`, not by wrapping: a wrapping label also takes in the show/hide
+  // button's words, and each field's name then ended with «نمایش گذرواژه».
+  const currentId = useId();
+  const nextId = useId();
+  const againId = useId();
 
   const submit = async () => {
     setPhase({ kind: "idle" });
@@ -88,41 +93,50 @@ export default function TraderPasswordPage() {
             void submit();
           }}
         >
-          <label className="flex flex-col gap-2">
-            <span className="font-bold">{t("password.current")}</span>
+          <div className="flex flex-col gap-2">
+            <label className="font-bold" htmlFor={currentId}>
+              {t("password.current")}
+            </label>
             <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="current-password"
               disabled={busy}
+              id={currentId}
               onChange={(event) => setCurrent(event.target.value)}
               required
               value={current}
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-2">
-            <span className="font-bold">{t("password.next")}</span>
+          <div className="flex flex-col gap-2">
+            <label className="font-bold" htmlFor={nextId}>
+              {t("password.next")}
+            </label>
             <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
               disabled={busy}
+              id={nextId}
               onChange={(event) => setNext(event.target.value)}
               required
               value={next}
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-2">
-            <span className="font-bold">{t("password.again")}</span>
+          <div className="flex flex-col gap-2">
+            <label className="font-bold" htmlFor={againId}>
+              {t("password.again")}
+            </label>
             <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
               disabled={busy}
+              id={againId}
               onChange={(event) => setAgain(event.target.value)}
               required
               value={again}
             />
-          </label>
+          </div>
 
           {notice !== null ? (
             <p

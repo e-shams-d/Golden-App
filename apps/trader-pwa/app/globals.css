@@ -9,6 +9,11 @@
 html {
   background: var(--surface-subtle);
   font-family: var(--font-sans);
+  /* Where scrollbars take space (a desktop browser, Telegram or Bale on a desktop), the page
+   * jumped sideways twice: when a list loaded and made it scroll, and when a sheet locked the
+   * scroll. The gutter is kept either way. A phone's scrollbars overlay, so nothing changes
+   * there. */
+  scrollbar-gutter: stable;
 }
 
 body {
