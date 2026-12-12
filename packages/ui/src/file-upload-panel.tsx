@@ -140,7 +140,9 @@ export function FileUploadPanel({
       </p>
 
       {phase.name === "idle" && (
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-action px-4 py-2 font-bold text-inverse transition-colors hover:bg-action-hover">
+        // The input is visually hidden, so the label carries its focus ring: without one, a
+        // keyboard user tabbing to the file chooser saw nothing move.
+        <label className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-action px-4 py-2 font-bold text-inverse transition-colors hover:bg-action-hover has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus sm:w-fit">
           <Icon name="upload" />
           <span>{labels.choose}</span>
           <input

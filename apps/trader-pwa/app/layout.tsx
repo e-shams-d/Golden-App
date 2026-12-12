@@ -14,14 +14,19 @@ export const metadata: Metadata = {
   applicationName: t("trader.appName"),
   manifest: "/manifest.webmanifest",
   // iOS reads neither the manifest's icons nor its display mode: without these, "Add to Home
-  // Screen" showed a page thumbnail and opened in Safari's chrome. `default` keeps dark status
-  // text on a light bar, matching the shell's light header.
+  // Screen" showed a page thumbnail and opened in Safari's chrome. `black`, so the installed
+  // app's status bar is the same dark ink on iOS as the theme colour below already makes it
+  // on Android; `default` had made the two platforms disagree.
   icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black",
     title: t("trader.appShortName"),
   },
+  // Safari on iOS turns a long run of digits into a phone link. Here those runs are bank
+  // tracking numbers, request numbers and IBANs, and a tap on one dialled it. The centre's
+  // number on the recovery screens is an explicit `tel:` link and is unaffected.
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {

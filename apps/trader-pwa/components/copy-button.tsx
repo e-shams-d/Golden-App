@@ -64,18 +64,24 @@ async function writeToClipboard(value: string): Promise<boolean> {
   } catch {
     // Fall through to the selection copy.
   }
+  // Selecting the hidden textarea moves focus to it; focus goes back to the button afterwards,
+  // or a keyboard or screen-reader user is left on <body>. `readonly` keeps the on-screen
+  // keyboard from opening, and iOS needs the explicit range: `select()` alone selects nothing.
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const area = document.createElement("textarea");
   try {
-    const area = document.createElement("textarea");
     area.value = value;
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
     document.body.append(area);
     area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
+    area.setSelectionRange(0, value.length);
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    area.remove();
+    previous?.focus();
   }
 }

@@ -464,8 +464,16 @@ export default function TraderGoldOrderPage() {
                 className="mt-6 rounded-card border border-default bg-raised p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  // The browser's `required` has already refused an empty amount; the sheet
-                  // shows what was typed, grouped, beside the centre's price, before it goes.
+                  // The browser's `required` has already refused an empty amount. Anything but
+                  // digits is refused here, before the sheet: `Number("98,000")` is `NaN`, which
+                  // went on the wire as `null` and came back as an unexplained failure, after the
+                  // sheet had shown the trader a number. The sheet then shows what was typed,
+                  // grouped, beside the centre's price, before it goes.
+                  if (!/^\d+$/u.test(normalizeDigits(claimAmount).trim())) {
+                    setClaimNotice({ kind: "error", message: t("money.digitsOnly") });
+                    return;
+                  }
+                  setClaimNotice(null);
                   setConfirmingClaim(true);
                 }}
               >

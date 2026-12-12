@@ -8,6 +8,7 @@ import { useId, useState, type FormEvent } from "react";
 
 import { AuthBrand } from "../../components/auth-brand";
 import { PasswordInput } from "../../components/password-input";
+import { ProblemSummary } from "../../components/problem-summary";
 import { normalisePhone, registerTrader } from "../../src/registration";
 
 /**
@@ -54,6 +55,14 @@ type FieldName = "displayName" | "contactFullName" | "primaryPhone" | "password"
 
 type Problems = Partial<Record<FieldName, string>>;
 
+const FIELD_ORDER: readonly FieldName[] = [
+  "displayName",
+  "contactFullName",
+  "primaryPhone",
+  "password",
+  "confirm",
+];
+
 const EMPTY = {
   displayName: "",
   legalName: "",
@@ -97,6 +106,9 @@ export default function TraderRegisterPage() {
 
   const [values, setValues] = useState(EMPTY);
   const [problems, setProblems] = useState<Problems>({});
+  // Raised on each refused submit, so the summary takes the focus again even when the
+  // problems are the same as last time.
+  const [refusals, setRefusals] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
 
   function set(field: keyof typeof EMPTY, value: string) {
@@ -111,6 +123,7 @@ export default function TraderRegisterPage() {
     setProblems(found);
     if (Object.keys(found).length > 0) {
       setPhase({ kind: "editing" });
+      setRefusals((count) => count + 1);
       return;
     }
 
@@ -156,7 +169,25 @@ export default function TraderRegisterPage() {
   }
 
   const submitting = phase.kind === "submitting";
-  const listed = Object.values(problems).filter(Boolean);
+  const fieldIds: Record<FieldName, string> = {
+    displayName: displayNameId,
+    contactFullName: contactId,
+    primaryPhone: phoneId,
+    password: passwordId,
+    confirm: confirmId,
+  };
+  const fieldLabels: Record<FieldName, string> = {
+    displayName: t("trader.register.displayName"),
+    contactFullName: t("trader.register.contactName"),
+    primaryPhone: t("trader.register.phone"),
+    password: t("trader.register.password"),
+    confirm: t("trader.register.passwordConfirm"),
+  };
+  // In the form's own order, so the summary reads top to bottom like the fields.
+  const listed = FIELD_ORDER.flatMap((field) => {
+    const message = problems[field];
+    return message ? [{ fieldId: fieldIds[field], label: fieldLabels[field], message }] : [];
+  });
 
   return (
     <main className="trader-standalone-page trader-auth-page mx-auto w-full max-w-3xl" dir="rtl">
@@ -172,20 +203,12 @@ export default function TraderRegisterPage() {
         {/* One summary at the top, because on a phone the field that was refused is often
             below the fold and a person who cannot see any objection concludes the button
             is broken. */}
-        {listed.length > 0 ? (
-          <div
-            className="mt-6 rounded-card border border-danger bg-danger-subtle p-4 leading-7"
-            id={summaryId}
-            role="alert"
-          >
-            <h2 className="font-black">{t("trader.register.problemsTitle")}</h2>
-            <ul className="mt-2 list-disc pe-5">
-              {listed.map((message) => (
-                <li key={message}>{message}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <ProblemSummary
+          attempt={refusals}
+          id={summaryId}
+          problems={listed}
+          title={t("trader.register.problemsTitle")}
+        />
 
         {phase.kind === "failed" ? (
           <p

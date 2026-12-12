@@ -3,10 +3,11 @@
 import { paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BackLink } from "../../../../components/back-link";
 import { CopyButton } from "../../../../components/copy-button";
+import { ConfirmSheet } from "../../../../components/review-sheet";
 import { ShareCardButton } from "../../../../components/share-card-button";
 import { TraderShell } from "../../../../components/trader-shell";
 import { readRequest, type RequestDetail } from "../../../../src/payment-requests";
@@ -217,6 +218,32 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
   );
 }
 
+/** What the trader is agreeing to, read from the publication itself: which request, and
+ * what the centre says was paid. */
+function AcknowledgeSummary({ payload }: Readonly<{ payload: Readonly<Record<string, unknown>> }>) {
+  const requestNumber = payloadString(payload, "request_number");
+  const paidTotalIrr = payloadString(payload, "paid_total_irr");
+  if (requestNumber === null && paidTotalIrr === null) return null;
+  return (
+    <dl className="mt-4 flex flex-col gap-3 rounded-card border border-default bg-subtle p-4">
+      {requestNumber !== null ? (
+        <div>
+          <dt className="text-sm text-muted">{t("result.requestNumber")}</dt>
+          <dd className="mt-1 font-black">
+            <BidiText>{requestNumber}</BidiText>
+          </dd>
+        </div>
+      ) : null}
+      {paidTotalIrr !== null ? (
+        <div>
+          <dt className="text-sm text-muted">{t("result.paidAmount")}</dt>
+          <dd className="mt-1 text-xl font-black">{toGroupedPersianDigits(paidTotalIrr)}</dd>
+        </div>
+      ) : null}
+    </dl>
+  );
+}
+
 export default function TraderResultPage() {
   const parameters = useParams<{ requestId: string }>();
   const requestId = typeof parameters.requestId === "string" ? parameters.requestId : "";
@@ -227,6 +254,24 @@ export default function TraderResultPage() {
   const [reasonCode, setReasonCode] = useState<string>(REASONS[0].code);
   const [description, setDescription] = useState("");
   const [refused, setRefused] = useState<string | null>(null);
+  // Agreeing with a result is final: the request leaves `result_published` and a dispute is no
+  // longer accepted (`trader_result.RESPONDABLE_FROM`). So it gets the same last look as the
+  // other commands the owner put behind a sheet on 2026-12-12, instead of one tap.
+  const [confirmingAcknowledge, setConfirmingAcknowledge] = useState(false);
+  // Opened below the buttons, often under the fold on a phone: the first field is focused so
+  // the form scrolls into view and a screen reader lands in it.
+  const disputeReason = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (showDispute) disputeReason.current?.focus();
+  }, [showDispute]);
+  // After the server took an answer, the buttons are gone (they come from `allowed_actions`), so
+  // focus moves to the line that says what was recorded instead of falling to the top of the
+  // page. Once the sheet has closed: until then the page behind it is inert.
+  const [answered, setAnswered] = useState(false);
+  const outcome = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (answered && !confirmingAcknowledge) outcome.current?.focus();
+  }, [answered, confirmingAcknowledge]);
 
   const load = useCallback(
     async (signal?: AbortSignal): Promise<Phase> => {
@@ -278,11 +323,13 @@ export default function TraderResultPage() {
   const act = async (run: () => Promise<unknown>) => {
     setBusy(true);
     setRefused(null);
+    setAnswered(false);
     try {
       await run();
       setShowDispute(false);
       setDescription("");
       await refresh();
+      setAnswered(true);
     } catch (error) {
       // **412 gets its own message, because on this screen it means something specific.** A stale
       // precondition here is not "somebody edited a form under you" — it is that the centre
@@ -390,13 +437,23 @@ export default function TraderResultPage() {
             ) : null}
 
             {phase.publication.acknowledged_at !== null ? (
-              <p aria-live="polite" className="mt-4 rounded-card border border-success p-4 text-sm leading-7">
+              <p
+                aria-live="polite"
+                className="mt-4 rounded-card border border-success p-4 text-sm leading-7"
+                ref={outcome}
+                tabIndex={-1}
+              >
                 {t("result.acknowledgedAlready")}{" "}
                 <Instant value={phase.publication.acknowledged_at} />
               </p>
             ) : null}
             {phase.publication.disputed_at !== null ? (
-              <p aria-live="polite" className="mt-4 rounded-card border border-warning p-4 text-sm leading-7">
+              <p
+                aria-live="polite"
+                className="mt-4 rounded-card border border-warning p-4 text-sm leading-7"
+                ref={outcome}
+                tabIndex={-1}
+              >
                 {t("result.disputedAlready")}{" "}
                 <Instant value={phase.publication.disputed_at} />
               </p>
@@ -417,7 +474,7 @@ export default function TraderResultPage() {
             </p>
 
             {refused !== null ? (
-              <p aria-live="assertive" className="mt-4 rounded-card border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger">
+              <p className="mt-4 rounded-card border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger" role="alert">
                 {refused}
               </p>
             ) : null}
@@ -433,7 +490,7 @@ export default function TraderResultPage() {
                   <button
                     className="inline-flex min-h-12 items-center justify-center rounded-control bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60"
                     disabled={busy}
-                    onClick={() => act(() => acknowledgeResult(requestId, phase.ifMatch))}
+                    onClick={() => setConfirmingAcknowledge(true)}
                     type="button"
                   >
                     {t("result.acknowledge")}
@@ -451,6 +508,26 @@ export default function TraderResultPage() {
                 ) : null}
               </div>
             ) : null}
+
+            {/* Rendered whether or not the button is: a successful acknowledge removes the button
+                while the sheet is still open, and the sheet then closes through its own effect
+                (handing focus back properly) instead of being torn out of the page open. */}
+            <ConfirmSheet
+              busy={busy}
+              busyLabel={t("admin.request.working")}
+              confirmLabel={t("result.acknowledge")}
+              onCancel={() => setConfirmingAcknowledge(false)}
+              onConfirm={() => {
+                void act(() => acknowledgeResult(requestId, phase.ifMatch)).finally(() =>
+                  setConfirmingAcknowledge(false),
+                );
+              }}
+              open={confirmingAcknowledge}
+              title={t("result.acknowledgeConfirmTitle")}
+            >
+              <p className="text-sm leading-7 text-muted">{t("result.acknowledgeConfirmBody")}</p>
+              <AcknowledgeSummary payload={phase.publication.summary_payload} />
+            </ConfirmSheet>
 
             {showDispute ? (
               <form
@@ -475,6 +552,7 @@ export default function TraderResultPage() {
                   <select
                     className="w-full rounded-control border border-default bg-panel px-4 py-3 text-base"
                     disabled={busy}
+                    ref={disputeReason}
                     onChange={(event) => setReasonCode(event.target.value)}
                     value={reasonCode}
                   >

@@ -2,7 +2,7 @@
 
 import { t } from "@gold/localization";
 import { Icon } from "@gold/ui";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * Hands the published result card to another app (a messenger, mail) through the phone's own
@@ -26,17 +26,24 @@ export function ShareCardButton({ path }: Readonly<{ path: string }>) {
   const supported = useSyncExternalStore(noSubscription, canShareFiles, () => false);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
 
+  // **Fetched before the tap, not after it.** iOS Safari lets `navigator.share` run only
+  // within the tap's user activation, and a download awaited first can outlast it: the share
+  // then fails with `NotAllowedError` on exactly the phones this button is for. So the card
+  // is fetched once the button is known to be usable, and the tap shares a file already held.
+  // The same-origin GET is the one the download link makes; it changes nothing on the server.
+  // Held per path: a corrected result is a new publication with a new card, and the file
+  // fetched for the old one must not be what the tap sends.
+  const card = useRef<HeldCard | null>(null);
+  useEffect(() => {
+    if (supported) void cardFor(card, path);
+  }, [supported, path]);
+
   if (!supported) return null;
 
   async function share() {
     setState("busy");
     try {
-      const response = await fetch(path, { credentials: "same-origin", cache: "no-store" });
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
-      const file = new File([blob], filenameFrom(response.headers.get("content-disposition")), {
-        type: blob.type || "application/octet-stream",
-      });
+      const file = await cardFor(card, path);
       if (!navigator.canShare({ files: [file] })) throw new Error("unshareable");
       await navigator.share({ files: [file], title: t("result.title") });
       setState("idle");
@@ -65,6 +72,30 @@ export function ShareCardButton({ path }: Readonly<{ path: string }>) {
       ) : null}
     </>
   );
+}
+
+type HeldCard = Readonly<{ path: string; file: Promise<File> }>;
+
+/** The card for `path`, fetched once. A failed fetch is forgotten, so the tap tries again and
+ * can report it. */
+function cardFor(holder: { current: HeldCard | null }, path: string): Promise<File> {
+  if (holder.current === null || holder.current.path !== path) {
+    const held: HeldCard = { path, file: fetchCard(path) };
+    holder.current = held;
+    held.file.catch(() => {
+      if (holder.current === held) holder.current = null;
+    });
+  }
+  return holder.current.file;
+}
+
+async function fetchCard(path: string): Promise<File> {
+  const response = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) throw new Error(String(response.status));
+  const blob = await response.blob();
+  return new File([blob], filenameFrom(response.headers.get("content-disposition")), {
+    type: blob.type || "application/octet-stream",
+  });
 }
 
 function noSubscription(): () => void {

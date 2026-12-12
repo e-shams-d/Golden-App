@@ -291,6 +291,9 @@ export const faMessages = {
   "result.acknowledgedAlready": "شما این نتیجه را تأیید کرده‌اید در",
   "result.disputedAlready": "شما به این نتیجه اعتراض کرده‌اید در",
   "result.acknowledge": "تأیید می‌کنم",
+  "result.acknowledgeConfirmTitle": "تأیید نتیجه پرداخت",
+  "result.acknowledgeConfirmBody":
+    "با تأیید، این نتیجه را درست می‌دانید. پس از آن دیگر نمی‌توانید به این نتیجه اعتراض کنید.",
   "result.dispute": "اعتراض دارم",
   // Said before the fields, not after the button: doc 05 — "a dispute creates a visible manual
   // review task and does not automatically reverse bank facts".
@@ -1014,6 +1017,9 @@ export const faMessages = {
   // `paymentRequestStatusLabel` remains for forward-compatible, not-yet-reviewed values.
   "money.unit.IRR": "ریال",
   "money.unit.TOMAN": "تومان",
+  // The server takes a base-10 integer string and nothing else (`core/money.py`), so a typed
+  // separator is refused before a form is sent, in words, instead of as a generic failure after.
+  "money.digitsOnly": "مبلغ را فقط با رقم بنویسید، بدون نقطه، ویرگول یا فاصله.",
   "trader.nav.beneficiaries": "ذی‌نفعان",
   "requestStatus.draft": "پیش‌نویس",
   "requestStatus.submitted_to_center": "ارسال‌شده به مرکز",
@@ -1087,6 +1093,7 @@ export const faMessages = {
     "هر اصلاح یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی دست‌نخورده می‌مانند. پس از اصلاح، خودتان آن را به مرکز ارسال می‌کنید.",
   "trader.request.reason": "دلیل اصلاح (اختیاری)",
   "trader.request.saveRevision": "ثبت نسخهٔ جدید",
+  "trader.request.sent": "درخواست برای بررسی به مرکز ارسال شد.",
   "trader.request.stale":
     "این درخواست در فاصلهٔ باز بودن صفحه تغییر کرده است. اطلاعات تازه نمایش داده شد؛ دوباره بررسی کنید.",
   "trader.request.actionFailed": "این عملیات انجام نشد.",

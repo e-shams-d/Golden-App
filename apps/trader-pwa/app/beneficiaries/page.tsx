@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import { compactIban, normalizeDigits, t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
@@ -252,7 +252,7 @@ export default function TraderBeneficiariesPage() {
                     </dt>
                     <dd className="mt-1 flex items-center gap-1 text-sm">
                       <IbanText value={one.iban} />
-                      <CopyButton label={t("trader.beneficiaries.iban")} value={one.iban} />
+                      <CopyButton label={t("trader.beneficiaries.iban")} value={compactIban(one.iban)} />
                     </dd>
                     <dt className="mt-3 text-sm text-muted">
                       {t("trader.beneficiaries.verification")}
@@ -290,7 +290,7 @@ export default function TraderBeneficiariesPage() {
                     <td className="p-3">
                       <span className="inline-flex items-center gap-1">
                         <IbanText value={one.iban} />
-                        <CopyButton label={t("trader.beneficiaries.iban")} value={one.iban} />
+                        <CopyButton label={t("trader.beneficiaries.iban")} value={compactIban(one.iban)} />
                       </span>
                     </td>
                     <td className="p-3">{beneficiaryStatusLabel(one.status)}</td>

@@ -24,6 +24,10 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
  *   land.
  * - Nothing here is optimistic (§28 rule 30): the sheet closes when the caller says the
  *   server answered, and the screen shows the outcome the server reported.
+ * - **The browser can close it without asking.** Android's back gesture and a second Escape
+ *   close a modal dialog even when its `cancel` was refused (Chrome's close watchers allow one
+ *   refusal per user activation). `onClose` tells the caller, so its state never says "open"
+ *   over a closed dialog; before this, the sheet could not be opened again until a reload.
  *
  * Bottom sheet below 40rem with the owner's sheet radius (20px, `--radius-sheet`); a
  * centred card above it.
@@ -73,12 +77,17 @@ export function ConfirmSheet({
         if (!busy) onCancel();
       }}
       onClick={(event) => {
-        // A click whose target is the dialog itself landed on the backdrop.
+        // A click whose target is the dialog itself landed on the backdrop. The body below
+        // fills the dialog edge to edge (the home-indicator inset is its padding, not the
+        // dialog's), so a tap anywhere on the sheet is never mistaken for one.
         if (event.target === event.currentTarget && !busy) onCancel();
+      }}
+      onClose={() => {
+        if (open) onCancel();
       }}
       ref={dialog}
     >
-      <div className="p-5 sm:p-6">
+      <div className="trader-confirm-sheet-body">
         <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-sunken sm:hidden" />
         <h2 className="text-xl font-black" id={titleId}>
           {title}

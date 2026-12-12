@@ -240,8 +240,9 @@ body {
     max-width: 100%;
     max-height: 90dvh;
     margin: 0;
-    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    padding: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--border);
     border-block-end: 0;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
@@ -254,14 +255,30 @@ body {
     background: color-mix(in srgb, var(--ink-950) 45%, transparent);
   }
 
+  /* The sheet's padding lives on its body, so the home-indicator strip at the bottom of an
+   * iPhone is part of the sheet and a tap there is not read as a tap on the backdrop. */
+  .trader-confirm-sheet-body {
+    padding: 1.25rem;
+    padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The page behind a modal is inert but still scrolled under a finger on iOS; a sheet that
+   * slides the page around behind it reads as broken. */
+  html:has(.trader-confirm-sheet[open]) {
+    overflow: hidden;
+  }
+
   @media (min-width: 40rem) {
     .trader-confirm-sheet {
       inset-block: 0;
       width: min(32rem, calc(100% - 2rem));
       margin: auto;
-      padding: 0;
       border-block-end: 1px solid var(--border);
       border-radius: var(--radius-card);
+    }
+
+    .trader-confirm-sheet-body {
+      padding: 1.5rem;
     }
   }
 
@@ -412,17 +429,12 @@ body {
 
 /* The keyboard. On a phone, a fixed bottom bar rides up on top of the keyboard (Android,
  * Capacitor and the mini-app webviews resize the page when it opens), eating a fifth of the
- * little space left and covering the field's own button. While a text field has focus on a
- * touch screen, the bar and the update notice step aside; they return when the field blurs.
- * A select and a checkbox open no keyboard, so they don't hide anything. */
-@media (pointer: coarse) {
-  body:has(
-      input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"]):focus,
-      textarea:focus
-    )
-    :is(.trader-bottom-navigation, .trader-update-notice) {
-    display: none;
-  }
+ * little space left and covering the field's own button. While the keyboard is up, the bar
+ * and the update notice step aside, and so does the sign-in screens' mark. Whether it is up
+ * is `KeyboardWatcher`'s answer (`data-keyboard-open`), not focus alone: Android keeps the
+ * focus in a field after its keyboard is closed with the back button. */
+html[data-keyboard-open] :is(.trader-bottom-navigation, .trader-update-notice, .trader-auth-brand) {
+  display: none;
 }
 
 /* A phone on its side has about 360px of height, and the bar's stacked icon-over-label

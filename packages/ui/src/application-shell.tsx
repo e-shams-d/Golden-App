@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { Icon, type IconName } from "./icon";
 
@@ -66,6 +66,21 @@ export type ApplicationShellProps = Readonly<{
    * into this shared package and leaves existing callers unchanged.
    */
   moreNavigationLabel?: string;
+  /**
+   * What draws a trader navigation link, for a host with client-side routing: the trader app
+   * passes Next's `Link`, so moving between tabs swaps the screen instead of reloading the
+   * whole app (a white flash and every script fetched again, on a phone network). Left out, a
+   * plain `<a>`, which is what the admin application and the server-rendered tests get.
+   */
+  linkComponent?: ComponentType<NavigationLinkProps>;
+}>;
+
+/** What `linkComponent` is given: an anchor's worth, and nothing a router would add. */
+export type NavigationLinkProps = Readonly<{
+  href: string;
+  className?: string;
+  "aria-current"?: "page" | undefined;
+  children?: ReactNode;
 }>;
 
 export function ApplicationShell({
@@ -78,7 +93,9 @@ export function ApplicationShell({
   skipToContentLabel,
   currentPath,
   moreNavigationLabel,
+  linkComponent,
 }: ApplicationShellProps) {
+  const NavigationLink = linkComponent ?? "a";
   const isTrader = variant === "trader";
   const hasTraderNavigation = isTrader && navigation.length > 0;
   const usesOverflowNavigation =
@@ -94,7 +111,9 @@ export function ApplicationShell({
       <a
         className={
           isTrader
-            ? "trader-skip-link fixed z-50 -translate-y-24 rounded-lg bg-action px-4 py-2 text-inverse focus:translate-y-0"
+            ? // The trader's controls are 44px and 8px-cornered (owner, 2026-11-29); a phone with a
+              // hardware keyboard or switch access reaches this link first.
+              "trader-skip-link fixed z-50 inline-flex min-h-11 -translate-y-24 items-center rounded-control bg-action px-4 py-2 text-inverse focus:translate-y-0"
             : "fixed start-4 top-3 z-50 -translate-y-24 rounded-lg bg-action px-4 py-2 text-inverse focus:translate-y-0"
         }
         href="#main-content"
@@ -196,7 +215,7 @@ export function ApplicationShell({
               const isCurrent = isCurrentNavigationItem(item.href, currentPath);
               return (
                 <li className="min-w-0" key={item.href}>
-                  <a
+                  <NavigationLink
                     aria-current={isCurrent ? "page" : undefined}
                     className={`trader-bottom-navigation-link flex h-full min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-xs leading-tight font-bold hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus ${
                       isCurrent ? "trader-bottom-navigation-link--current" : ""
@@ -205,7 +224,7 @@ export function ApplicationShell({
                   >
                     {item.icon ? <Icon name={item.icon} size={22} /> : null}
                     <span>{item.label}</span>
-                  </a>
+                  </NavigationLink>
                 </li>
               );
             })}
@@ -228,7 +247,7 @@ export function ApplicationShell({
                         const isCurrent = isCurrentNavigationItem(item.href, currentPath);
                         return (
                           <li key={item.href}>
-                            <a
+                            <NavigationLink
                               aria-current={isCurrent ? "page" : undefined}
                               className={`trader-navigation-more-link flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-focus ${
                                 isCurrent ? "trader-navigation-more-link--current" : ""
@@ -237,7 +256,7 @@ export function ApplicationShell({
                             >
                               {item.icon ? <Icon name={item.icon} size={20} /> : null}
                               <span>{item.label}</span>
-                            </a>
+                            </NavigationLink>
                           </li>
                         );
                       })}
