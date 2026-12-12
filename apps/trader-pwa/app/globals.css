@@ -206,7 +206,7 @@ body {
     color: var(--gold-700);
   }
 
-  /* `ConfirmSheet` (components/confirm-sheet.tsx). A bottom sheet on a phone: full width,
+  /* `ConfirmSheet` (components/review-sheet.tsx). A bottom sheet on a phone: full width,
    * pinned to the bottom edge above the home indicator, with the owner's 20px sheet radius on
    * its top corners. A centred 12px card from 40rem. The native backdrop dims the page. */
   .trader-confirm-sheet {

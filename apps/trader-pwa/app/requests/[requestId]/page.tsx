@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { IbanText } from "../../../components/iban-text";
 import { SegmentedChoice } from "../../../components/segmented-choice";
 import { BackLink } from "../../../components/back-link";
-import { ConfirmSheet } from "../../../components/confirm-sheet";
+import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import {
   createRevision,

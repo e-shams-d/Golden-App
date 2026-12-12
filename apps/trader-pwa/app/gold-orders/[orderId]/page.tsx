@@ -13,7 +13,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackLink } from "../../../components/back-link";
-import { ConfirmSheet } from "../../../components/confirm-sheet";
+import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
 import { acknowledgeDispatch, listDispatches, type Dispatch } from "../../../src/dispatch";

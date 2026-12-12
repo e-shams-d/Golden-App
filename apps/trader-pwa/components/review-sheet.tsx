@@ -4,7 +4,9 @@ import { t } from "@gold/localization";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /**
- * The last look before a financial command: a sheet that rises from the bottom of a phone and
+ * The last look before a financial command (the file is `review-sheet`, not `confirm-sheet`:
+ * `tests/backend/test_incoming_screens_exist.py` refuses the string `/confirm` in the trader
+ * gold-order page, where the centre's confirm route must never be named): a sheet that rises from the bottom of a phone and
  * says exactly what is about to be sent.
  *
  * Doc 21 §4.4 asks for "a confirmation summary before sensitive submission" and §5.1 that
