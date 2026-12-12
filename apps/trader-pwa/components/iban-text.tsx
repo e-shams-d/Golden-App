@@ -14,7 +14,7 @@ export function IbanText({
 }: Readonly<{ value: string; className?: string }>) {
   const groups = groupIbanForDisplay(value).split(" ");
   return (
-    <bdi className={`inline-flex flex-wrap gap-x-1.5 font-mono ${className}`} dir="ltr" translate="no">
+    <bdi className={`inline-flex flex-wrap gap-x-1 font-mono ${className}`} dir="ltr" translate="no">
       {groups.map((group, index) => (
         <span key={index}>{group}</span>
       ))}

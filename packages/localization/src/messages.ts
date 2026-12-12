@@ -28,6 +28,9 @@ export const faMessages = {
   // from a value that is legitimately absent, which gets its own wording where it appears.
   "common.unknown": "نامشخص",
   "common.cancel": "انصراف",
+  "common.copy": "کپی",
+  "common.copied": "کپی شد",
+  "common.copyFailed": "کپی نشد؛ آن را نگه دارید و دستی کپی کنید",
   "state.loading.title": "در حال دریافت اطلاعات",
   "state.loading.description": "لطفاً چند لحظه منتظر بمانید.",
   "state.error.title": "دریافت اطلاعات انجام نشد",
@@ -253,6 +256,9 @@ export const faMessages = {
   "result.technicalDetails": "جزئیات فنی و اعتبارسنجی",
   "result.contentHash": "اثر انگشت محتوا",
   "result.downloadCard": "دریافت کارت نتیجه",
+  "result.shareCard": "اشتراک کارت نتیجه",
+  "result.sharing": "در حال آماده‌سازی…",
+  "result.shareFailed": "اشتراک انجام نشد. کارت را دریافت کنید و خودتان بفرستید.",
   "result.corrected":
     "این نتیجه اصلاح شده است. نسخه‌ای که می‌بینید آخرین نسخه است و نسخه‌های پیشین جایگزین شده‌اند.",
   "result.acknowledgedAlready": "شما این نتیجه را تأیید کرده‌اید در",
