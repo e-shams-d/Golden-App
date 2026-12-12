@@ -199,6 +199,16 @@ class TraderUser(Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # When this contact last asked the centre to reset a forgotten password, or `NULL`
+    # when nothing is waiting. The centre's recovery queue is "rows where this is set",
+    # and the reset or a dismissal clears it. A column rather than a table because the
+    # queue holds at most one open item per contact and the history already lives in
+    # `auth_events` (the request) and `audit_logs` (the reset or dismissal). Added by
+    # `20261212_0047`.
+    recovery_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     record_version: Mapped[int] = record_version_column()
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()

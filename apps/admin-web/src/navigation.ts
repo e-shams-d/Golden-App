@@ -41,6 +41,15 @@ export const adminNavigation = [
   // `trader.approve` rather than `trader.read`: approving is what this screen is for, and
   // the three roles that hold it are the three that would use it.
   { href: "/traders", label: t("admin.nav.traders"), permission: "trader.approve", icon: "traders" },
+  // Trader password recovery. Gated on `trader.suspend`, the grant the reset and the
+  // dismissal are guarded on — the action rule — so it appears to `manager` and
+  // `business_admin`, the roles a centre trusts to verify a caller by phone.
+  {
+    href: "/trader-password-recovery",
+    label: t("admin.nav.traderRecovery"),
+    permission: "trader.suspend",
+    icon: "key",
+  },
   // Staff administration. `user.read` is the action here in the sense that matters — it is
   // the permission the list route is guarded on, and it is held by `business_admin` alone,
   // so it discriminates without needing a stronger one.

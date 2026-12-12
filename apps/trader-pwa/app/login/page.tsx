@@ -39,12 +39,22 @@ export default function TraderLoginPage() {
         className="trader-auth-form mx-auto w-full max-w-md"
         failureMessage={t("login.failure")}
         footer={
-          <Link
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-3 text-center font-bold text-primary"
-            href="/register"
-          >
-            {t("trader.login.registerPrompt")}
-          </Link>
+          <div className="grid gap-3">
+            {/* Recovery is centre-assisted (no SMS provider): this starts a request that staff
+                answer by calling the registered number back. */}
+            <Link
+              className="inline-flex min-h-11 items-center justify-center underline underline-offset-4"
+              href="/forgot-password"
+            >
+              {t("trader.recovery.forgotLink")}
+            </Link>
+            <Link
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-3 text-center font-bold text-primary"
+              href="/register"
+            >
+              {t("trader.login.registerPrompt")}
+            </Link>
+          </div>
         }
         identifierHint={t("trader.login.identifierHint")}
         identifierInputMode="tel"

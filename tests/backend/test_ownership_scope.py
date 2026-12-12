@@ -46,6 +46,26 @@ SCOPE_EXEMPT: dict[str, str] = {
         "for. It is scoped by the unique login identifier instead, and returns at "
         "most one row."
     ),
+    "commands/trader_password_recovery.py::request_recovery": (
+        "a forgotten-password request, which by definition runs without a session: the person "
+        "cannot sign in, which is why they are asking. Looked up by the unique login phone "
+        "number, like `_load_identity`, returns at most one row, and the route answers the same "
+        "thing whether or not it matched."
+    ),
+    "commands/trader_password_recovery.py::recover_trader_password": (
+        "completing a recovery after the centre's reset. The account is in `recovery_required`, "
+        "which refuses authentication, so no session and no actor can exist. Looked up by the "
+        "unique login phone number and proven by the temporary password, exactly as login is."
+    ),
+    "api/v1/trader_password_recovery.py::list_recovery_requests": (
+        "the centre's recovery queue, which is every waiting contact across all traders by "
+        "design — one centre calls them back. Guarded by `trader.read`, which no trader role "
+        "resolves, so the audience separation is what refuses a trader, as with `listTraders`."
+    ),
+    "api/v1/trader_password_recovery.py::get_recovery_request": (
+        "one entry of the centre's recovery queue, read by staff just before a reset. Guarded "
+        "by `trader.read`, which no trader role resolves, as with `getTrader`."
+    ),
     "commands/payment_batch.py::_verify_sources_are_still_current": (
         "M6 slice 3's finalization guard. A batch version deliberately carries rows belonging "
         "to **many** traders — it is one file the centre sends to a bank — and this query "

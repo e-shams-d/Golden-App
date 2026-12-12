@@ -51,6 +51,14 @@ PUBLIC_PAGES: dict[str, dict[str, str]] = {
     "trader-pwa": {
         "login": "the sign-in form; renders nothing about anybody until it is submitted",
         "register": "self-registration, which by definition precedes an account",
+        "forgot-password": (
+            "asking the centre to reset a forgotten password; the person cannot sign in, which is "
+            "why they are here. Renders no account data and answers the same for every number"
+        ),
+        "recover-password": (
+            "completing a recovery after the centre's reset; the account is in "
+            "`recovery_required`, which refuses sign-in. Renders no account data"
+        ),
         "offline": "the service worker's fallback; it must render with no network and no session",
         "states": (
             "the rendered state catalogue, as in the admin application above: static markup used "

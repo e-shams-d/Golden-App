@@ -46,6 +46,11 @@ from app.commands.authenticate import (
 )
 from app.commands.change_own_password import change_own_password
 from app.commands.recover_admin_password import RecoveryAttempt, recover_admin_password
+from app.commands.trader_password_recovery import (
+    TraderRecoveryAttempt,
+    recover_trader_password,
+    request_recovery,
+)
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorEnvelope, ForbiddenError
 from app.core.request_context import get_request_id
@@ -719,6 +724,182 @@ def recover_admin_password_route(
             # Committed for the same reason a failed login is: the row explaining the
             # refusal is the whole record of an attempt, and rolling it back would erase
             # exactly the evidence this route exists to leave.
+            uow.commit()
+            raise UnauthenticatedError()
+
+        uow.commit()
+
+    return RecoverPasswordResponse(recovered=True)
+
+
+class TraderRecoveryRequest(BaseModel):
+    """Only the phone number. Nothing else is asked, so nothing else can be learned."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    phone_number: str = Field(min_length=1, max_length=32)
+
+
+class TraderRecoveryRequestResponse(BaseModel):
+    """`accepted: true`, always — for a customer, a stranger and a malformed number alike.
+
+    The same rule `POST /traders/register` follows: a public endpoint that told a caller
+    whether a phone number is a customer would be a membership oracle for the centre's
+    client list, and this one would also say which accounts are about to be reset.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    accepted: bool
+
+
+class TraderRecoverPasswordRequest(BaseModel):
+    """The temporary credential the centre set, and the one its owner chooses."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    phone_number: str = Field(min_length=1, max_length=32)
+    current_password: str = Field(min_length=1, max_length=1024)
+    new_password: str = Field(min_length=1, max_length=1024)
+
+
+def _refuse_when_rate_limited(
+    runtime: RuntimeServices, settings: Settings, key: str, client_host: str | None
+) -> None:
+    limiter = _limiter(runtime, settings)
+    if limiter is not None and client_host is not None:
+        decision = limiter.check(key, client_host)
+        if not decision.allowed:
+            raise AppError("RATE_LIMITED", "Too many attempts. Try again later.", 429)
+
+
+@router.post(
+    "/trader/recovery-requests",
+    response_model=TraderRecoveryRequestResponse,
+    operation_id="requestTraderPasswordRecovery",
+    summary="Ask the centre to reset a forgotten trader password. Public, rate-limited.",
+    responses={
+        429: {"model": ErrorEnvelope, "description": "Too many attempts."},
+        **VALIDATION_ERROR_RESPONSE,
+    },
+)
+def request_trader_password_recovery(
+    request: Request,
+    payload: TraderRecoveryRequest,
+    runtime: Annotated[RuntimeServices, Depends(get_runtime)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> TraderRecoveryRequestResponse:
+    """Put the request in the centre's queue, and say the same thing whatever happened.
+
+    **Nothing is reset here and nothing is sent.** The request only makes the contact visible
+    to staff, who verify the person by calling the number the platform already holds and then
+    set a temporary password. So a flood of requests produces work for staff to dismiss, not
+    access — and a request for somebody else's number does nothing to their password.
+
+    Rate-limited on both axes, like recovery: there is an identifier to limit against, so one
+    phone number cannot be queued over and over from many networks either.
+    """
+
+    now = utc_now()
+    client_host = _client_address(request)
+    user_agent = request.headers.get("user-agent")
+    _refuse_when_rate_limited(
+        runtime, settings, f"recovery-request:{payload.phone_number}", client_host
+    )
+
+    with runtime.uow_factory() as uow:
+        outcome = request_recovery(payload.phone_number, session=uow.session, now=now)
+        uow.session.add(
+            AuthEvent(
+                **SecurityEvent(
+                    # No session and no proof the caller is the contact, so the request is
+                    # not attributed to them — the same reasoning recovery records.
+                    actor_type="system_maintenance",
+                    event_type="credential.recovery_requested",
+                    event_class="credential",
+                    outcome=OUTCOME_SUCCESS if outcome.recorded else OUTCOME_FAILURE,
+                    ip_address=client_host,
+                    user_agent=user_agent,
+                    metadata_payload=(
+                        {"audience": Audience.TRADER.value}
+                        if outcome.refusal is None
+                        else {
+                            "audience": Audience.TRADER.value,
+                            "rejection_reason": outcome.refusal,
+                        }
+                    ),
+                ).as_row()
+            )
+        )
+        uow.commit()
+
+    return TraderRecoveryRequestResponse(accepted=True)
+
+
+@router.post(
+    "/trader/recover-password",
+    response_model=RecoverPasswordResponse,
+    operation_id="recoverTraderPassword",
+    summary="Complete a trader recovery after the centre's reset. Unauthenticated.",
+    responses={
+        401: {"model": ErrorEnvelope, "description": "The recovery could not be completed."},
+        429: {"model": ErrorEnvelope, "description": "Too many attempts."},
+        **VALIDATION_ERROR_RESPONSE,
+    },
+)
+def recover_trader_password_route(
+    request: Request,
+    payload: TraderRecoverPasswordRequest,
+    runtime: Annotated[RuntimeServices, Depends(get_runtime)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RecoverPasswordResponse:
+    """`recover_admin_password_route` for the trader audience, keyed on the phone number.
+
+    One answer for every failure, rate-limited on both axes, no session issued — each for the
+    reason that route's docstring gives.
+    """
+
+    now = utc_now()
+    client_host = _client_address(request)
+    user_agent = request.headers.get("user-agent")
+    _refuse_when_rate_limited(
+        runtime, settings, f"recover-trader:{payload.phone_number}", client_host
+    )
+
+    with runtime.uow_factory() as uow:
+        outcome = recover_trader_password(
+            TraderRecoveryAttempt(
+                phone_number=payload.phone_number,
+                current_password=payload.current_password,
+                new_password=payload.new_password,
+            ),
+            session=uow.session,
+            policy=CREDENTIAL_REDACTION,
+            parameters=Argon2Parameters.from_settings(settings),
+            password_max_length=settings.password_max_length,
+            actor=AuditActor(actor_type="system_maintenance"),
+            context=AuditContext(request_id=get_request_id()),
+            now=now,
+        )
+
+        if not outcome.succeeded:
+            uow.session.rollback()
+            uow.session.add(
+                AuthEvent(
+                    **SecurityEvent(
+                        actor_type="system_maintenance",
+                        event_type="credential.recovery_failed",
+                        event_class="credential",
+                        outcome=OUTCOME_FAILURE,
+                        ip_address=client_host,
+                        user_agent=user_agent,
+                        metadata_payload={
+                            "audience": Audience.TRADER.value,
+                            "rejection_reason": outcome.refusal or "unknown",
+                        },
+                    ).as_row()
+                )
+            )
             uow.commit()
             raise UnauthenticatedError()
 
