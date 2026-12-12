@@ -85,7 +85,7 @@ export default function AdminPasswordPage() {
             <span className="font-medium">{t("password.current")}</span>
             <input
               autoComplete="current-password"
-              className="rounded border px-2 py-1"
+              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
               onChange={(event) => setCurrent(event.target.value)}
               required
@@ -98,7 +98,7 @@ export default function AdminPasswordPage() {
             <span className="font-medium">{t("password.next")}</span>
             <input
               autoComplete="new-password"
-              className="rounded border px-2 py-1"
+              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
               onChange={(event) => setNext(event.target.value)}
               required
@@ -111,7 +111,7 @@ export default function AdminPasswordPage() {
             <span className="font-medium">{t("password.again")}</span>
             <input
               autoComplete="new-password"
-              className="rounded border px-2 py-1"
+              className="rounded-control border border-default px-2 py-1"
               disabled={busy}
               onChange={(event) => setAgain(event.target.value)}
               required
@@ -121,12 +121,12 @@ export default function AdminPasswordPage() {
           </label>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+            <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
               {notice}
             </p>
           ) : null}
 
-          <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
+          <button className="rounded-control border border-default px-3 py-1 font-bold" disabled={busy} type="submit">
             {t("password.submit")}
           </button>
         </form>

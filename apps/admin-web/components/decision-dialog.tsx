@@ -1,7 +1,10 @@
 "use client";
 
 import { t } from "@gold/localization";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+
+import { AdminDialog, DialogActions } from "./ui/admin-dialog";
+import { PasswordInput } from "./ui/password-input";
 
 /**
  * The approve and reject dialogs. §13.5 and §13.6 of the screen specification.
@@ -20,6 +23,12 @@ import { useState } from "react";
  * **The UI updates only after authoritative server success.** §13.5's closing line. `onDecided`
  * is called with the server's response and nothing is assumed before it — an optimistic update
  * here would show an approval that did not happen, on the one screen where that matters most.
+ *
+ * **A modal, and a summary first.** Since the admin UX pass this is a native `<dialog>`
+ * (`AdminDialog`): the page behind is inert, Escape cancels unless a command is in flight, and
+ * focus starts on the password and returns to the button that opened it. Above the step-up it
+ * shows what is being decided (batch, version, rows, total, bank, fingerprint), passed in by the
+ * page as `summary` — rendered, never read: the dialog still receives no hash.
  */
 
 export type DecisionKind = "approve" | "reject";
@@ -30,6 +39,7 @@ export function DecisionDialog({
   kind,
   onCancel,
   onSubmit,
+  summary,
 }: {
   /** True while the command is in flight. The dialog stays open and disabled. */
   readonly busy: boolean;
@@ -44,6 +54,8 @@ export function DecisionDialog({
    * so it cannot send a different one.
    */
   readonly onSubmit: (input: { password: string; reason: string }) => void;
+  /** What is being decided, as the page rendered it from the server's view. */
+  readonly summary?: ReactNode;
 }) {
   const [password, setPassword] = useState("");
   const [reason, setReason] = useState("");
@@ -57,25 +69,25 @@ export function DecisionDialog({
     password.length > 0 && confirmed && (kind === "approve" || reason.trim().length > 0);
 
   return (
-    <div
-      aria-labelledby="decision-dialog-title"
-      aria-modal="true"
-      className="mt-6 rounded-2xl border-2 border-accent-strong bg-panel p-5"
-      data-testid={`decision-dialog-${kind}`}
-      role="dialog"
+    <AdminDialog
+      busy={busy}
+      description={
+        kind === "approve" ? t("admin.decide.approveBody") : t("admin.decide.rejectBody")
+      }
+      onClose={onCancel}
+      open
+      testId={`decision-dialog-${kind}`}
+      title={kind === "approve" ? t("admin.decide.approveTitle") : t("admin.decide.rejectTitle")}
+      tone={kind === "reject" ? "danger" : "default"}
     >
-      <h2 className="text-2xl font-black" id="decision-dialog-title">
-        {kind === "approve" ? t("admin.decide.approveTitle") : t("admin.decide.rejectTitle")}
-      </h2>
-      <p className="mt-2 leading-8 text-muted">
-        {kind === "approve" ? t("admin.decide.approveBody") : t("admin.decide.rejectBody")}
-      </p>
+      {summary}
 
       {kind === "reject" ? (
         <label className="mt-4 block">
           <span className="font-bold">{t("admin.decide.reasonLabel")}</span>
           <textarea
-            className="mt-1 w-full rounded-lg border border-default p-2"
+            data-autofocus=""
+            className="mt-1 w-full rounded-control border border-default p-2"
             data-testid="decision-reason"
             disabled={busy}
             onChange={(event) => setReason(event.target.value)}
@@ -90,13 +102,13 @@ export function DecisionDialog({
         {/* The step-up. `12_Security_RBAC_Audit.md:512`: a valid session is not sufficient
             assurance for this. It proves whoever holds the session was present a moment ago. */}
         <span className="font-bold">{t("admin.decide.passwordLabel")}</span>
-        <input
+        <PasswordInput
           autoComplete="current-password"
-          className="mt-1 w-full rounded-lg border border-default p-2"
+          data-autofocus={kind === "approve" ? "" : undefined}
+          className="mt-1"
           data-testid="decision-password"
           disabled={busy}
           onChange={(event) => setPassword(event.target.value)}
-          type="password"
           value={password}
         />
       </label>
@@ -104,6 +116,7 @@ export function DecisionDialog({
       <label className="mt-4 flex items-start gap-2">
         <input
           checked={confirmed}
+          className="mt-1 size-4 accent-[var(--gold-700)]"
           data-testid="decision-confirm"
           disabled={busy}
           onChange={(event) => setConfirmed(event.target.checked)}
@@ -116,7 +129,7 @@ export function DecisionDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
+          className="mt-4 rounded-control border border-danger bg-danger-subtle p-3"
           data-testid="decision-error"
           role="alert"
         >
@@ -124,25 +137,18 @@ export function DecisionDialog({
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        <button
-          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
-          data-testid="decision-submit"
-          disabled={busy || !ready}
-          onClick={() => onSubmit({ password, reason })}
-          type="button"
-        >
-          {busy ? t("admin.decide.working") : t("admin.decide.submit")}
-        </button>
-        <button
-          className="rounded-lg border border-default px-4 py-2 font-bold"
-          disabled={busy}
-          onClick={onCancel}
-          type="button"
-        >
-          {t("common.cancel")}
-        </button>
-      </div>
-    </div>
+      <DialogActions
+        busy={busy}
+        busyLabel={t("admin.decide.working")}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("admin.decide.submit")}
+        confirmTestId="decision-submit"
+        disabled={!ready}
+        focusCancel={false}
+        onCancel={onCancel}
+        onConfirm={() => onSubmit({ password, reason })}
+        tone={kind === "reject" ? "danger" : "default"}
+      />
+    </AdminDialog>
   );
 }

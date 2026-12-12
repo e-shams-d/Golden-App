@@ -144,7 +144,7 @@ export default function BankStatementsPage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -159,7 +159,7 @@ export default function BankStatementsPage() {
             ) : (
               <ul className="space-y-2" data-testid="statement-list">
                 {phase.statements.map((statement) => (
-                  <li className="rounded border p-3 text-sm" key={statement.id}>
+                  <li className="rounded-control border border-default p-3 text-sm" key={statement.id}>
                     <Link
                       className="font-medium underline"
                       href={`/bank-statements/${statement.id}`}
@@ -183,7 +183,7 @@ export default function BankStatementsPage() {
 
             <section
               aria-labelledby="statement-new-heading"
-              className="space-y-3 rounded border p-4"
+              className="space-y-3 rounded-control border border-default p-4"
             >
               <h2 className="text-lg font-semibold" id="statement-new-heading">
                 {t("statement.fileNew")}
@@ -209,7 +209,7 @@ export default function BankStatementsPage() {
                   <label className="block text-sm">
                     <span className="font-medium">{t("statement.account")}</span>
                     <select
-                      className="mt-1 w-full rounded border p-2"
+                      className="mt-1 w-full rounded-control border border-default p-2"
                       data-testid="statement-account"
                       disabled={busy}
                       onChange={(event) =>
@@ -229,7 +229,7 @@ export default function BankStatementsPage() {
                   <label className="block text-sm">
                     <span className="font-medium">{t("statement.version")}</span>
                     <select
-                      className="mt-1 w-full rounded border p-2"
+                      className="mt-1 w-full rounded-control border border-default p-2"
                       data-testid="statement-version"
                       disabled={busy}
                       onChange={(event) =>
@@ -249,7 +249,7 @@ export default function BankStatementsPage() {
                   <label className="block text-sm">
                     <span className="font-medium">{t("statement.rangeStart")}</span>
                     <input
-                      className="mt-1 w-full rounded border p-2"
+                      className="mt-1 w-full rounded-control border border-default p-2"
                       data-testid="statement-range-start"
                       disabled={busy}
                       onChange={(event) =>
@@ -263,7 +263,7 @@ export default function BankStatementsPage() {
                   <label className="block text-sm">
                     <span className="font-medium">{t("statement.rangeEnd")}</span>
                     <input
-                      className="mt-1 w-full rounded border p-2"
+                      className="mt-1 w-full rounded-control border border-default p-2"
                       data-testid="statement-range-end"
                       disabled={busy}
                       onChange={(event) => setForm({ ...form, dateRangeEnd: event.target.value })}
@@ -281,7 +281,7 @@ export default function BankStatementsPage() {
                     <span className="font-medium">{t("statement.file")}</span>
                     <input
                       accept=".xlsx,.csv"
-                      className="mt-1 w-full rounded border p-2"
+                      className="mt-1 w-full rounded-control border border-default p-2"
                       data-testid="statement-file"
                       disabled={busy}
                       onChange={(event) => {
@@ -309,7 +309,7 @@ export default function BankStatementsPage() {
                   )}
 
                   <button
-                    className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                    className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                     data-testid="statement-create"
                     disabled={
                       busy ||

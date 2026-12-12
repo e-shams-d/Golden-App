@@ -141,7 +141,7 @@ export default function BankConfigurationPage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -160,7 +160,7 @@ export default function BankConfigurationPage() {
               ) : (
                 <ul className="space-y-2" data-testid="bank-profile-list">
                   {phase.profiles.map((profile) => (
-                    <li className="rounded border p-3" key={profile.id}>
+                    <li className="rounded-control border border-default p-3" key={profile.id}>
                       <Link
                         className="font-medium underline"
                         href={`/bank-configuration/${profile.id}`}
@@ -179,7 +179,7 @@ export default function BankConfigurationPage() {
               )}
             </section>
 
-            <section aria-labelledby="bank-new-profile-heading" className="space-y-3 rounded border p-4">
+            <section aria-labelledby="bank-new-profile-heading" className="space-y-3 rounded-control border border-default p-4">
               <h2 className="text-lg font-semibold" id="bank-new-profile-heading">
                 {t("bank.newProfile")}
               </h2>
@@ -189,7 +189,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.code")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-profile-code"
                   disabled={busy}
                   onChange={(event) =>
@@ -202,7 +202,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.displayName")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-profile-name"
                   disabled={busy}
                   onChange={(event) =>
@@ -218,7 +218,7 @@ export default function BankConfigurationPage() {
                     a base-10 integer string on the wire and a number input invites a browser to
                     reformat, round, or offer scientific notation for one. */}
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-profile-default-limit"
                   disabled={busy}
                   inputMode="numeric"
@@ -233,7 +233,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.afterCutoffLimit")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-profile-cutoff-limit"
                   disabled={busy}
                   inputMode="numeric"
@@ -254,7 +254,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.cutoffTime")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-profile-cutoff-time"
                   disabled={busy}
                   onChange={(event) =>
@@ -295,7 +295,7 @@ export default function BankConfigurationPage() {
               </label>
 
               <button
-                className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                 data-testid="bank-profile-create"
                 disabled={
                   busy ||
@@ -323,7 +323,7 @@ export default function BankConfigurationPage() {
               ) : (
                 <ul className="space-y-2" data-testid="bank-account-list">
                   {phase.accounts.map((account) => (
-                    <li className="rounded border p-3" key={account.id}>
+                    <li className="rounded-control border border-default p-3" key={account.id}>
                       <BidiText>{account.display_name}</BidiText>
                       <span className="ms-3 text-sm">
                         <BidiText>{account.account_role}</BidiText>
@@ -340,7 +340,7 @@ export default function BankConfigurationPage() {
               )}
             </section>
 
-            <section aria-labelledby="bank-new-account-heading" className="space-y-3 rounded border p-4">
+            <section aria-labelledby="bank-new-account-heading" className="space-y-3 rounded-control border border-default p-4">
               <h2 className="text-lg font-semibold" id="bank-new-account-heading">
                 {t("bank.newAccount")}
               </h2>
@@ -348,7 +348,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.accountProfile")}</span>
                 <select
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-account-profile"
                   disabled={busy}
                   onChange={(event) =>
@@ -368,7 +368,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.displayName")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2"
+                  className="mt-1 w-full rounded-control border border-default p-2"
                   data-testid="bank-account-name"
                   disabled={busy}
                   onChange={(event) =>
@@ -381,7 +381,7 @@ export default function BankConfigurationPage() {
               <label className="block">
                 <span className="font-bold">{t("bank.iban")}</span>
                 <input
-                  className="mt-1 w-full rounded border p-2 font-mono"
+                  className="mt-1 w-full rounded-control border border-default p-2 font-mono"
                   data-testid="bank-account-iban"
                   disabled={busy}
                   onChange={(event) =>
@@ -392,7 +392,7 @@ export default function BankConfigurationPage() {
               </label>
 
               <button
-                className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                 data-testid="bank-account-create"
                 disabled={
                   busy ||

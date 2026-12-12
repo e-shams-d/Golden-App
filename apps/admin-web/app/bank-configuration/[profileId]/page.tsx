@@ -13,6 +13,7 @@ import {
   readBankProfile,
   type BankProfileDetail,
 } from "../../../src/bank-configuration";
+import { Amount } from "../../../components/ui/amount";
 
 /**
  * One bank's configurations, and the one act that changes which rules apply.
@@ -107,7 +108,7 @@ export default function BankProfilePage() {
           <h1 className="text-xl font-semibold" id="bank-profile-heading">
             {t("bank.profileTitle")}
           </h1>
-          <Link className="rounded border px-3 py-1 text-sm" href="/bank-configuration">
+          <Link className="rounded-control border border-default px-3 py-1 text-sm" href="/bank-configuration">
             {t("bank.backToList")}
           </Link>
         </div>
@@ -133,7 +134,7 @@ export default function BankProfilePage() {
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -198,10 +199,10 @@ export default function BankProfilePage() {
                         {/* Rendered as the strings they arrive as. Nothing here parses a rial
                             figure into a JavaScript number; `MONEY_TIME_CONTRACT.md` rule 9. */}
                         <td>
-                          <BidiText>{version.default_transfer_limit_irr ?? "—"}</BidiText>
+                          {version.default_transfer_limit_irr === null ? "—" : <Amount value={version.default_transfer_limit_irr} />}
                         </td>
                         <td>
-                          <BidiText>{version.after_cutoff_transfer_limit_irr ?? "—"}</BidiText>
+                          {version.after_cutoff_transfer_limit_irr === null ? "—" : <Amount value={version.after_cutoff_transfer_limit_irr} />}
                         </td>
                         <td>
                           <BidiText>{version.cutoff_time ?? "—"}</BidiText>
@@ -216,7 +217,7 @@ export default function BankProfilePage() {
                                   means activating another one. */}
                               <span>{t("bank.activateConfirm")}</span>
                               <button
-                                className="rounded border px-2 py-1 font-bold disabled:opacity-50"
+                                className="rounded-control border border-default px-2 py-1 font-bold disabled:opacity-50"
                                 data-testid="bank-activate-confirm"
                                 disabled={busy}
                                 onClick={() => activate(version.id)}
@@ -225,7 +226,7 @@ export default function BankProfilePage() {
                                 {busy ? t("bank.activating") : t("bank.activateYes")}
                               </button>
                               <button
-                                className="rounded border px-2 py-1"
+                                className="rounded-control border border-default px-2 py-1"
                                 disabled={busy}
                                 onClick={() => setConfirming(null)}
                                 type="button"
@@ -235,7 +236,7 @@ export default function BankProfilePage() {
                             </span>
                           ) : (
                             <button
-                              className="rounded border px-2 py-1 disabled:opacity-50"
+                              className="rounded-control border border-default px-2 py-1 disabled:opacity-50"
                               data-testid="bank-activate"
                               disabled={busy}
                               onClick={() => {

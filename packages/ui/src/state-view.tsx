@@ -151,7 +151,7 @@ export function StateView({
     <section
       aria-busy={kind === "loading"}
       aria-live={kind === "loading" ? "polite" : undefined}
-      className="mx-auto flex min-h-72 w-full max-w-2xl flex-col items-center justify-center rounded-2xl border border-default bg-panel p-8 text-center shadow-raised"
+      className="mx-auto flex min-h-72 w-full max-w-2xl flex-col items-center justify-center rounded-card border border-default bg-panel p-8 text-center shadow-raised"
       role={isAlert ? "alert" : "status"}
     >
       <span className="mb-4 rounded-full border border-current px-3 py-1 text-sm font-bold">

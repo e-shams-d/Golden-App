@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -43,7 +43,7 @@ export function SessionPanel() {
 
   if (session.kind === "loading") {
     return (
-      <section className="mt-6 rounded-2xl border border-default bg-panel p-5" role="status">
+      <section className="admin-surface px-5 py-3" role="status">
         <p className="text-muted">{t("admin.session.loading")}</p>
       </section>
     );
@@ -51,11 +51,11 @@ export function SessionPanel() {
 
   if (session.kind === "anonymous") {
     return (
-      <section className="mt-6 rounded-2xl border border-default bg-panel p-5">
+      <section className="admin-surface p-5">
         <h2 className="text-xl font-black">{t("admin.landing.anonymousTitle")}</h2>
         <p className="mt-2 leading-8 text-muted">{t("admin.landing.anonymousBody")}</p>
         <Link
-          className="mt-4 inline-block rounded-lg bg-action px-4 py-3 font-bold text-inverse"
+          className="admin-press mt-4 inline-flex min-h-10 items-center rounded-control bg-action px-5 font-bold text-inverse hover:bg-action-hover"
           href="/login"
         >
           {t("admin.landing.signIn")}
@@ -65,12 +65,18 @@ export function SessionPanel() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-5">
-      <h2 className="text-xl font-black">{t("admin.landing.signedInTitle")}</h2>
-      <p className="mt-2 leading-8 text-muted">{t("admin.landing.signedInBody")}</p>
-      <p className="mt-3 font-bold">
-        {t("admin.landing.permissionCount").replace("{count}", String(session.permissions.length))}
+    // A slim line rather than a gold box: once signed in, this is context, and the queues below
+    // are what the page is for. The explanation is kept, smaller, because it answers the first
+    // question a new member of staff asks ("why is my menu shorter than hers?").
+    <section className="admin-surface flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3">
+      <h2 className="font-black">{t("admin.landing.signedInTitle")}</h2>
+      <p className="text-sm font-bold">
+        {t("admin.landing.permissionCount").replace(
+          "{count}",
+          toPersianDigits(session.permissions.length),
+        )}
       </p>
+      <p className="w-full text-sm leading-6 text-muted">{t("admin.landing.signedInBody")}</p>
     </section>
   );
 }

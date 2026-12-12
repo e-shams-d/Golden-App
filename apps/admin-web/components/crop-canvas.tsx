@@ -116,21 +116,21 @@ export function CropCanvas({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="rounded-lg border border-default px-3 py-1 font-bold"
+          className="rounded-control border border-default px-3 py-1 font-bold"
           onClick={() => setZoom((current) => Math.min(4, current + 0.25))}
           type="button"
         >
           {t("admin.workspace.zoomIn")}
         </button>
         <button
-          className="rounded-lg border border-default px-3 py-1 font-bold"
+          className="rounded-control border border-default px-3 py-1 font-bold"
           onClick={() => setZoom((current) => Math.max(0.25, current - 0.25))}
           type="button"
         >
           {t("admin.workspace.zoomOut")}
         </button>
         <button
-          className="rounded-lg border border-default px-3 py-1 font-bold"
+          className="rounded-control border border-default px-3 py-1 font-bold"
           onClick={() => setZoom(1)}
           type="button"
         >
@@ -144,7 +144,7 @@ export function CropCanvas({
       {/* `overflow-auto` is the pan: the surface is larger than its frame at any zoom above 1, and
           scrolling it is what moves the view. A bespoke drag-to-pan would take the pointer away
           from the crop, which is the gesture this element is actually for. */}
-      <div className="max-h-[32rem] overflow-auto rounded-2xl border border-default bg-sunken p-2">
+      <div className="max-h-[32rem] overflow-auto rounded-card border border-default bg-sunken p-2">
         <div
           aria-label={t("admin.workspace.crop")}
           className="relative touch-none select-none"
@@ -247,7 +247,7 @@ function NumberField({
     <label className="flex flex-col gap-1 text-sm font-bold">
       {label}
       <input
-        className="rounded-lg border border-default bg-panel px-3 py-2"
+        className="rounded-control border border-default bg-panel px-3 py-2"
         max={max}
         min={0}
         onChange={(event) => {
@@ -263,7 +263,7 @@ function NumberField({
 
 function Coordinate({ label, value }: { readonly label: string; readonly value: string }) {
   return (
-    <div className="rounded-lg bg-sunken px-3 py-2">
+    <div className="rounded-control bg-sunken px-3 py-2">
       <dt className="text-muted">{label}</dt>
       {/* Latin digits deliberately. This is the exact string sent to the server and stored in
           `NUMERIC(10,6)`; rendering it in Persian digits would show a value that is not the one on

@@ -16,6 +16,7 @@ import {
   type IncomingMatch,
   type IncomingReceipt,
 } from "../../../src/incoming-payments";
+import { Amount } from "../../../components/ui/amount";
 
 /**
  * One claim that a trader paid, and the two judgements the centre makes about it.
@@ -150,7 +151,7 @@ export default function AdminIncomingPaymentPage() {
               <div>
                 <dt className="text-sm font-medium">{t("receipt.claimedAmount")}</dt>
                 <dd>
-                  <BidiText>{phase.receipt.amount_irr}</BidiText>
+                  <Amount className="font-bold" unit="IRR" value={phase.receipt.amount_irr} />
                 </dd>
               </div>
               <div>
@@ -161,7 +162,7 @@ export default function AdminIncomingPaymentPage() {
                   {phase.receipt.confirmed_amount_irr === null ? (
                     <span>{t("receipt.notConfirmedYet")}</span>
                   ) : (
-                    <BidiText>{phase.receipt.confirmed_amount_irr}</BidiText>
+                    <Amount className="font-bold" unit="IRR" value={phase.receipt.confirmed_amount_irr} />
                   )}
                 </dd>
               </div>
@@ -182,7 +183,7 @@ export default function AdminIncomingPaymentPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -200,7 +201,7 @@ export default function AdminIncomingPaymentPage() {
                       can read is indistinguishable from a row that was removed — and the sequence
                       of judgements is what makes a confirmation reviewable. */}
                   {phase.matches.map((match) => (
-                    <li className="rounded border p-3" data-status={match.status} key={match.id}>
+                    <li className="rounded-control border border-default p-3" data-status={match.status} key={match.id}>
                       <p className="text-sm">
                         <span className="font-medium">{t("receipt.matchStatus")}: </span>
                         <BidiText>{match.status}</BidiText>
@@ -226,7 +227,7 @@ export default function AdminIncomingPaymentPage() {
                       {match.status === "proposed" ? (
                         <div className="mt-2 space-y-2">
                           <button
-                            className="rounded border px-2 py-1 text-xs"
+                            className="rounded-control border border-default px-2 py-1 text-xs"
                             disabled={busy}
                             onClick={() =>
                               setRejectingId(rejectingId === match.id ? null : match.id)
@@ -236,7 +237,7 @@ export default function AdminIncomingPaymentPage() {
                             {t("receipt.reject")}
                           </button>
                           <button
-                            className="rounded border px-2 py-1 text-xs"
+                            className="rounded-control border border-default px-2 py-1 text-xs"
                             disabled={busy}
                             onClick={() => setConfirmMatchId(match.id)}
                             type="button"
@@ -269,7 +270,7 @@ export default function AdminIncomingPaymentPage() {
                               <label className="flex flex-col gap-1 text-xs">
                                 <span className="font-medium">{t("receipt.rejectReason")}</span>
                                 <textarea
-                                  className="rounded border px-2 py-1"
+                                  className="rounded-control border border-default px-2 py-1"
                                   disabled={busy}
                                   onChange={(event) => setRejectionReason(event.target.value)}
                                   required
@@ -278,7 +279,7 @@ export default function AdminIncomingPaymentPage() {
                                 />
                               </label>
                               <button
-                                className="rounded border px-2 py-1 text-xs"
+                                className="rounded-control border border-default px-2 py-1 text-xs"
                                 disabled={busy}
                                 type="submit"
                               >
@@ -294,7 +295,7 @@ export default function AdminIncomingPaymentPage() {
               )}
 
               <form
-                className="space-y-2 rounded border p-3"
+                className="space-y-2 rounded-control border border-default p-3"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(async () => {
@@ -311,7 +312,7 @@ export default function AdminIncomingPaymentPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("receipt.proposeRowId")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setRowId(event.target.value)}
                     required
@@ -321,13 +322,13 @@ export default function AdminIncomingPaymentPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("receipt.proposeReason")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setProposeReason(event.target.value)}
                     value={proposeReason}
                   />
                 </label>
-                <button className="rounded border px-3 py-1 text-sm" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1 text-sm" disabled={busy} type="submit">
                   {t("receipt.propose")}
                 </button>
               </form>
@@ -336,7 +337,7 @@ export default function AdminIncomingPaymentPage() {
             {confirmMatchId !== "" ? (
               <form
                 aria-labelledby="confirm-heading"
-                className="space-y-3 rounded border p-4"
+                className="space-y-3 rounded-control border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void act(async () => {
@@ -366,7 +367,7 @@ export default function AdminIncomingPaymentPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("receipt.confirmAmount")}</span>
                   <input
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     inputMode="numeric"
                     onChange={(event) => setConfirmAmount(event.target.value)}
@@ -377,14 +378,14 @@ export default function AdminIncomingPaymentPage() {
                 <label className="flex flex-col gap-1 text-sm">
                   <span className="font-medium">{t("receipt.confirmNote")}</span>
                   <textarea
-                    className="rounded border px-2 py-1"
+                    className="rounded-control border border-default px-2 py-1"
                     disabled={busy}
                     onChange={(event) => setConfirmNote(event.target.value)}
                     rows={2}
                     value={confirmNote}
                   />
                 </label>
-                <button className="rounded border px-3 py-1 font-bold" disabled={busy} type="submit">
+                <button className="rounded-control border border-default px-3 py-1 font-bold" disabled={busy} type="submit">
                   {t("receipt.confirm")}
                 </button>
               </form>

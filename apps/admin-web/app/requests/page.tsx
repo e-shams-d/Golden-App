@@ -3,9 +3,22 @@
 import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { Amount } from "../../components/ui/amount";
+import { CopyButton } from "../../components/ui/copy-button";
+import { IbanText } from "../../components/ui/iban-text";
+import { PageHeader } from "../../components/ui/page-header";
+import {
+  RowCheckbox,
+  SelectAllCheckbox,
+  SelectionBar,
+  useRowSelection,
+} from "../../components/ui/row-selection";
+import { SearchField, matchesQuery } from "../../components/ui/search-field";
+import { SegmentedControl } from "../../components/ui/segmented-control";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listRequests, type RequestListing } from "../../src/payment-requests";
 
 /**
@@ -40,6 +53,7 @@ const FILTERS = [
 export default function AdminRequestsPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [status, setStatus] = useState<string>("submitted_to_center");
+  const [query, setQuery] = useState("");
 
   // A 403 is a different screen from a 500: one says "not for you", the other says "try
   // again". Rendering the same panel for both sends an operator to fix a network they cannot.
@@ -72,138 +86,196 @@ export default function AdminRequestsPage() {
     setStatus(value);
   };
 
+  // The search narrows the rows the server already returned for this status: number,
+  // beneficiary and IBAN, the three things an accountant is asked about on the phone.
+  const shown = useMemo(
+    () =>
+      (phase.kind === "ready" ? phase.items : []).filter(({ request, current_revision: revision }) =>
+        matchesQuery(query, [
+          request.request_number,
+          revision?.beneficiary_name_snapshot,
+          revision?.beneficiary_iban_snapshot,
+        ]),
+      ),
+    [phase, query],
+  );
+  const selection = useRowSelection(shown.map(({ request }) => request.id));
+  const selectedNumbers = shown
+    .filter(({ request }) => selection.selected.has(request.id))
+    .map(({ request }) => request.request_number);
+
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.requests.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">
-          {t("admin.requests.description")}
-        </p>
+      <PageHeader
+        crumbs={[]}
+        description={t("admin.requests.description")}
+        title={t("admin.requests.title")}
+      />
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {FILTERS.map((value) => (
-            <button
-              aria-pressed={status === value}
-              className={`rounded-full border px-4 py-2 font-bold ${
-                status === value
-                  ? "border-accent-strong bg-accent text-inverse"
-                  : "border-default"
-              }`}
-              key={value || "all"}
-              onClick={() => choose(value)}
-              type="button"
-            >
-              {value ? paymentRequestStatusLabel(value) : t("admin.requests.filterAll")}
-            </button>
-          ))}
-        </div>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+        <SegmentedControl
+          hideLegend
+          legend={t("trader.request.status")}
+          name="request-status"
+          onChange={choose}
+          options={FILTERS.map((value) => ({
+            value,
+            label: value ? paymentRequestStatusLabel(value) : t("admin.requests.filterAll"),
+          }))}
+          value={status as (typeof FILTERS)[number]}
+        />
+        <SearchField label={t("adminUi.search")} onChange={setQuery} value={query} />
+      </div>
 
-        <div className="mt-6">
-          {phase.kind === "loading" ? (
-            <StateView
-              headingLevel={2}
-              description={t("admin.requests.loading")}
-              kind="loading"
-              title={t("admin.requests.loading")}
-            />
-          ) : null}
+      <div className="space-y-4">
+        {phase.kind === "loading" ? (
+          <TableSkeleton columns={5} label={t("admin.requests.loading")} />
+        ) : null}
 
-          {phase.kind === "forbidden" ? (
-            <StateView
-              headingLevel={2}
-              description={t("admin.requests.forbidden")}
-              kind="forbidden"
-              title={t("admin.requests.forbiddenTitle")}
-            />
-          ) : null}
+        {phase.kind === "forbidden" ? (
+          <StateView
+            headingLevel={2}
+            description={t("admin.requests.forbidden")}
+            kind="forbidden"
+            title={t("admin.requests.forbiddenTitle")}
+          />
+        ) : null}
 
-          {phase.kind === "failed" ? (
-            <StateView
-              headingLevel={2}
-              actions={
-                <button
-                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
-                  onClick={() => void load(status)}
-                  type="button"
-                >
-                  {t("common.refresh")}
-                </button>
-              }
-              description={t("admin.requests.failed")}
-              kind="error"
-              title={t("admin.requests.failedTitle")}
-            />
-          ) : null}
+        {phase.kind === "failed" ? (
+          <StateView
+            headingLevel={2}
+            actions={
+              <button
+                className="admin-press rounded-control border border-default bg-panel px-4 py-2 font-bold"
+                onClick={() => void load(status)}
+                type="button"
+              >
+                {t("common.refresh")}
+              </button>
+            }
+            description={t("admin.requests.failed")}
+            kind="error"
+            title={t("admin.requests.failedTitle")}
+          />
+        ) : null}
 
-          {phase.kind === "ready" && phase.items.length === 0 ? (
-            <StateView
-              headingLevel={2}
-              description={t("admin.requests.empty")}
-              kind="empty"
-              title={t("admin.requests.emptyTitle")}
-            />
-          ) : null}
+        {phase.kind === "ready" && phase.items.length === 0 ? (
+          <StateView
+            headingLevel={2}
+            description={t("admin.requests.empty")}
+            kind="empty"
+            title={t("admin.requests.emptyTitle")}
+          />
+        ) : null}
 
-          {phase.kind === "ready" && phase.items.length > 0 ? (
-            <table className="w-full border-collapse text-start">
-              <caption className="sr-only">{t("admin.requests.title")}</caption>
-              <thead>
-                <tr className="border-b border-default text-sm text-muted">
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.requests.title")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("trader.requests.beneficiary")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("trader.requests.amount")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("trader.request.status")}
-                  </th>
-                  <th className="p-3 text-start" scope="col">
-                    {t("admin.traders.actions")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {phase.items.map(({ request, current_revision: revision }) => (
-                  <tr className="border-b border-default align-top" key={request.id}>
-                    {/* Latin-digit identifier in a right-to-left table: isolated so its
-                        parts do not reorder into a different number. */}
-                    <td className="p-3 font-mono font-bold" dir="ltr">
-                      {request.request_number}
-                    </td>
-                    <td className="p-3">{revision?.beneficiary_name_snapshot ?? "—"}</td>
-                    {/* Not `dir="ltr"`, unlike the identifier above: an amount and its Persian
-                        unit inside a left-to-right box read backwards ("تومان ۱۲۰"). */}
-                    <td className="p-3">
-                      {revision
-                        ? revision.entered_amount
-                          ? `${toPersianDigits(revision.entered_amount.value)} ${
-                              revision.entered_amount.unit === "TOMAN"
-                                ? t("money.unit.TOMAN")
-                                : t("money.unit.IRR")
-                            }`
-                          : `${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`
-                        : "—"}
-                    </td>
-                    <td className="p-3">{paymentRequestStatusLabel(request.status)}</td>
-                    <td className="p-3">
-                      <Link
-                        className="font-bold text-accent underline"
-                        href={`/requests/${request.id}`}
-                      >
-                        {t("admin.requests.open")}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-        </div>
-      </section>
+        {phase.kind === "ready" && phase.items.length > 0 ? (
+          <>
+            <p aria-live="polite" className="text-sm text-muted">
+              {t("adminUi.matches")
+                .replace("{shown}", toPersianDigits(shown.length))
+                .replace("{total}", toPersianDigits(phase.items.length))}
+            </p>
+            <SelectionBar onClear={selection.clear} references={selectedNumbers} />
+            {shown.length === 0 ? (
+              <p className="admin-surface p-6 text-muted" role="status">
+                {t("adminUi.noMatches").replace("{query}", query)}
+              </p>
+            ) : (
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <caption className="sr-only">{t("admin.requests.title")}</caption>
+                  <thead>
+                    <tr>
+                      <th className="w-10" scope="col">
+                        <SelectAllCheckbox
+                          allSelected={selection.allSelected}
+                          onChange={selection.toggleAll}
+                          someSelected={selection.selected.size > 0}
+                        />
+                      </th>
+                      <th scope="col">{t("admin.requests.title")}</th>
+                      <th scope="col">{t("trader.requests.beneficiary")}</th>
+                      <th scope="col">{t("trader.requests.amount")}</th>
+                      <th scope="col">{t("trader.request.status")}</th>
+                      <th scope="col">{t("admin.traders.actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map(({ request, current_revision: revision }) => (
+                      <tr data-selected={selection.selected.has(request.id)} key={request.id}>
+                        <td>
+                          <RowCheckbox
+                            checked={selection.selected.has(request.id)}
+                            onChange={() => selection.toggle(request.id)}
+                            reference={request.request_number}
+                          />
+                        </td>
+                        {/* Latin-digit identifier in a right-to-left table: isolated so its
+                            parts do not reorder into a different number. */}
+                        <td>
+                          <span className="inline-flex items-center gap-2">
+                            <Link className="admin-row-link font-mono" dir="ltr" href={`/requests/${request.id}`}>
+                              {request.request_number}
+                            </Link>
+                            <CopyButton
+                              label={t("admin.requests.title")}
+                              value={request.request_number}
+                            />
+                          </span>
+                        </td>
+                        <td>
+                          <div className="font-bold">{revision?.beneficiary_name_snapshot ?? "—"}</div>
+                          {revision ? (
+                            <div className="mt-1 text-xs text-muted">
+                              <IbanText value={revision.beneficiary_iban_snapshot} />
+                            </div>
+                          ) : null}
+                        </td>
+                        {/* Not `dir="ltr"`, unlike the identifier above: an amount and its Persian
+                            unit inside a left-to-right box read backwards ("تومان ۱۲۰"). The
+                            entered value and unit first, as the trader typed them, and the
+                            server's canonical rial amount under it: both are the server's, and
+                            nothing here converts one into the other. */}
+                        <td className="admin-num">
+                          {revision ? (
+                            revision.entered_amount ? (
+                              <>
+                                <Amount
+                                  className="font-bold"
+                                  unit={revision.entered_amount.unit === "TOMAN" ? "TOMAN" : "IRR"}
+                                  value={revision.entered_amount.value}
+                                />
+                                {revision.entered_amount.unit === "TOMAN" ? (
+                                  <div className="mt-1 text-xs text-muted">
+                                    <Amount unit="IRR" value={revision.amount_irr} />
+                                  </div>
+                                ) : null}
+                              </>
+                            ) : (
+                              <Amount className="font-bold" unit="IRR" value={revision.amount_irr} />
+                            )
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td>{paymentRequestStatusLabel(request.status)}</td>
+                        <td>
+                          <Link
+                            className="admin-press inline-flex min-h-8 items-center rounded-control border border-default px-3 text-sm font-bold text-accent hover:bg-accent-subtle"
+                            href={`/requests/${request.id}`}
+                          >
+                            {t("admin.requests.open")}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        ) : null}
+      </div>
     </AdminShell>
   );
 }

@@ -104,7 +104,7 @@ export default function AdminNotificationsPage() {
               type="button"
               onClick={readAll}
               disabled={busy}
-              className="rounded border px-3 py-1 text-sm"
+              className="rounded-control border border-default px-3 py-1 text-sm"
             >
               {t("notifications.markAllRead")}
             </button>
@@ -148,7 +148,7 @@ export default function AdminNotificationsPage() {
                 {phase.items.map((notification) => (
                   <li
                     key={notification.id}
-                    className="rounded border p-3"
+                    className="rounded-control border border-default p-3"
                     // The state is in the markup, not only in the styling, for the same reason
                     // the count is announced.
                     data-status={notification.status}
@@ -163,7 +163,7 @@ export default function AdminNotificationsPage() {
                         type="button"
                         onClick={() => readOne(notification.id)}
                         disabled={busy}
-                        className="mt-2 rounded border px-2 py-1 text-xs"
+                        className="mt-2 rounded-control border border-default px-2 py-1 text-xs"
                       >
                         {t("notifications.markRead")}
                       </button>

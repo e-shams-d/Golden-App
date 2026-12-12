@@ -85,7 +85,7 @@ export default function RecoverPasswordPage() {
           actions={
             // Without this the person is told "done" and left on a page that can do nothing else,
             // which reads as a failure. Recovery ends with a normal sign-in by design.
-            <Link className="rounded-lg border px-4 py-2 font-bold" href="/login">
+            <Link className="rounded-control border border-default px-4 py-2 font-bold" href="/login">
               {t("recover.goToLogin")}
             </Link>
           }
@@ -102,7 +102,7 @@ export default function RecoverPasswordPage() {
           <p className="text-sm text-muted">{t("recover.explanation")}</p>
 
           {notice !== null ? (
-            <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+            <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
               {notice}
             </p>
           ) : null}
@@ -111,7 +111,7 @@ export default function RecoverPasswordPage() {
             <span className="font-medium">{t("recover.username")}</span>
             <input
               autoComplete="username"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="recover-username"
               disabled={busy}
               onChange={(event) => setUsername(event.target.value)}
@@ -125,7 +125,7 @@ export default function RecoverPasswordPage() {
               // `current-password`: to a password manager this *is* the credential being replaced,
               // and labelling it `new-password` would offer to save the temporary one.
               autoComplete="current-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="recover-temporary"
               disabled={busy}
               onChange={(event) => setTemporary(event.target.value)}
@@ -139,7 +139,7 @@ export default function RecoverPasswordPage() {
             <span className="font-medium">{t("recover.newPassword")}</span>
             <input
               autoComplete="new-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="recover-new"
               disabled={busy}
               onChange={(event) => setNext(event.target.value)}
@@ -152,7 +152,7 @@ export default function RecoverPasswordPage() {
             <span className="font-medium">{t("recover.repeatPassword")}</span>
             <input
               autoComplete="new-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-control border border-default p-2"
               data-testid="recover-again"
               disabled={busy}
               onChange={(event) => setAgain(event.target.value)}
@@ -162,7 +162,7 @@ export default function RecoverPasswordPage() {
           </label>
 
           <button
-            className="rounded border px-4 py-2 font-bold disabled:opacity-50"
+            className="rounded-control border border-default px-4 py-2 font-bold disabled:opacity-50"
             data-testid="recover-submit"
             disabled={
               busy || username.trim() === "" || temporary === "" || next === "" || again === ""

@@ -110,12 +110,12 @@ export default function BankStatementPage({
         {phase.kind === "ready" ? (
           <>
             {notice !== null ? (
-              <p aria-live="polite" className="rounded border p-3 text-sm" role="status">
+              <p aria-live="polite" className="rounded-control border border-default p-3 text-sm" role="status">
                 {notice}
               </p>
             ) : null}
 
-            <dl className="space-y-1 rounded border p-4 text-sm" data-testid="statement-summary">
+            <dl className="space-y-1 rounded-control border border-default p-4 text-sm" data-testid="statement-summary">
               <div>
                 <dt className="inline font-medium">{t("statement.statusLabel")}: </dt>
                 <dd className="inline">
@@ -149,7 +149,7 @@ export default function BankStatementPage({
               ) : (
                 <ul className="space-y-2" data-testid="import-run-list">
                   {runs.map((run) => (
-                    <li className="rounded border p-3 text-sm" key={run.id}>
+                    <li className="rounded-control border border-default p-3 text-sm" key={run.id}>
                       <span className="font-medium">
                         {t("statement.runNumber")}{" "}
                         <BidiText>{String(run.run_number)}</BidiText>
@@ -183,7 +183,7 @@ export default function BankStatementPage({
 
               <p className="text-sm text-muted">{t("statement.startRunHint")}</p>
               <button
-                className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                 data-testid="start-import-run"
                 disabled={busy || inFlight}
                 onClick={() => {

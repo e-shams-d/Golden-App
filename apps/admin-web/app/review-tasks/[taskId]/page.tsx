@@ -186,7 +186,7 @@ export default function AdminReviewTaskPage() {
             </dl>
 
             {notice !== null ? (
-              <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+              <p aria-live="assertive" className="rounded-control border border-default p-3 text-sm" role="alert">
                 {notice}
               </p>
             ) : null}
@@ -197,7 +197,7 @@ export default function AdminReviewTaskPage() {
               <>
                 <form
                   aria-labelledby="assign-heading"
-                  className="space-y-2 rounded border p-4"
+                  className="space-y-2 rounded-control border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() => assignTask(taskId, phase.ifMatch, assignee));
@@ -209,7 +209,7 @@ export default function AdminReviewTaskPage() {
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="font-medium">{t("task.assignee")}</span>
                     <select
-                      className="rounded border px-2 py-1"
+                      className="rounded-control border border-default px-2 py-1"
                       disabled={busy}
                       onChange={(event) => setAssignee(event.target.value)}
                       required
@@ -223,14 +223,14 @@ export default function AdminReviewTaskPage() {
                       ))}
                     </select>
                   </label>
-                  <button className="rounded border px-3 py-1 text-sm" disabled={busy} type="submit">
+                  <button className="rounded-control border border-default px-3 py-1 text-sm" disabled={busy} type="submit">
                     {t("task.assign")}
                   </button>
                 </form>
 
                 {phase.task.status === "open" ? (
                   <button
-                    className="rounded border px-3 py-1"
+                    className="rounded-control border border-default px-3 py-1"
                     disabled={busy}
                     onClick={() => act(() => startTask(taskId, phase.ifMatch))}
                     type="button"
@@ -241,7 +241,7 @@ export default function AdminReviewTaskPage() {
 
                 <form
                   aria-labelledby="resolve-heading"
-                  className="space-y-2 rounded border p-4"
+                  className="space-y-2 rounded-control border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() =>
@@ -262,7 +262,7 @@ export default function AdminReviewTaskPage() {
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="font-medium">{t("task.resolutionCode")}</span>
                     <select
-                      className="rounded border px-2 py-1"
+                      className="rounded-control border border-default px-2 py-1"
                       disabled={busy}
                       onChange={(event) => setResolutionCode(event.target.value)}
                       required
@@ -279,21 +279,21 @@ export default function AdminReviewTaskPage() {
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="font-medium">{t("task.resolutionNote")}</span>
                     <textarea
-                      className="rounded border px-2 py-1"
+                      className="rounded-control border border-default px-2 py-1"
                       disabled={busy}
                       onChange={(event) => setResolutionNote(event.target.value)}
                       rows={2}
                       value={resolutionNote}
                     />
                   </label>
-                  <button className="rounded border px-3 py-1 text-sm" disabled={busy} type="submit">
+                  <button className="rounded-control border border-default px-3 py-1 text-sm" disabled={busy} type="submit">
                     {t("task.resolve")}
                   </button>
                 </form>
 
                 <form
                   aria-labelledby="cancel-heading"
-                  className="space-y-2 rounded border p-4"
+                  className="space-y-2 rounded-control border border-default p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void act(() => cancelTask(taskId, phase.ifMatch, cancelReason));
@@ -308,7 +308,7 @@ export default function AdminReviewTaskPage() {
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="font-medium">{t("task.cancelReason")}</span>
                     <textarea
-                      className="rounded border px-2 py-1"
+                      className="rounded-control border border-default px-2 py-1"
                       disabled={busy}
                       onChange={(event) => setCancelReason(event.target.value)}
                       required
@@ -316,7 +316,7 @@ export default function AdminReviewTaskPage() {
                       value={cancelReason}
                     />
                   </label>
-                  <button className="rounded border px-3 py-1 text-sm" disabled={busy} type="submit">
+                  <button className="rounded-control border border-default px-3 py-1 text-sm" disabled={busy} type="submit">
                     {t("task.cancel")}
                   </button>
                 </form>

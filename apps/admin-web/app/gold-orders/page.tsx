@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
 import { listOrders, type GoldOrder } from "../../src/gold-orders";
+import { Amount } from "../../components/ui/amount";
 
 /**
  * Every gold order the centre may see, as the way into pricing one.
@@ -140,7 +141,7 @@ export default function AdminGoldOrdersPage() {
                         {order.expected_amount_irr === null ? (
                           <span>{t("gold.notPricedYet")}</span>
                         ) : (
-                          <BidiText>{order.expected_amount_irr}</BidiText>
+                          <Amount unit="IRR" value={order.expected_amount_irr} />
                         )}
                       </td>
                     </tr>
