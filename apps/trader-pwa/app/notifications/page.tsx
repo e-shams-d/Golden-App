@@ -4,6 +4,7 @@ import { t, toPersianDigits } from "@gold/localization";
 import { Instant, StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
+import { ListSkeleton } from "../../components/list-skeleton";
 import { TraderShell } from "../../components/trader-shell";
 import {
   listNotifications,
@@ -121,12 +122,7 @@ export default function TraderNotificationsPage() {
 
         <div className="mt-6">
         {phase.kind === "loading" ? (
-          <StateView
-            kind="loading"
-            headingLevel={2}
-            title={t("state.loading.title")}
-            description={t("state.loading.description")}
-          />
+          <ListSkeleton label={t("state.loading.title")} />
         ) : null}
         {phase.kind === "failed" ? (
           <StateView

@@ -11,6 +11,9 @@ import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { SegmentedChoice } from "../../components/segmented-choice";
+import { ListSkeleton } from "../../components/list-skeleton";
+import { CreateDisclosure } from "../../components/create-disclosure";
 import { TraderShell } from "../../components/trader-shell";
 import { createOrder, listOrders, type GoldOrder } from "../../src/gold-orders";
 
@@ -62,7 +65,7 @@ export default function TraderGoldOrdersPage() {
 
   const [goldType, setGoldType] = useState("");
   const [weight, setWeight] = useState("");
-  const [unit, setUnit] = useState<string>(UNITS[0]);
+  const [unit, setUnit] = useState<(typeof UNITS)[number]>(UNITS[0]);
   const [purity, setPurity] = useState("");
 
   const load = useCallback(async (signal?: AbortSignal): Promise<Phase> => {
@@ -123,120 +126,115 @@ export default function TraderGoldOrdersPage() {
         </h1>
         <p className="mt-3 leading-8 text-muted">{t("gold.listDescription")}</p>
 
-        <form
-          aria-labelledby="new-order-heading"
-          className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void file();
-          }}
+        <CreateDisclosure
+          forceOpen={phase.kind === "ready" && phase.orders.length === 0}
+          label={t("gold.newOrderToggle")}
         >
-          <h2 className="text-xl font-black" id="new-order-heading">
-            {t("gold.createTitle")}
-          </h2>
-          <p className="mt-2 text-sm leading-7 text-muted">
-            {t("gold.createExplains")}
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("gold.type")}</span>
-              <span className="text-sm text-muted" id="gold-type-hint">
-                {t("gold.typeHint")}
-              </span>
-              <input
-                aria-describedby="gold-type-hint"
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                disabled={busy}
-                onChange={(event) => setGoldType(event.target.value)}
-                required
-                value={goldType}
-              />
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("gold.purity")}</span>
-              <input
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                dir="ltr"
-                disabled={busy}
-                inputMode="decimal"
-                onChange={(event) => setPurity(event.target.value)}
-                required
-                value={purity}
-              />
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("gold.weight")}</span>
-              <span className="text-sm text-muted" id="gold-weight-hint">
-                {t("gold.weightHint")}
-              </span>
-              <input
-                aria-describedby="gold-weight-hint"
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                dir="ltr"
-                disabled={busy}
-                inputMode="decimal"
-                onChange={(event) => setWeight(event.target.value)}
-                required
-                value={weight}
-              />
-            </label>
-
-            <label className="flex flex-col gap-2 self-end">
-              <span className="font-bold">{t("gold.unit")}</span>
-              <select
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                disabled={busy}
-                onChange={(event) => setUnit(event.target.value)}
-                value={unit}
-              >
-                {UNITS.map((value) => (
-                  <option key={value} value={value}>
-                    {goldWeightUnitLabel(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {notice !== null ? (
-            <p
-              aria-live={notice.kind === "error" ? "assertive" : "polite"}
-              className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
-                notice.kind === "error"
-                  ? "border-danger bg-danger-subtle text-danger"
-                  : notice.kind === "warning"
-                    ? "border-warning bg-accent-subtle text-warning"
-                    : "border-success bg-panel text-success"
-              }`}
-              role={notice.kind === "error" ? "alert" : "status"}
-            >
-              {notice.message}
-            </p>
-          ) : null}
-
-          <button
-            aria-busy={busy}
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
-            disabled={busy}
-            type="submit"
+          <form
+            aria-labelledby="new-order-heading"
+            className="rounded-2xl border border-default bg-raised p-4 sm:p-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void file();
+            }}
           >
-            {busy ? t("gold.creating") : t("gold.create")}
-          </button>
-        </form>
+            <h2 className="text-xl font-black" id="new-order-heading">
+              {t("gold.createTitle")}
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-muted">
+              {t("gold.createExplains")}
+            </p>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("gold.type")}</span>
+                <span className="text-sm text-muted" id="gold-type-hint">
+                  {t("gold.typeHint")}
+                </span>
+                <input
+                  aria-describedby="gold-type-hint"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  disabled={busy}
+                  onChange={(event) => setGoldType(event.target.value)}
+                  required
+                  value={goldType}
+                />
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("gold.purity")}</span>
+                <input
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  dir="ltr"
+                  disabled={busy}
+                  inputMode="decimal"
+                  onChange={(event) => setPurity(event.target.value)}
+                  required
+                  value={purity}
+                />
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("gold.weight")}</span>
+                <span className="text-sm text-muted" id="gold-weight-hint">
+                  {t("gold.weightHint")}
+                </span>
+                <input
+                  aria-describedby="gold-weight-hint"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  dir="ltr"
+                  disabled={busy}
+                  inputMode="decimal"
+                  onChange={(event) => setWeight(event.target.value)}
+                  required
+                  value={weight}
+                />
+              </label>
+
+              <div className="self-end">
+                <SegmentedChoice
+                  disabled={busy}
+                  legend={t("gold.unit")}
+                  name="weight-unit"
+                  onChange={setUnit}
+                  options={UNITS.map((value) => ({ value, label: goldWeightUnitLabel(value) }))}
+                  value={unit}
+                />
+              </div>
+            </div>
+
+            {notice !== null ? (
+              <p
+                aria-live={notice.kind === "error" ? "assertive" : "polite"}
+                className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
+                  notice.kind === "error"
+                    ? "border-danger bg-danger-subtle text-danger"
+                    : notice.kind === "warning"
+                      ? "border-warning bg-accent-subtle text-warning"
+                      : "border-success bg-panel text-success"
+                }`}
+                role={notice.kind === "error" ? "alert" : "status"}
+              >
+                {notice.message}
+              </p>
+            ) : null}
+
+            <button
+              aria-busy={busy}
+              className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+              disabled={busy}
+              type="submit"
+            >
+              {busy ? t("gold.creating") : t("gold.create")}
+            </button>
+          </form>
+        </CreateDisclosure>
 
         <div className="mt-8">
           <h2 className="text-xl font-black">{t("gold.ordersHeading")}</h2>
           <div className="mt-4">
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <ListSkeleton label={t("state.loading.title")} />
         ) : null}
 
         {phase.kind === "failed" ? (

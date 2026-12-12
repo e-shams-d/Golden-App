@@ -5,6 +5,8 @@ import { StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
 import { IbanText } from "../../components/iban-text";
+import { ListSkeleton } from "../../components/list-skeleton";
+import { CreateDisclosure } from "../../components/create-disclosure";
 import { TraderShell } from "../../components/trader-shell";
 import {
   createBeneficiary,
@@ -140,75 +142,75 @@ export default function TraderBeneficiariesPage() {
           </section>
         ) : null}
 
-        <section className="mt-6 rounded-2xl border border-default p-5">
-          <h2 className="text-xl font-black">{t("trader.beneficiaries.addTitle")}</h2>
-          <form
-            className="mt-4 flex max-w-2xl flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void add();
-            }}
-          >
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("trader.beneficiaries.fullName")}</span>
-              <input
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                disabled={busy}
-                onChange={(event) => setFullName(event.target.value)}
-                required
-                type="text"
-                value={fullName}
-              />
-            </label>
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("trader.beneficiaries.iban")}</span>
-              {/* Latin-digit identifier inside a right-to-left page: without `dir="ltr"` the
-                  `IR` prefix renders at the wrong end and the account reads as another one. */}
-              <input
-                autoCapitalize="characters"
-                autoComplete="off"
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3 font-mono"
-                dir="ltr"
-                disabled={busy}
-                onChange={(event) => setIban(event.target.value)}
-                required
-                type="text"
-                value={iban}
-              />
-            </label>
-            <label className="flex flex-col gap-2">
-              <span className="font-bold">{t("trader.beneficiaries.nationalId")}</span>
-              <input
-                className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                dir="ltr"
-                disabled={busy}
-                inputMode="numeric"
-                onChange={(event) => setNationalId(event.target.value)}
-                type="text"
-                value={nationalId}
-              />
-            </label>
-            <div>
-              <button
-                aria-busy={busy}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
-                disabled={busy}
-                type="submit"
-              >
-                {busy ? t("trader.beneficiaries.working") : t("trader.beneficiaries.add")}
-              </button>
-            </div>
-          </form>
-        </section>
+        <CreateDisclosure
+          forceOpen={(phase.kind === "ready" && phase.beneficiaries.length === 0) || duplicates.length > 0}
+          label={t("trader.beneficiaries.addToggle")}
+        >
+          <section className="rounded-2xl border border-default p-5">
+            <h2 className="text-xl font-black">{t("trader.beneficiaries.addTitle")}</h2>
+            <form
+              className="mt-4 flex max-w-2xl flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void add();
+              }}
+            >
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("trader.beneficiaries.fullName")}</span>
+                <input
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  disabled={busy}
+                  onChange={(event) => setFullName(event.target.value)}
+                  required
+                  type="text"
+                  value={fullName}
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("trader.beneficiaries.iban")}</span>
+                {/* Latin-digit identifier inside a right-to-left page: without `dir="ltr"` the
+                    `IR` prefix renders at the wrong end and the account reads as another one. */}
+                <input
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3 font-mono"
+                  dir="ltr"
+                  disabled={busy}
+                  onChange={(event) => setIban(event.target.value)}
+                  required
+                  type="text"
+                  value={iban}
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="font-bold">{t("trader.beneficiaries.nationalId")}</span>
+                <input
+                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  dir="ltr"
+                  disabled={busy}
+                  inputMode="numeric"
+                  onChange={(event) => setNationalId(event.target.value)}
+                  type="text"
+                  value={nationalId}
+                />
+              </label>
+              <div>
+                <button
+                  aria-busy={busy}
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+                  disabled={busy}
+                  type="submit"
+                >
+                  {busy ? t("trader.beneficiaries.working") : t("trader.beneficiaries.add")}
+                </button>
+              </div>
+            </form>
+          </section>
+        </CreateDisclosure>
 
         <div className="mt-6">
           {phase.kind === "loading" ? (
-            <StateView
-              headingLevel={2}
-              description={t("trader.beneficiaries.loading")}
-              kind="loading"
-              title={t("trader.beneficiaries.loading")}
-            />
+            <ListSkeleton label={t("trader.beneficiaries.loading")} />
           ) : null}
 
           {phase.kind === "failed" ? (

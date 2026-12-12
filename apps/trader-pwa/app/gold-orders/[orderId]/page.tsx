@@ -9,10 +9,10 @@ import {
   toPersianDigits,
 } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { BackLink } from "../../../components/back-link";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
 import { acknowledgeDispatch, listDispatches, type Dispatch } from "../../../src/dispatch";
@@ -243,17 +243,10 @@ export default function TraderGoldOrderPage() {
         aria-labelledby="order-heading"
         className="trader-page"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-black" id="order-heading">
-            {t("gold.detailTitle")}
-          </h1>
-          <Link
-            className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 py-2 text-sm font-bold"
-            href="/gold-orders"
-          >
-            {t("gold.backToList")}
-          </Link>
-        </div>
+        <BackLink href="/gold-orders" label={t("gold.backToList")} />
+        <h1 className="text-3xl font-black" id="order-heading">
+          {t("gold.detailTitle")}
+        </h1>
 
         {/* Fallback placement when the follow-up read fails. In the ready state each message is
             kept beside the action that produced it so a mobile user does not have to scroll up. */}

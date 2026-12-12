@@ -5,6 +5,7 @@ import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ListSkeleton } from "../../components/list-skeleton";
 import { TraderShell } from "../../components/trader-shell";
 import { listRequests, type RequestListing } from "../../src/payment-requests";
 import { amountForDisplay, correctionNotice } from "../../src/request-view";
@@ -59,12 +60,7 @@ export default function TraderRequestsPage() {
 
         <div className="mt-6">
           {phase.kind === "loading" ? (
-            <StateView
-              headingLevel={2}
-              description={t("trader.requests.loading")}
-              kind="loading"
-              title={t("trader.requests.loading")}
-            />
+            <ListSkeleton label={t("trader.requests.loading")} />
           ) : null}
 
           {phase.kind === "failed" ? (

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { SegmentedChoice } from "../../../components/segmented-choice";
+import { BackLink } from "../../../components/back-link";
 import { TraderShell } from "../../../components/trader-shell";
 import {
   createDraft,
@@ -93,6 +95,7 @@ export default function NewTraderRequestPage() {
   return (
     <TraderShell>
       <section className="trader-page">
+        <BackLink href="/requests" label={t("trader.request.backToList")} />
         <h1 className="text-3xl font-black">{t("trader.newRequest.title")}</h1>
         <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("trader.newRequest.description")}
@@ -190,18 +193,17 @@ export default function NewTraderRequestPage() {
                 />
               </label>
 
-              <label className="flex flex-col gap-2">
-                <span className="font-bold">{t("trader.newRequest.unit")}</span>
-                <select
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                  disabled={busy}
-                  onChange={(event) => setUnit(event.target.value as AmountUnit)}
-                  value={unit}
-                >
-                  <option value="TOMAN">{t("money.unit.TOMAN")}</option>
-                  <option value="IRR">{t("money.unit.IRR")}</option>
-                </select>
-              </label>
+              <SegmentedChoice
+                disabled={busy}
+                legend={t("trader.newRequest.unit")}
+                name="amount-unit"
+                onChange={setUnit}
+                options={[
+                  { value: "TOMAN", label: t("money.unit.TOMAN") },
+                  { value: "IRR", label: t("money.unit.IRR") },
+                ]}
+                value={unit}
+              />
             </div>
             {/* The typed amount read back with its thousands grouped, in the unit the trader
                 chose. A ten-digit number typed into a phone is where a zero goes missing, and

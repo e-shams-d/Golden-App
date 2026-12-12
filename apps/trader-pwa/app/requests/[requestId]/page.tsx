@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { IbanText } from "../../../components/iban-text";
+import { SegmentedChoice } from "../../../components/segmented-choice";
+import { BackLink } from "../../../components/back-link";
 import { TraderShell } from "../../../components/trader-shell";
 import {
   createRevision,
@@ -195,6 +197,7 @@ export default function TraderRequestPage() {
   return (
     <TraderShell>
       <section className="trader-page">
+        <BackLink href="/requests" label={t("trader.request.backToList")} />
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-black">{t("trader.request.title")}</h1>
           <span className="font-mono font-bold" dir="ltr">
@@ -335,18 +338,17 @@ export default function TraderRequestPage() {
                     value={value}
                   />
                 </label>
-                <label className="flex flex-col gap-2">
-                  <span className="font-bold">{t("trader.newRequest.unit")}</span>
-                  <select
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                    disabled={busy}
-                    onChange={(event) => setUnit(event.target.value as AmountUnit)}
-                    value={unit}
-                  >
-                    <option value="TOMAN">{t("money.unit.TOMAN")}</option>
-                    <option value="IRR">{t("money.unit.IRR")}</option>
-                  </select>
-                </label>
+                <SegmentedChoice
+                  disabled={busy}
+                  legend={t("trader.newRequest.unit")}
+                  name="correction-unit"
+                  onChange={setUnit}
+                  options={[
+                    { value: "TOMAN", label: t("money.unit.TOMAN") },
+                    { value: "IRR", label: t("money.unit.IRR") },
+                  ]}
+                  value={unit}
+                />
               </div>
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>

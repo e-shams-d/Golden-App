@@ -2,10 +2,10 @@
 
 import { paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { BackLink } from "../../../../components/back-link";
 import { TraderShell } from "../../../../components/trader-shell";
 import { readRequest, type RequestDetail } from "../../../../src/payment-requests";
 import {
@@ -307,17 +307,10 @@ export default function TraderResultPage() {
         aria-labelledby="result-heading"
         className="trader-page"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-black" id="result-heading">
-            {t("result.title")}
-          </h1>
-          <Link
-            className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 py-2 text-sm font-bold"
-            href={`/requests/${requestId}`}
-          >
-            {t("result.backToRequest")}
-          </Link>
-        </div>
+        <BackLink href={`/requests/${requestId}`} label={t("result.backToRequest")} />
+        <h1 className="text-3xl font-black" id="result-heading">
+          {t("result.title")}
+        </h1>
 
         {phase.kind === "loading" ? (
           <StateView
