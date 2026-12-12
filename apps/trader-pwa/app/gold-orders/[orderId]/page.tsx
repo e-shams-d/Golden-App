@@ -5,13 +5,14 @@ import {
   goldWeightUnitLabel,
   normalizeDigits,
   t,
+  toGroupedPersianDigits,
   toPersianDigits,
 } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { BackLink } from "../../../components/back-link";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
 import { acknowledgeDispatch, listDispatches, type Dispatch } from "../../../src/dispatch";
@@ -240,19 +241,12 @@ export default function TraderGoldOrderPage() {
     <TraderShell>
       <section
         aria-labelledby="order-heading"
-        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-black" id="order-heading">
-            {t("gold.detailTitle")}
-          </h1>
-          <Link
-            className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 py-2 text-sm font-bold"
-            href="/gold-orders"
-          >
-            {t("gold.backToList")}
-          </Link>
-        </div>
+        <BackLink href="/gold-orders" label={t("gold.backToList")} />
+        <h1 className="text-3xl font-black" id="order-heading">
+          {t("gold.detailTitle")}
+        </h1>
 
         {/* Fallback placement when the follow-up read fails. In the ready state each message is
             kept beside the action that produced it so a mobile user does not have to scroll up. */}
@@ -309,7 +303,7 @@ export default function TraderGoldOrderPage() {
                     `dir="ltr"` read backwards ("گرم ۱۲"), and the amounts below are already
                     isolated by `BidiText`, so the box direction only moved them to the left edge. */}
                 <dd className="mt-1 font-black">
-                  {toPersianDigits(phase.order.gold_weight)} {goldWeightUnitLabel(phase.order.weight_unit)}
+                  {toGroupedPersianDigits(phase.order.gold_weight)} {goldWeightUnitLabel(phase.order.weight_unit)}
                 </dd>
               </div>
               <div className="rounded-2xl bg-raised p-4">
@@ -322,7 +316,7 @@ export default function TraderGoldOrderPage() {
                   {phase.order.expected_amount_irr === null ? (
                     <span>{t("gold.notPricedYet")}</span>
                   ) : (
-                    <BidiText>{toPersianDigits(phase.order.expected_amount_irr)}</BidiText>
+                    <BidiText>{toGroupedPersianDigits(phase.order.expected_amount_irr)}</BidiText>
                   )}
                 </dd>
               </div>
@@ -330,7 +324,7 @@ export default function TraderGoldOrderPage() {
                 <div className="rounded-2xl border border-success bg-raised p-4">
                   <dt className="text-sm text-muted">{t("gold.finalAmount")}</dt>
                   <dd className="mt-1 font-black text-success">
-                    <BidiText>{toPersianDigits(phase.order.final_amount_irr)}</BidiText>
+                    <BidiText>{toGroupedPersianDigits(phase.order.final_amount_irr)}</BidiText>
                   </dd>
                 </div>
               ) : null}

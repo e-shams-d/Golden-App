@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import { Icon } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -40,7 +40,7 @@ export function NotificationBell() {
       aria-label={
         unread === null
           ? t("notifications.nav")
-          : `${t("notifications.nav")} — ${t("notifications.unreadCount")}: ${unread}`
+          : `${t("notifications.nav")} — ${t("notifications.unreadCount")}: ${toPersianDigits(unread)}`
       }
       className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-default bg-panel transition-colors hover:bg-accent-subtle"
       href="/notifications"
@@ -51,7 +51,9 @@ export function NotificationBell() {
           aria-hidden="true"
           className="absolute -end-1 -top-1 min-w-5 rounded-full bg-accent px-1.5 text-center text-xs font-bold leading-5 text-inverse"
         >
-          {unread}
+          {/* Persian digits, as every count a person reads (gold-ui §3); capped so a long
+              backlog cannot widen the badge past the bell. */}
+          {unread > 99 ? `${toPersianDigits(99)}+` : toPersianDigits(unread)}
         </span>
       ) : null}
     </Link>

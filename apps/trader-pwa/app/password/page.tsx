@@ -4,6 +4,7 @@ import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useState } from "react";
 
+import { PasswordInput } from "../../components/password-input";
 import { TraderShell } from "../../components/trader-shell";
 import { changeOwnPassword } from "../../src/password";
 
@@ -62,7 +63,7 @@ export default function TraderPasswordPage() {
     <TraderShell>
       <section
         aria-labelledby="password-heading"
-        className="mx-auto max-w-2xl rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page sm:mx-auto sm:max-w-2xl"
       >
         <h1 className="text-3xl font-black" id="password-heading">
           {t("password.title")}
@@ -89,45 +90,36 @@ export default function TraderPasswordPage() {
         >
           <label className="flex flex-col gap-2">
             <span className="font-bold">{t("password.current")}</span>
-            <input
+            <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="current-password"
-              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-              dir="ltr"
               disabled={busy}
               onChange={(event) => setCurrent(event.target.value)}
               required
-              type="password"
               value={current}
             />
           </label>
 
           <label className="flex flex-col gap-2">
             <span className="font-bold">{t("password.next")}</span>
-            <input
+            <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-              dir="ltr"
               disabled={busy}
               onChange={(event) => setNext(event.target.value)}
               required
-              type="password"
               value={next}
             />
           </label>
 
           <label className="flex flex-col gap-2">
             <span className="font-bold">{t("password.again")}</span>
-            <input
+            <PasswordInput
               aria-describedby={notice !== null ? "password-notice" : undefined}
               autoComplete="new-password"
-              className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-              dir="ltr"
               disabled={busy}
               onChange={(event) => setAgain(event.target.value)}
               required
-              type="password"
               value={again}
             />
           </label>

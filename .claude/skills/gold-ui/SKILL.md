@@ -55,6 +55,8 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Arrows don't mirror under bidi, so "next" in a right-to-left sentence is `←`.
 - **Digits.**
   - Show counts and amounts with `toPersianDigits` from `@gold/localization`. Dates already come out of `Instant` in Persian digits. Keep Latin digits for identifiers people copy or match (§4.2).
+  - **Amounts and weights get their thousands grouped**: `toGroupedPersianDigits` («۱٬۲۵۰٬۰۰۰», decimal mark «٫»). It groups the digit string and does no arithmetic, so it is safe past `Number.MAX_SAFE_INTEGER`. The trader app uses it everywhere it shows money or weight; admin adopts it in its own pass. Counts and revision numbers stay on `toPersianDigits`.
+  - **An IBAN is shown in groups of four** with the trader's `IbanText` (`apps/trader-pwa/components/iban-text.tsx`): the groups are spaced by margin, not spaces, so a copy is the stored value (§4.6).
   - Fold typed input with `normalizeDigits` before calling `Number(...)` on it or sending it. A Persian keyboard types `۱۲۳`, `Number("۱۲۳")` is `NaN`, and `JSON.stringify` then sends `null`.
   - `apps/admin-web/test/typed-amounts-are-folded.test.ts` enforces this. The wire form is ASCII by decision (`tests/backend/test_payment_amount_wire.py`).
 - **Money belongs to the server.**
@@ -96,6 +98,8 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - in the trader app only, no horizontal overflow
 
   Trader runs at Pixel 7 (412px) and again at 320×568, so design trader screens for 320px. Admin runs at Desktop Chrome size.
+- **A trader screen's own surface is `.trader-page`** (`apps/trader-pwa/app/globals.css`): a full-width sheet under the header on a phone, a bordered 12px card from 40rem. Don't wrap a screen in a rounded, shadowed card again; at 320px the two nested frames cost a fifth of the width.
+- **Trader mobile components** (`apps/trader-pwa/components/`): `SegmentedChoice` for two or three exclusive options such as the amount or weight unit (not a `<select>`), `PasswordInput` with show/hide, `ListSkeleton` for a list's first load (errors and empty still use `StateView`), `BackLink` above a detail screen's title, and `CreateDisclosure` to fold a creation form above its list. Reuse them before writing another.
 - **Each page has exactly one `<main>`.** A screen wraps itself in its app's shell: `TraderShell` (`apps/trader-pwa/components/trader-shell.tsx`) or `AdminShell` (`apps/admin-web/components/admin-shell.tsx`). Both render `ApplicationShell`, which renders the `<main>`, so a page inside a shell renders a `div`. Only standalone pages render their own `<main>`: login, register, recover-password, offline, error, not-found, loading and `states/[kind]`.
 - **Touch targets: the owner decided the sizes on 2026-11-29, and phase 3 builds them into `Button`.**
   - Trader: at least `min-h-11` (44px) for every control, and `min-h-12` (48px) for a screen's primary action.

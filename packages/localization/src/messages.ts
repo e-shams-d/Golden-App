@@ -15,6 +15,10 @@ export const faMessages = {
   // nothing called it, so a signed-in person could only leave by clearing cookies.
   "common.signOut": "خروج",
   "common.signingOut": "در حال خروج…",
+  // The show/hide control beside a password field (`apps/trader-pwa/components/password-input.tsx`).
+  "common.showPassword": "نمایش",
+  "common.hidePassword": "پنهان",
+  "common.passwordNoun": "گذرواژه",
   "common.retry": "تلاش دوباره",
   "common.refresh": "دریافت آخرین اطلاعات",
   "common.backToHome": "بازگشت به صفحه اصلی",
@@ -71,6 +75,9 @@ export const faMessages = {
   "trader.nav.notifications": "اعلان‌ها",
   "trader.nav.account": "حساب",
   "trader.nav.evidence": "رسیدها",
+  // The bottom bar's short form of `gold.nav`: «سفارش‌های طلا» wrapped to two lines in a
+  // fifth of a 360px screen, which pushed its icon out of line with the other four.
+  "trader.nav.gold": "طلا",
   // The bottom bar's overflow control: four destinations in the bar, the rest behind this.
   "trader.nav.more": "بیشتر",
   // M11 Screens slice 1. One set of strings for both applications, and that is not a breach of
@@ -582,6 +589,8 @@ export const faMessages = {
   "gold.open": "باز کردن",
   "gold.detailTitle": "سفارش طلا",
   "gold.backToList": "بازگشت به فهرست سفارش‌ها",
+  // The folded "+ add" row above a list (`apps/trader-pwa/components/create-disclosure.tsx`).
+  "gold.newOrderToggle": "ثبت سفارش تازه",
   "gold.detailFailedTitle": "دریافت سفارش انجام نشد",
   "gold.detailFailed": "اطلاعات این سفارش دریافت نشد. لطفاً دوباره تلاش کنید.",
   "gold.submit": "ارسال به مرکز",
@@ -964,6 +973,9 @@ export const faMessages = {
   "trader.newRequest.beneficiary": "ذی‌نفع",
   "trader.newRequest.beneficiaryHint": "فقط ذی‌نفعان فعال شما در این فهرست هستند.",
   "trader.newRequest.amount": "مبلغ",
+  // Under the amount field: the typed digits read back grouped, in the chosen unit. Not a
+  // conversion, which stays the server's (`no-money-arithmetic.test.ts`).
+  "trader.newRequest.amountReadback": "مبلغ واردشده:",
   "trader.newRequest.unit": "واحد",
   "trader.newRequest.note": "توضیح (اختیاری)",
   "trader.newRequest.submit": "ثبت پیش‌نویس",
@@ -973,6 +985,7 @@ export const faMessages = {
   "trader.newRequest.amountRequired": "مبلغ را وارد کنید.",
   "trader.newRequest.failed": "درخواست ثبت نشد. مقادیر را بررسی کنید و دوباره تلاش کنید.",
   "trader.request.title": "جزئیات درخواست",
+  "trader.request.backToList": "بازگشت به درخواست‌ها",
   "trader.request.loading": "در حال دریافت درخواست…",
   "trader.request.failedTitle": "این درخواست دریافت نشد",
   "trader.request.failed": "ممکن است این درخواست وجود نداشته باشد یا متعلق به شما نباشد.",
@@ -1013,6 +1026,7 @@ export const faMessages = {
   "trader.beneficiaries.verification.mismatch": "ناسازگار",
   "trader.beneficiaries.verification.failed": "بررسی ناموفق",
   "trader.beneficiaries.addTitle": "افزودن ذی‌نفع",
+  "trader.beneficiaries.addToggle": "افزودن ذی‌نفع تازه",
   "trader.beneficiaries.fullName": "نام کامل",
   "trader.beneficiaries.nationalId": "کد ملی (اختیاری)",
   "trader.beneficiaries.add": "افزودن",

@@ -38,18 +38,17 @@ export function SignOutButton() {
     }
   }
 
+  // A labelled, full-width control at the foot of the account page, where a person looks
+  // for it, rather than an icon in the header beside the bell.
   return (
     <button
-      aria-label={busy ? t("common.signingOut") : t("common.signOut")}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-default bg-panel px-3 text-sm font-bold transition-colors hover:bg-accent-subtle disabled:opacity-60"
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-danger bg-panel px-5 py-3 font-bold text-danger transition-colors hover:bg-danger-subtle disabled:opacity-60 sm:w-fit"
       disabled={busy}
       onClick={() => void signOut()}
       type="button"
     >
       <Icon name="logout" size={18} />
-      <span className="hidden sm:inline">
-        {busy ? t("common.signingOut") : t("common.signOut")}
-      </span>
+      <span>{busy ? t("common.signingOut") : t("common.signOut")}</span>
     </button>
   );
 }

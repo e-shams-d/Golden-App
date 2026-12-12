@@ -34,7 +34,7 @@ export default function TraderLoginPage() {
       <LoginForm
         failureMessage={t("login.failure")}
         footer={
-          <Link className="underline" href="/register">
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/register">
             {t("trader.login.registerPrompt")}
           </Link>
         }

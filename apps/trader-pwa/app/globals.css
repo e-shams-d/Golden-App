@@ -76,6 +76,38 @@ body {
     padding-right: max(var(--space-page), env(safe-area-inset-right, 0px));
   }
 
+  /* A screen's own surface.
+   *
+   * On a phone it is a full-width sheet under the header, as a native screen is: every screen
+   * used to be a rounded, shadowed card inset from the edges, holding more rounded cards, so at
+   * 320px about a fifth of the width went to two nested frames and the content wrapped in a
+   * column 230px wide. From 40rem, where there is width to spare, it becomes a bordered card
+   * again, at the owner's card radius (12px) and without the shadow doc 21 §3.6 keeps for
+   * floating surfaces.
+   *
+   * Physical left/right only beside env(safe-area-inset-*), for the reason the shell gives. */
+  .trader-page {
+    margin-block-start: calc(-1 * var(--space-page));
+    margin-left: calc(-1 * max(var(--space-page), env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(var(--space-page), env(safe-area-inset-right, 0px)));
+    padding-block: 1.25rem 1.5rem;
+    padding-left: max(var(--space-page), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-page), env(safe-area-inset-right, 0px));
+    border-block-end: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  /* Inside the layer, unlike the media block at the end of this file, so a page's own
+   * `sm:mx-auto sm:max-w-2xl` still centres it. */
+  @media (min-width: 40rem) {
+    .trader-page {
+      margin: 0;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+  }
+
   .trader-shell-main--compact-navigation {
     padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }

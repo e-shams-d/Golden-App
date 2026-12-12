@@ -1,10 +1,11 @@
 "use client";
 
-import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
+import { paymentRequestStatusLabel, t, toGroupedPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ListSkeleton } from "../../components/list-skeleton";
 import { TraderShell } from "../../components/trader-shell";
 import { listRequests, type RequestListing } from "../../src/payment-requests";
 import { amountForDisplay, correctionNotice } from "../../src/request-view";
@@ -43,11 +44,11 @@ export default function TraderRequestsPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black">{t("trader.requests.title")}</h1>
           <Link
-            className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse sm:w-fit"
             href="/requests/new"
           >
             {t("trader.requests.new")}
@@ -59,12 +60,7 @@ export default function TraderRequestsPage() {
 
         <div className="mt-6">
           {phase.kind === "loading" ? (
-            <StateView
-              headingLevel={2}
-              description={t("trader.requests.loading")}
-              kind="loading"
-              title={t("trader.requests.loading")}
-            />
+            <ListSkeleton label={t("trader.requests.loading")} />
           ) : null}
 
           {phase.kind === "failed" ? (
@@ -93,7 +89,7 @@ export default function TraderRequestsPage() {
                 const amount = revision ? amountForDisplay(revision) : null;
                 return (
                   <li
-                    className={`rounded-2xl border p-5 ${
+                    className={`relative rounded-2xl border p-4 transition-colors hover:border-accent sm:p-5 ${
                       waiting
                         ? "border-accent bg-accent-subtle"
                         : "border-default"
@@ -104,7 +100,7 @@ export default function TraderRequestsPage() {
                       {/* The request number is a Latin-digit identifier in a right-to-left
                           page. Without `dir="ltr"` its parts render in the wrong order and
                           it reads as a different number. */}
-                      <span className="font-mono font-bold" dir="ltr">
+                      <span className="whitespace-nowrap font-mono font-bold" dir="ltr">
                         {request.request_number}
                       </span>
                       <span className="rounded-full border border-default px-3 py-1 text-sm">
@@ -130,7 +126,7 @@ export default function TraderRequestsPage() {
                               `dir="ltr"`: in a left-to-right box the unit lands on the
                               number's right and the pair reads "تومان ۱۲۰". */}
                           <dd className="font-bold">
-                            {toPersianDigits(amount.value)} {unitLabel(amount.unit)}
+                            {toGroupedPersianDigits(amount.value)} {unitLabel(amount.unit)}
                           </dd>
                         </div>
                       </dl>
@@ -143,9 +139,12 @@ export default function TraderRequestsPage() {
                       </p>
                     ) : null}
 
-                    <div className="mt-4">
+                    {/* The whole card is the target: the link's `::after` covers it, so a
+                        thumb anywhere on the request opens it, and the visible text stays the
+                        link's one accessible name. */}
+                    <div className="mt-2">
                       <Link
-                        className="font-bold text-accent underline"
+                        className="inline-flex min-h-11 items-center gap-1 font-bold text-accent underline underline-offset-4 after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                         href={`/requests/${request.id}`}
                       >
                         {waiting ? t("trader.requests.correct") : t("trader.requests.open")}

@@ -4,6 +4,7 @@ import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useEffect, useState } from "react";
 
+import { SignOutButton } from "../../components/sign-out-button";
 import { TraderShell } from "../../components/trader-shell";
 import { readOwnProfile, type OwnTraderProfile } from "../../src/profile";
 
@@ -94,7 +95,7 @@ export default function TraderProfilePage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
         <h1 className="text-3xl font-black">{t("trader.profile.title")}</h1>
 
         {phase.kind === "loading" ? (
@@ -161,6 +162,12 @@ export default function TraderProfilePage() {
             </dl>
           </>
         ) : null}
+
+        {/* Outside the phases on purpose: a profile that failed to load is still a session
+            a person may want to end. */}
+        <div className="mt-8 border-t border-default pt-6">
+          <SignOutButton />
+        </div>
       </section>
     </TraderShell>
   );

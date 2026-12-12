@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import { FileUploadPanel, SecureFileViewer, type UploadOutcome } from "@gold/ui";
 import { useCallback, useState } from "react";
 
@@ -45,7 +45,7 @@ export default function EvidencePage() {
           main landmarks — a screen reader's "skip to main" then has two destinations and the
           document outline no single body. `/login` and `/register` keep their own `main`
           correctly, because neither is inside the shell. */}
-      <section className="mx-auto w-full max-w-2xl rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6">
+      <section className="trader-page sm:mx-auto sm:w-full sm:max-w-2xl">
         <h1 className="text-3xl font-black">بارگذاری رسید پرداخت</h1>
         <p className="mt-3 leading-8 text-muted">
           {t("trader.evidence.description")}
@@ -67,7 +67,7 @@ export default function EvidencePage() {
               failed: "ارسال انجام نشد.",
               tooLarge: "حجم فایل بیش از حد مجاز است.",
               guidance: (types, megabytes) =>
-                `فرمت‌های مجاز: ${types} — حداکثر ${megabytes} مگابایت`,
+                `فرمت‌های مجاز: ${friendlyFormats(types)} — حداکثر ${toPersianDigits(megabytes)} مگابایت`,
             }}
           />
         </div>
@@ -94,4 +94,26 @@ export default function EvidencePage() {
       </section>
     </TraderShell>
   );
+}
+
+/**
+ * The server's media types as the names a person knows from their phone's file picker.
+ *
+ * "application/pdf، image/jpeg" is the wire spelling, and on a receipt screen it read as an
+ * error message. An unknown type is shown as it came rather than dropped: the server's list
+ * stays the authority on what is accepted, this only renames what it already said.
+ */
+const FORMAT_NAMES: Readonly<Record<string, string>> = {
+  "application/pdf": "PDF",
+  "image/jpeg": "JPG",
+  "image/png": "PNG",
+  "image/webp": "WEBP",
+  "image/heic": "HEIC",
+};
+
+function friendlyFormats(types: string): string {
+  return types
+    .split("، ")
+    .map((type) => FORMAT_NAMES[type.trim()] ?? type)
+    .join("، ");
 }

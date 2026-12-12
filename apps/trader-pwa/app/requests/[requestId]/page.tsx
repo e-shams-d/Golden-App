@@ -1,11 +1,14 @@
 "use client";
 
-import { normalizeDigits, paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
+import { normalizeDigits, paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { IbanText } from "../../../components/iban-text";
+import { SegmentedChoice } from "../../../components/segmented-choice";
+import { BackLink } from "../../../components/back-link";
 import { TraderShell } from "../../../components/trader-shell";
 import {
   createRevision,
@@ -193,7 +196,8 @@ export default function TraderRequestPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
+        <BackLink href="/requests" label={t("trader.request.backToList")} />
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-black">{t("trader.request.title")}</h1>
           <span className="font-mono font-bold" dir="ltr">
@@ -278,7 +282,7 @@ export default function TraderRequestPage() {
                       {/* No `dir="ltr"` here, unlike the IBAN below: a number and its Persian
                           unit inside a left-to-right box read backwards ("تومان ۱۲۰"). */}
                       <dd className="mt-1 font-bold">
-                        {toPersianDigits(amount.value)}{" "}
+                        {toGroupedPersianDigits(amount.value)}{" "}
                         {amount.unit === "TOMAN" ? t("money.unit.TOMAN") : t("money.unit.IRR")}
                       </dd>
                     </div>
@@ -286,8 +290,8 @@ export default function TraderRequestPage() {
                       <dt className="text-sm text-muted">
                         {t("trader.request.destinationIban")}
                       </dt>
-                      <dd className="mt-1 break-all font-mono text-sm" dir="ltr">
-                        {revision.beneficiary_iban_snapshot}
+                      <dd className="mt-1 text-sm">
+                        <IbanText value={revision.beneficiary_iban_snapshot} />
                       </dd>
                     </div>
                     <div>
@@ -295,7 +299,7 @@ export default function TraderRequestPage() {
                         {t("trader.request.canonicalAmount")}
                       </dt>
                       <dd className="mt-1 font-bold" dir="ltr">
-                        {toPersianDigits(revision.amount_irr)}
+                        {toGroupedPersianDigits(revision.amount_irr)}
                       </dd>
                     </div>
                   </dl>
@@ -334,18 +338,17 @@ export default function TraderRequestPage() {
                     value={value}
                   />
                 </label>
-                <label className="flex flex-col gap-2">
-                  <span className="font-bold">{t("trader.newRequest.unit")}</span>
-                  <select
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
-                    disabled={busy}
-                    onChange={(event) => setUnit(event.target.value as AmountUnit)}
-                    value={unit}
-                  >
-                    <option value="TOMAN">{t("money.unit.TOMAN")}</option>
-                    <option value="IRR">{t("money.unit.IRR")}</option>
-                  </select>
-                </label>
+                <SegmentedChoice
+                  disabled={busy}
+                  legend={t("trader.newRequest.unit")}
+                  name="correction-unit"
+                  onChange={setUnit}
+                  options={[
+                    { value: "TOMAN", label: t("money.unit.TOMAN") },
+                    { value: "IRR", label: t("money.unit.IRR") },
+                  ]}
+                  value={unit}
+                />
               </div>
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>

@@ -6,6 +6,7 @@ import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 
+import { PasswordInput } from "../../components/password-input";
 import { normalisePhone, registerTrader } from "../../src/registration";
 
 /**
@@ -278,7 +279,7 @@ export default function TraderRegisterPage() {
         </button>
 
         <p className="mt-6 text-muted">
-          <Link className="underline" href="/login">
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/login">
             {t("trader.register.backToLogin")}
           </Link>
         </p>
@@ -340,20 +341,34 @@ function Field({
           {hint}
         </p>
       ) : null}
-      <input
-        aria-describedby={describedBy || undefined}
-        aria-invalid={problem ? true : undefined}
-        autoComplete={autoComplete}
-        className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
-        dir={direction}
-        id={id}
-        inputMode={inputMode}
-        name={name}
-        onChange={(event) => onChange(event.target.value)}
-        required={required}
-        type={type}
-        value={value}
-      />
+      {type === "password" ? (
+        <PasswordInput
+          aria-describedby={describedBy || undefined}
+          aria-invalid={problem ? true : undefined}
+          autoComplete={autoComplete}
+          className="mt-2"
+          id={id}
+          name={name}
+          onChange={(event) => onChange(event.target.value)}
+          required={required}
+          value={value}
+        />
+      ) : (
+        <input
+          aria-describedby={describedBy || undefined}
+          aria-invalid={problem ? true : undefined}
+          autoComplete={autoComplete}
+          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
+          dir={direction}
+          id={id}
+          inputMode={inputMode}
+          name={name}
+          onChange={(event) => onChange(event.target.value)}
+          required={required}
+          type={type}
+          value={value}
+        />
+      )}
       {problem ? (
         <p className="mt-2 text-sm font-bold text-danger" id={problemId}>
           {problem}
