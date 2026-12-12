@@ -8,7 +8,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { traderNavigation } from "../src/navigation";
 import { loadTraderSession, type TraderSession } from "../src/session";
 import { NotificationBell } from "./notification-bell";
-import { SignOutButton } from "./sign-out-button";
 
 /**
  * The trader shell, which now knows whether anybody is signed in.
@@ -39,15 +38,14 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <ApplicationShell
       appName={t("trader.appShortName")}
-      // Only when there is a session to end. An anonymous visitor offered "sign out" would
-      // press a button that either does nothing or logs a 401 — and the bell is gated on the
-      // same condition for the same reason: its count request would answer 401 too.
+      // Only when somebody is signed in: for an anonymous visitor the bell's count request
+      // would answer 401.
       headerContext={
         session.kind === "signed-in" ? (
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <SignOutButton />
-          </div>
+          // Only the bell. Sign-out moved to the account page (owner's decision,
+          // 2026-12-12): an unlabelled icon beside the bell was one mis-tap from ending
+          // the session, for an action a goldsmith takes rarely.
+          <NotificationBell />
         ) : null
       }
       navigation={session.kind === "signed-in" ? traderNavigation : []}

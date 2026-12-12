@@ -4,6 +4,7 @@ import { t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useEffect, useState } from "react";
 
+import { SignOutButton } from "../../components/sign-out-button";
 import { TraderShell } from "../../components/trader-shell";
 import { readOwnProfile, type OwnTraderProfile } from "../../src/profile";
 
@@ -161,6 +162,12 @@ export default function TraderProfilePage() {
             </dl>
           </>
         ) : null}
+
+        {/* Outside the phases on purpose: a profile that failed to load is still a session
+            a person may want to end. */}
+        <div className="mt-8 border-t border-default pt-6">
+          <SignOutButton />
+        </div>
       </section>
     </TraderShell>
   );
