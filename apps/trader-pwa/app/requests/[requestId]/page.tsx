@@ -1,7 +1,7 @@
 "use client";
 
 import { normalizeDigits, paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { IbanText } from "../../../components/iban-text";
 import { SegmentedChoice } from "../../../components/segmented-choice";
 import { BackLink } from "../../../components/back-link";
+import { CopyButton } from "../../../components/copy-button";
 import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import {
@@ -215,8 +216,9 @@ export default function TraderRequestPage() {
         <BackLink href="/requests" label={t("trader.request.backToList")} />
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-black">{t("trader.request.title")}</h1>
-          <span className="font-mono font-bold" dir="ltr">
-            {request.request_number}
+          <span className="inline-flex items-center gap-1 font-mono font-bold">
+            <BidiText>{request.request_number}</BidiText>
+            <CopyButton label={t("result.requestNumber")} value={request.request_number} />
           </span>
         </div>
 
@@ -305,8 +307,12 @@ export default function TraderRequestPage() {
                       <dt className="text-sm text-muted">
                         {t("trader.request.destinationIban")}
                       </dt>
-                      <dd className="mt-1 text-sm">
+                      <dd className="mt-1 flex items-center gap-1 text-sm">
                         <IbanText value={revision.beneficiary_iban_snapshot} />
+                        <CopyButton
+                          label={t("trader.request.destinationIban")}
+                          value={revision.beneficiary_iban_snapshot}
+                        />
                       </dd>
                     </div>
                     <div>

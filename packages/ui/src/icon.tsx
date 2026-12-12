@@ -40,7 +40,10 @@ export type IconName =
   | "notifications"
   // M11 Screens slice 5. Gold orders — a new glyph rather than a borrowed one, for the
   // reason the note under PATHS gives.
-  | "gold";
+  | "gold"
+  // Trader one-tap copy and result-card share.
+  | "copy"
+  | "share";
 
 /** The runtime list, so a test can iterate what exists rather than restate it. */
 export const ICON_NAMES = [
@@ -63,6 +66,8 @@ export const ICON_NAMES = [
   "beneficiaries",
   "notifications",
   "gold",
+  "copy",
+  "share",
 ] as const satisfies readonly IconName[];
 
 // Stroked rather than filled, at a uniform 1.75 width: a mixed set reads as icons borrowed
@@ -97,6 +102,10 @@ const PATHS: Readonly<Record<IconName, string>> = {
   // glyph is how a set starts looking assembled rather than made, which the note at the top
   // of this map is about. Deliberately not reusing `refresh` or `requests`: an icon that
   // means two things means neither.
+  // Two overlapping sheets: the value goes to the clipboard and stays here too.
+  copy: "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5 15H4.5a.5.5 0 0 1-.5-.5V4.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5V5",
+  // An arrow out of a tray: the file leaves for another app, the mirror of `upload`'s tray.
+  share: "M12 3v12M8 7l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7",
   notifications:
     "M12 3.5a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15.5h14l-1.5-3.3V9A5.5 5.5 0 0 0 12 3.5ZM10 18.5a2 2 0 0 0 4 0",
 };
