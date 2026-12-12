@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackLink } from "../../../components/back-link";
+import { ConfirmSheet } from "../../../components/confirm-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
 import { acknowledgeDispatch, listDispatches, type Dispatch } from "../../../src/dispatch";
@@ -79,6 +80,8 @@ export default function TraderGoldOrderPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Feedback | null>(null);
+  // Which command's confirmation sheet is open (owner's decision, 2026-12-12).
+  const [confirming, setConfirming] = useState<"submit" | "acknowledge" | null>(null);
 
   // M11 Screens slice 6. The payment claim.
   const [claimAmount, setClaimAmount] = useState("");
@@ -340,7 +343,7 @@ export default function TraderGoldOrderPage() {
                 <button
                   className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
-                  onClick={() => hand_over(phase.ifMatch)}
+                  onClick={() => setConfirming("submit")}
                   type="button"
                 >
                   {t("gold.submit")}
@@ -374,13 +377,71 @@ export default function TraderGoldOrderPage() {
                 <button
                   className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
-                  onClick={() => acknowledge(phase.ifMatch)}
+                  onClick={() => setConfirming("acknowledge")}
                   type="button"
                 >
                   {t("dispatch.acknowledge")}
                 </button>
               </section>
             ) : null}
+
+            {/* One sheet for both commands. The summary is the order this page holds, and the
+                command sends that order's `ETag`, so a change in between is refused (412)
+                rather than applied to something the trader did not see. */}
+            <ConfirmSheet
+              busy={busy}
+              busyLabel={t("admin.request.working")}
+              confirmLabel={
+                confirming === "acknowledge" ? t("dispatch.acknowledge") : t("gold.confirmSend")
+              }
+              onCancel={() => setConfirming(null)}
+              onConfirm={() => {
+                const command =
+                  confirming === "acknowledge"
+                    ? acknowledge(phase.ifMatch)
+                    : hand_over(phase.ifMatch);
+                void command.finally(() => setConfirming(null));
+              }}
+              open={confirming !== null}
+              title={
+                confirming === "acknowledge"
+                  ? t("dispatch.acknowledgeTitle")
+                  : t("gold.confirmTitle")
+              }
+            >
+              <p className="text-sm leading-7 text-muted">
+                {confirming === "acknowledge"
+                  ? t("dispatch.acknowledgeExplains")
+                  : t("gold.submitExplains")}
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-default bg-subtle p-4">
+                <div className="col-span-2">
+                  <dt className="text-sm text-muted">{t("gold.orderNumber")}</dt>
+                  <dd className="mt-1 whitespace-nowrap font-black">
+                    <BidiText>{phase.order.order_number}</BidiText>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("gold.weight")}</dt>
+                  <dd className="mt-1 text-lg font-black">
+                    {toGroupedPersianDigits(phase.order.gold_weight)}{" "}
+                    {goldWeightUnitLabel(phase.order.weight_unit)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("gold.purity")}</dt>
+                  <dd className="mt-1 text-lg font-black">
+                    {toPersianDigits(phase.order.gold_purity)}
+                  </dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-sm text-muted">{t("gold.type")}</dt>
+                  <dd className="mt-1 font-bold">
+                    <BidiText>{phase.order.gold_type}</BidiText>
+                  </dd>
+                </div>
+              </dl>
+            </ConfirmSheet>
 
             {/*
               M11 Screens slice 6. Telling the centre you have paid.
