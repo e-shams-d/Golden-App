@@ -4,6 +4,7 @@ import { normalizeDigits, t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
+import { CopyButton } from "../../components/copy-button";
 import { IbanText } from "../../components/iban-text";
 import { ListSkeleton } from "../../components/list-skeleton";
 import { CreateDisclosure } from "../../components/create-disclosure";
@@ -249,8 +250,9 @@ export default function TraderBeneficiariesPage() {
                     <dt className="text-sm text-muted">
                       {t("trader.beneficiaries.iban")}
                     </dt>
-                    <dd className="mt-1 text-sm">
+                    <dd className="mt-1 flex items-center gap-1 text-sm">
                       <IbanText value={one.iban} />
+                      <CopyButton label={t("trader.beneficiaries.iban")} value={one.iban} />
                     </dd>
                     <dt className="mt-3 text-sm text-muted">
                       {t("trader.beneficiaries.verification")}
@@ -286,7 +288,10 @@ export default function TraderBeneficiariesPage() {
                   <tr className="border-b border-default" key={one.id}>
                     <td className="p-3 font-bold">{one.full_name}</td>
                     <td className="p-3">
-                      <IbanText value={one.iban} />
+                      <span className="inline-flex items-center gap-1">
+                        <IbanText value={one.iban} />
+                        <CopyButton label={t("trader.beneficiaries.iban")} value={one.iban} />
+                      </span>
                     </td>
                     <td className="p-3">{beneficiaryStatusLabel(one.status)}</td>
                     <td className="p-3">

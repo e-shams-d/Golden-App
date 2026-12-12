@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackLink } from "../../../components/back-link";
+import { CopyButton } from "../../../components/copy-button";
 import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
@@ -288,8 +289,9 @@ export default function TraderGoldOrderPage() {
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.orderNumber")}</dt>
-                <dd className="mt-1 font-black">
+                <dd className="mt-1 flex items-center gap-1 font-black">
                   <BidiText>{phase.order.order_number}</BidiText>
+                  <CopyButton label={t("gold.orderNumber")} value={phase.order.order_number} />
                 </dd>
               </div>
               <div className="rounded-card bg-accent-subtle p-4">

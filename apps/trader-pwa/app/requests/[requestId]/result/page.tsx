@@ -6,6 +6,8 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackLink } from "../../../../components/back-link";
+import { CopyButton } from "../../../../components/copy-button";
+import { ShareCardButton } from "../../../../components/share-card-button";
 import { TraderShell } from "../../../../components/trader-shell";
 import { readRequest, type RequestDetail } from "../../../../src/payment-requests";
 import {
@@ -137,7 +139,10 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
         {requestNumber !== null ? (
           <div className="rounded-card bg-raised p-4">
             <dt className="text-sm text-muted">{t("result.requestNumber")}</dt>
-            <dd className="mt-1 font-black" dir="ltr">{requestNumber}</dd>
+            <dd className="mt-1 flex items-center gap-1 font-black">
+              <BidiText>{requestNumber}</BidiText>
+              <CopyButton label={t("result.requestNumber")} value={requestNumber} />
+            </dd>
           </div>
         ) : null}
         {beneficiaryName !== null ? (
@@ -198,8 +203,9 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
                   </p>
                 ) : null}
                 {attempt.trackingNumber !== null ? (
-                  <p className="mt-1 break-all text-sm text-muted">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1 break-all text-sm text-muted">
                     {t("result.trackingNumber")}: <BidiText>{attempt.trackingNumber}</BidiText>
+                    <CopyButton label={t("result.trackingNumber")} value={attempt.trackingNumber} />
                   </p>
                 ) : null}
               </li>
@@ -396,7 +402,10 @@ export default function TraderResultPage() {
               </p>
             ) : null}
 
-            <p className="mt-5">
+            <p className="mt-5 flex flex-wrap items-center gap-3">
+              {/* Share first where the phone can: forwarding the card to a messenger is what a
+                  trader does with it, and saving it to find it again in Files is the long way. */}
+              <ShareCardButton path={shareFilePath(phase.publication.id)} />
               {/* A link, not a fetch: the file is a stream and the browser saves one better than
                   this screen would. */}
               <a
