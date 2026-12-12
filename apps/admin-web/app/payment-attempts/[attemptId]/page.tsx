@@ -1,11 +1,12 @@
 "use client";
 
-import { normalizeDigits, t, tehranWallClockToInstant, toPersianDigits } from "@gold/localization";
-import { BidiText, StateView } from "@gold/ui";
+import { t, tehranWallClockToInstant, toPersianDigits } from "@gold/localization";
+import { BidiText, Instant, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { ConfirmDialog, SummaryRow } from "../../../components/ui/admin-dialog";
 import { PageHeader } from "../../../components/ui/page-header";
 import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import { CopyButton } from "../../../components/ui/copy-button";
@@ -19,10 +20,13 @@ import {
   readAttempt,
   replaceEvidenceLink,
   voidEvidenceLink,
+  type ConfirmFailedInput,
+  type ConfirmPaidInput,
+  type CreateRetryInput,
   type EvidenceLink,
   type PaymentAttempt,
 } from "../../../src/payment-results";
-import { Amount } from "../../../components/ui/amount";
+import { Amount, typedRials } from "../../../components/ui/amount";
 
 /**
  * What the bank did with one attempt, and the four things the centre may record about it.
@@ -65,6 +69,27 @@ type Phase =
 /** Which form is open. Only one at a time: these are four different claims about one attempt. */
 type Form = "none" | "paid" | "failed" | "retry-required" | "retry";
 
+/**
+ * A claim a person has filled in and not yet confirmed: exactly what will be sent.
+ *
+ * Built when the form is submitted and sent unchanged from the confirmation, so the summary that is
+ * checked and the request the server receives are one value. Enter in a field submits its form, and
+ * that now opens this summary rather than recording a bank result (doc 21 §5.1).
+ */
+type Pending =
+  | Readonly<{ kind: "paid"; input: ConfirmPaidInput; citedSegmentId: string | null }>
+  | Readonly<{ kind: "failed"; input: ConfirmFailedInput }>
+  | Readonly<{ kind: "retry-required"; reason: string }>
+  | Readonly<{ kind: "retry"; input: CreateRetryInput }>;
+
+/** Each claim's name, which is also what its confirmation button says. */
+const PENDING_TITLE = {
+  paid: "attempt.confirmPaid",
+  failed: "attempt.confirmFailed",
+  "retry-required": "attempt.markRetryRequired",
+  retry: "attempt.createRetry",
+} as const;
+
 export default function AdminAttemptPage() {
   const parameters = useParams<{ attemptId: string }>();
   const attemptId = typeof parameters.attemptId === "string" ? parameters.attemptId : "";
@@ -72,6 +97,7 @@ export default function AdminAttemptPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<Form>("none");
+  const [pending, setPending] = useState<Pending | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Paid.
@@ -142,7 +168,29 @@ export default function AdminAttemptPage() {
       }
     } finally {
       setBusy(false);
+      // The summary closes only now, after the server has answered and the page has re-read the
+      // attempt: either way, what it described is no longer what the page shows.
+      setPending(null);
     }
+  };
+
+  /** Send the confirmed claim, unchanged, against the version this page rendered. */
+  const confirmPending = () => {
+    if (pending === null || phase.kind !== "ready") return;
+    const { ifMatch } = phase;
+    const claim = pending;
+    void act(() => {
+      switch (claim.kind) {
+        case "paid":
+          return confirmPaid(attemptId, ifMatch, claim.input);
+        case "failed":
+          return confirmFailed(attemptId, ifMatch, claim.input);
+        case "retry-required":
+          return markRetryRequired(attemptId, ifMatch, claim.reason);
+        case "retry":
+          return createRetry(attemptId, ifMatch, claim.input);
+      }
+    });
   };
 
   return (
@@ -299,8 +347,11 @@ export default function AdminAttemptPage() {
                     setNotice(t("attempt.resultAtNotAnInstant"));
                     return;
                   }
-                  void act(() =>
-                    confirmPaid(attemptId, phase.ifMatch, {
+                  setNotice(null);
+                  setPending({
+                    kind: "paid",
+                    citedSegmentId: activeLink?.receipt_segment_id ?? null,
+                    input: {
                       bankTrackingNumber: tracking,
                       bankResultAt,
                       // **One or the other, never neither**, which is what `evidence_policy_
@@ -315,8 +366,8 @@ export default function AdminAttemptPage() {
                       primaryEvidenceLinkId: activeLink?.id ?? null,
                       evidenceUnavailableReason:
                         activeLink === null ? unavailableReason : null,
-                    }),
-                  );
+                    },
+                  });
                 }}
               >
                 <p className="text-sm">{t("attempt.paidNeedsBankFacts")}</p>
@@ -377,12 +428,8 @@ export default function AdminAttemptPage() {
                 className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void act(() =>
-                    confirmFailed(attemptId, phase.ifMatch, {
-                      failureCode: failureCode,
-                      failureReason: failureReason,
-                    }),
-                  );
+                  setNotice(null);
+                  setPending({ kind: "failed", input: { failureCode, failureReason } });
                 }}
               >
                 {/* `failure_code` is a free field, not a dropdown. The contract types it as a
@@ -421,7 +468,8 @@ export default function AdminAttemptPage() {
                 className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void act(() => markRetryRequired(attemptId, phase.ifMatch, reason));
+                  setNotice(null);
+                  setPending({ kind: "retry-required", reason });
                 }}
               >
                 <p className="text-sm">{t("attempt.retryRequiredCreatesNothing")}</p>
@@ -447,17 +495,20 @@ export default function AdminAttemptPage() {
                 className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void act(() =>
-                    createRetry(attemptId, phase.ifMatch, {
-                      paymentRequestRevisionId: revisionId,
-                      // `normalizeDigits` first: a Persian keyboard is ordinary here, and
-                      // `Number` on Persian digits is `NaN`, which `JSON.stringify` writes
-                      // as `null`. The wire form is ASCII by decision — see
-                      // `test_payment_amount_wire.py` — so folding belongs on this side.
-                      amountIrr: Number(normalizeDigits(amount).trim()),
-                      reason,
-                    }),
-                  );
+                  // Folded and held to whole digits by `typedRials`: a Persian keyboard is
+                  // ordinary here, and `Number` on Persian digits is `NaN`, which
+                  // `JSON.stringify` writes as `null`. The wire form is ASCII by decision —
+                  // see `test_payment_amount_wire.py` — so folding belongs on this side.
+                  const amountIrr = typedRials(amount);
+                  if (amountIrr === null) {
+                    setNotice(t("adminUi.amountDigitsOnly"));
+                    return;
+                  }
+                  setNotice(null);
+                  setPending({
+                    kind: "retry",
+                    input: { paymentRequestRevisionId: revisionId, amountIrr, reason },
+                  });
                 }}
               >
                 {/* The one command here that takes an amount, and it is not a contradiction: a
@@ -503,6 +554,106 @@ export default function AdminAttemptPage() {
             ) : null}
 
             {/*
+              The owner's summary-first rule for money commands (2026-12-12). Every claim on this
+              page states what the bank did, and the bank's own record is what the accountant
+              checks it against, so the summary leads with the attempt the server holds and then
+              shows the claim as it will be sent: the tracking number to compare digit by digit,
+              and the bank's time read back as a Jalali date in Tehran, which a Gregorian
+              date-time field makes easy to get wrong.
+            */}
+            <ConfirmDialog
+              busy={busy}
+              confirmLabel={pending === null ? "" : t(PENDING_TITLE[pending.kind])}
+              description={
+                pending === null
+                  ? null
+                  : pending.kind === "retry-required"
+                    ? t("attempt.retryRequiredCreatesNothing")
+                    : pending.kind === "retry"
+                      ? t("attempt.retryAmountIsADecision")
+                      : t("adminUi.compareWithBank")
+              }
+              onCancel={() => setPending(null)}
+              onConfirm={confirmPending}
+              open={pending !== null}
+              testId="attempt-confirm"
+              title={pending === null ? "" : t(PENDING_TITLE[pending.kind])}
+            >
+              {pending === null ? null : (
+                <>
+                  <SummaryRow label={t("attempt.number")}>
+                    {toPersianDigits(String(phase.attempt.attempt_number))}
+                  </SummaryRow>
+                  <SummaryRow label={t("attempt.amount")}>
+                    <Amount unit="IRR" value={phase.attempt.amount_irr} />
+                  </SummaryRow>
+                  {pending.kind === "paid" ? (
+                    <>
+                      <SummaryRow emphasis label={t("attempt.tracking")}>
+                        <BidiText>{pending.input.bankTrackingNumber}</BidiText>
+                      </SummaryRow>
+                      <SummaryRow label={t("attempt.resultAt")}>
+                        <Instant value={pending.input.bankResultAt} />
+                      </SummaryRow>
+                      {pending.citedSegmentId === null ? (
+                        <SummaryRow label={t("attempt.evidenceUnavailable")} wide>
+                          <span className="whitespace-pre-line font-normal">
+                            {pending.input.evidenceUnavailableReason}
+                          </span>
+                        </SummaryRow>
+                      ) : (
+                        <SummaryRow label={t("attempt.evidenceHeading")} wide>
+                          <BidiText className="break-all text-xs">
+                            {pending.citedSegmentId}
+                          </BidiText>
+                        </SummaryRow>
+                      )}
+                    </>
+                  ) : null}
+                  {pending.kind === "failed" ? (
+                    <>
+                      <SummaryRow emphasis label={t("attempt.failureCode")}>
+                        <BidiText>{pending.input.failureCode}</BidiText>
+                      </SummaryRow>
+                      <SummaryRow label={t("attempt.failureReason")} wide>
+                        <span className="whitespace-pre-line font-normal">
+                          {pending.input.failureReason}
+                        </span>
+                      </SummaryRow>
+                    </>
+                  ) : null}
+                  {pending.kind === "retry-required" ? (
+                    <>
+                      <SummaryRow label={t("attempt.status")}>
+                        <BidiText>{phase.attempt.status}</BidiText>
+                      </SummaryRow>
+                      <SummaryRow label={t("attempt.reason")} wide>
+                        <span className="whitespace-pre-line font-normal">{pending.reason}</span>
+                      </SummaryRow>
+                    </>
+                  ) : null}
+                  {pending.kind === "retry" ? (
+                    <>
+                      <SummaryRow emphasis label={t("attempt.retryAmount")}>
+                        <Amount unit="IRR" value={pending.input.amountIrr} />
+                      </SummaryRow>
+                      <SummaryRow label={t("attempt.revisionId")} wide>
+                        <BidiText className="break-all text-xs">
+                          {pending.input.paymentRequestRevisionId}
+                        </BidiText>
+                      </SummaryRow>
+                      <SummaryRow label={t("attempt.reason")} wide>
+                        <span className="whitespace-pre-line font-normal">
+                          {pending.input.reason}
+                        </span>
+                      </SummaryRow>
+                    </>
+                  ) : null}
+                </>
+              )}
+            </ConfirmDialog>
+
+            {/*
               M0 slice C. The evidence panel, and the reason the confirmation form above changed
               shape. Before it, `POST /evidence-links` had existed since M9 with no caller and no
               read to feed it, so a confirmation could only ever record why evidence was
@@ -537,9 +688,9 @@ export default function AdminAttemptPage() {
                         <BidiText>{link.status}</BidiText>
                       </span>
                       {link.replacement_reason === null ? null : (
-                        <span className="ms-3 text-muted">
-                          <BidiText>{link.replacement_reason}</BidiText>
-                        </span>
+                        // A sentence somebody wrote, so plain text: in `BidiText`'s monospace
+                        // left-to-right box a Persian reason came apart and read backwards.
+                        <span className="ms-3 text-muted">{link.replacement_reason}</span>
                       )}
                       {link.status === "active" ? (
                         <span className="ms-3 flex flex-wrap gap-2 pt-2">

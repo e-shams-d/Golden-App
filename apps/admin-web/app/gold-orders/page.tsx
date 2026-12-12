@@ -1,6 +1,6 @@
 "use client";
 
-import { t, type MessageKey } from "@gold/localization";
+import { goldOrderStatusLabel, t, type MessageKey } from "@gold/localization";
 import { stateForError, type ApplicationState } from "@gold/api-client";
 import { BidiText, StateView, kindForApplicationState } from "@gold/ui";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { AdminShell } from "../../components/admin-shell";
 import { PageHeader } from "../../components/ui/page-header";
 import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listOrders, type GoldOrder } from "../../src/gold-orders";
-import { Amount } from "../../components/ui/amount";
+import { Amount, Weight } from "../../components/ui/amount";
 
 /**
  * Every gold order the centre may see, as the way into pricing one.
@@ -104,8 +104,9 @@ export default function AdminGoldOrdersPage() {
               title={t("gold.listEmptyTitle")}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-start text-sm">
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <caption className="sr-only">{t("gold.nav")}</caption>
                 <thead>
                   <tr>
                     <th scope="col">{t("gold.orderNumber")}</th>
@@ -118,19 +119,17 @@ export default function AdminGoldOrdersPage() {
                   {phase.orders.map((order) => (
                     <tr data-status={order.status} key={order.id}>
                       <td>
-                        <Link href={`/gold-orders/${order.id}`}>
+                        <Link className="admin-row-link" href={`/gold-orders/${order.id}`}>
                           <BidiText>{order.order_number}</BidiText>
                         </Link>
                       </td>
-                      <td>
-                        <BidiText>{order.status}</BidiText>
+                      {/* The reviewed label, as the request list shows its own; see the
+                          detail page. */}
+                      <td>{goldOrderStatusLabel(order.status)}</td>
+                      <td className="admin-num">
+                        <Weight unit={order.weight_unit} value={order.gold_weight} />
                       </td>
-                      <td>
-                        <BidiText>
-                          {order.gold_weight} {order.weight_unit}
-                        </BidiText>
-                      </td>
-                      <td>
+                      <td className="admin-num">
                         {/* "Not yet priced" is the state this screen exists to act on, so it is
                             said in words rather than left as an empty cell. */}
                         {order.expected_amount_irr === null ? (

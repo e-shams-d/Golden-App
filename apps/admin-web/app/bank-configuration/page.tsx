@@ -162,7 +162,9 @@ export default function BankConfigurationPage() {
                         className="font-medium underline"
                         href={`/bank-configuration/${profile.id}`}
                       >
-                        <BidiText>{profile.name}</BidiText>
+                        {/* Words, not an identifier: `BidiText`'s monospace box pulled the
+                            Persian letters apart. The code beside it stays one. */}
+                        {profile.name}
                       </Link>
                       <span className="ms-3 text-sm text-muted">
                         <BidiText>{profile.code}</BidiText>
@@ -324,7 +326,7 @@ export default function BankConfigurationPage() {
                       className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-default p-3"
                       key={account.id}
                     >
-                      <BidiText>{account.display_name}</BidiText>
+                      <span className="font-bold">{account.display_name}</span>
                       <span className="text-sm">
                         <BidiText>{account.account_role}</BidiText>
                       </span>

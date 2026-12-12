@@ -42,9 +42,15 @@ export function SessionPanel() {
   }, []);
 
   if (session.kind === "loading") {
+    // The signed-in panel's shape, so the queues below do not jump when the session arrives: a
+    // one-line placeholder pushed the whole dashboard down by a line (a layout shift of 0.1).
     return (
-      <section className="admin-surface px-5 py-3" role="status">
-        <p className="text-muted">{t("admin.session.loading")}</p>
+      <section
+        className="admin-surface flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3"
+        role="status"
+      >
+        <p className="font-black text-muted">{t("admin.session.loading")}</p>
+        <span aria-hidden="true" className="my-1 h-4 w-full animate-pulse rounded-full bg-sunken" />
       </section>
     );
   }

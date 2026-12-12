@@ -1,11 +1,12 @@
 "use client";
 
-import { errorMessage, t } from "@gold/localization";
+import { errorMessage, paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../../components/admin-shell";
+import { ConfirmDialog, SummaryRow } from "../../../../components/ui/admin-dialog";
 import { PageHeader } from "../../../../components/ui/page-header";
 import { PageSkeleton } from "../../../../components/ui/table-skeleton";
 import { CorrectionDialog } from "../../../../components/correction-dialog";
@@ -113,6 +114,14 @@ export default function AdminPublicationPage() {
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [correcting, setCorrecting] = useState(false);
+  /**
+   * The publication a person has asked for and not yet confirmed: the preview it publishes and the
+   * message, captured when the button was pressed, so the summary shows what will be sent.
+   */
+  const [publishing, setPublishing] = useState<Readonly<{
+    preview: PublicationPreview;
+    messageToTrader: string | null;
+  }> | null>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
 
   const load = useCallback(
@@ -266,6 +275,8 @@ export default function AdminPublicationPage() {
       }
     } finally {
       setBusy(false);
+      // Closed only after the server has answered and the history has been re-read.
+      setPublishing(null);
     }
   };
 
@@ -319,7 +330,7 @@ export default function AdminPublicationPage() {
                 <dl className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <dt className="text-sm font-medium">{t("publication.nextVersion")}</dt>
-                    <dd>{preview.next_publication_version}</dd>
+                    <dd>{toPersianDigits(String(preview.next_publication_version))}</dd>
                   </div>
                   <div>
                     {/* The hash of what would be published. Shown because it is the one value a
@@ -355,21 +366,62 @@ export default function AdminPublicationPage() {
                 <button
                   className="rounded-control border border-default px-3 py-1 font-bold"
                   disabled={busy}
-                  onClick={() =>
-                    act(async () => {
-                      await publishResult(requestId, phase.ifMatch, {
-                        messageToTrader: message.trim() || null,
-                      });
-                      setPreview(null);
-                      setMessage("");
-                    })
-                  }
+                  onClick={() => {
+                    setNotice(null);
+                    setPublishing({ preview, messageToTrader: message.trim() || null });
+                  }}
                   type="button"
                 >
                   {t("publication.publish")}
                 </button>
               </div>
             ) : null}
+
+            {/*
+              The owner's summary-first rule for money commands (2026-12-12). The preview above is
+              what the trader will read; this is the last look at which version it becomes and
+              the message that goes with it, because a publication does not change once made.
+              The hash is the value a person can later compare with what the trader received.
+            */}
+            <ConfirmDialog
+              busy={busy}
+              confirmLabel={t("publication.publish")}
+              description={t("adminUi.publishBody")}
+              onCancel={() => setPublishing(null)}
+              onConfirm={() => {
+                if (publishing === null) return;
+                const { messageToTrader } = publishing;
+                void act(async () => {
+                  await publishResult(requestId, phase.ifMatch, { messageToTrader });
+                  setPreview(null);
+                  setMessage("");
+                });
+              }}
+              open={publishing !== null}
+              testId="publication-confirm"
+              title={t("publication.publish")}
+            >
+              {publishing === null ? null : (
+                <>
+                  <SummaryRow emphasis label={t("publication.nextVersion")}>
+                    {toPersianDigits(String(publishing.preview.next_publication_version))}
+                  </SummaryRow>
+                  <SummaryRow label={t("attempt.requestStatus")}>
+                    {paymentRequestStatusLabel(publishing.preview.request_status)}
+                  </SummaryRow>
+                  <SummaryRow label={t("publication.contentHash")} wide>
+                    <BidiText className="break-all text-xs">
+                      {publishing.preview.content_hash}
+                    </BidiText>
+                  </SummaryRow>
+                  <SummaryRow label={t("adminUi.messageToTrader")} wide>
+                    <span className="whitespace-pre-line font-normal">
+                      {publishing.messageToTrader ?? t("adminUi.notGiven")}
+                    </span>
+                  </SummaryRow>
+                </>
+              )}
+            </ConfirmDialog>
 
             <section aria-labelledby="history-heading" className="space-y-2">
               <h2 className="font-semibold" id="history-heading">
@@ -378,8 +430,8 @@ export default function AdminPublicationPage() {
               {phase.history.length === 0 ? (
                 <p className="text-sm">{t("publication.historyEmpty")}</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-start text-sm">
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
                     <thead>
                       <tr>
                         <th scope="col">{t("publication.version")}</th>
@@ -391,11 +443,13 @@ export default function AdminPublicationPage() {
                     <tbody>
                       {phase.history.map((publication) => (
                         <tr data-status={publication.status} key={publication.id}>
-                          <td>{publication.publication_version}</td>
+                          <td className="admin-num">
+                            {toPersianDigits(String(publication.publication_version))}
+                          </td>
                           <td>
                             <BidiText>{publication.status}</BidiText>
                           </td>
-                          <td>
+                          <td className="admin-num">
                             <Instant value={publication.published_at} />
                           </td>
                           <td className="break-all text-xs">
@@ -421,19 +475,9 @@ export default function AdminPublicationPage() {
               Shown only against an active publication. A request whose result has been superseded
               and not re-published has nothing to correct, and the server would refuse.
             */}
-            {active === null ? null : correcting ? (
-              <CorrectionDialog
-                busy={busy}
-                currentSegmentId={resolved?.link.receipt_segment_id ?? ""}
-                error={notice}
-                onCancel={() => {
-                  setCorrecting(false);
-                  setNotice(null);
-                }}
-                onSubmit={submitCorrection}
-                segments={resolved?.segments ?? []}
-              />
-            ) : (
+            {/* The button stays while the dialog is open (the page behind it is inert), so
+                closing the dialog hands focus back to it. */}
+            {active === null ? null : (
               <div className="mt-6">
                 <button
                   className="rounded-control border border-accent-strong px-4 py-2 font-bold disabled:opacity-50"
@@ -454,6 +498,19 @@ export default function AdminPublicationPage() {
                   <p className="mt-2 text-sm text-muted" role="status">
                     {t("correction.evidenceUnavailable")}
                   </p>
+                ) : null}
+                {correcting ? (
+                  <CorrectionDialog
+                    busy={busy}
+                    currentSegmentId={resolved?.link.receipt_segment_id ?? ""}
+                    error={notice}
+                    onCancel={() => {
+                      setCorrecting(false);
+                      setNotice(null);
+                    }}
+                    onSubmit={submitCorrection}
+                    segments={resolved?.segments ?? []}
+                  />
                 ) : null}
               </div>
             )}

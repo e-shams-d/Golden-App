@@ -133,9 +133,9 @@ export default function BankProfilePage() {
             <dl className="grid gap-3 sm:grid-cols-3">
               <div>
                 <dt className="text-sm font-medium">{t("bank.displayName")}</dt>
-                <dd>
-                  <BidiText>{phase.profile.name}</BidiText>
-                </dd>
+                {/* Words, not an identifier: inside `BidiText`'s monospace box the Persian
+                    letters came apart («با نک ملی»). */}
+                <dd>{phase.profile.name}</dd>
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("bank.code")}</dt>
@@ -152,13 +152,13 @@ export default function BankProfilePage() {
                   {phase.profile.current_version_id === null ? (
                     <span>{t("bank.noneInForce")}</span>
                   ) : (
-                    <BidiText>
-                      {String(
+                    <span>
+                      {toPersianDigits(
                         phase.profile.versions.find(
                           (version) => version.id === phase.profile.current_version_id,
                         )?.version_number ?? t("bank.inForceUnknown"),
                       )}
-                    </BidiText>
+                    </span>
                   )}
                 </dd>
               </div>
@@ -168,8 +168,8 @@ export default function BankProfilePage() {
               <h2 className="text-lg font-semibold" id="bank-versions-heading">
                 {t("bank.versions")}
               </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-start text-sm" data-testid="bank-version-table">
+              <div className="admin-table-wrap">
+                <table className="admin-table" data-testid="bank-version-table">
                   <thead>
                     <tr>
                       <th scope="col">{t("bank.versionNumber")}</th>
@@ -189,10 +189,10 @@ export default function BankProfilePage() {
                         </td>
                         {/* Rendered as the strings they arrive as. Nothing here parses a rial
                             figure into a JavaScript number; `MONEY_TIME_CONTRACT.md` rule 9. */}
-                        <td>
+                        <td className="admin-num">
                           {version.default_transfer_limit_irr === null ? "—" : <Amount value={version.default_transfer_limit_irr} />}
                         </td>
-                        <td>
+                        <td className="admin-num">
                           {version.after_cutoff_transfer_limit_irr === null ? "—" : <Amount value={version.after_cutoff_transfer_limit_irr} />}
                         </td>
                         <td>

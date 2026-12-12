@@ -26,6 +26,13 @@ body {
  * Inside the layer they still reset what they always reset, and a utility class now wins
  * over them, which is the relationship the framework assumes. */
 @layer base {
+  /* The vertical scrollbar's room is kept from the first paint. Desktop browsers on Windows draw
+   * a classic scrollbar, and in this right-to-left layout the one that appeared when a page's data
+   * arrived moved the whole page: Lighthouse measured a layout shift of 0.3 on a gold order. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   a {
     color: inherit;
   }
@@ -167,18 +174,11 @@ body {
     transform: scale(0.98);
   }
 
-  /* The dialog settles 1rem into place and its backdrop dims in; closing reverses. A browser
-   * without `@starting-style` simply shows and hides it. */
+  /* The dialog settles 1rem into place and its backdrop dims in. Closing is immediate: the
+   * contents leave with the state that held them, so an exit transition would slide an empty
+   * frame across the page. A browser without `@starting-style` simply shows it. */
   .admin-dialog {
-    transform: translateY(0);
-    transition:
-      transform var(--motion-base) var(--ease-out),
-      overlay var(--motion-base) allow-discrete,
-      display var(--motion-base) allow-discrete;
-  }
-
-  .admin-dialog:not([open]) {
-    transform: translateY(1rem);
+    transition: transform var(--motion-base) var(--ease-out);
   }
 
   @starting-style {
@@ -188,14 +188,7 @@ body {
   }
 
   .admin-dialog::backdrop {
-    transition:
-      background-color var(--motion-base) var(--ease-out),
-      overlay var(--motion-base) allow-discrete,
-      display var(--motion-base) allow-discrete;
-  }
-
-  .admin-dialog:not([open])::backdrop {
-    background-color: transparent;
+    transition: background-color var(--motion-base) var(--ease-out);
   }
 
   @starting-style {
