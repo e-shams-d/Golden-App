@@ -13,6 +13,7 @@ import {
   type SegmentSummary,
 } from "../src/bundles";
 import { type AttemptSummary, searchAttempts } from "../src/payment-results";
+import { Amount } from "./ui/amount";
 
 /**
  * §16.3's candidate drawer: which payment this cut of a bank result is evidence for.
@@ -124,7 +125,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
       <p className="text-sm text-muted">{t("candidate.advisory")}</p>
 
       {notice !== null ? (
-        <p aria-live="assertive" className="rounded border p-3 text-sm" role="alert">
+        <p aria-live="assertive" className="rounded-card border border-default p-3 text-sm" role="alert">
           {notice}
         </p>
       ) : null}
@@ -159,7 +160,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
           ) : (
             <ul className="space-y-2" data-testid="candidate-list">
               {phase.candidates.map((candidate) => (
-                <li className="rounded border p-3 text-sm" key={candidate.id}>
+                <li className="rounded-card border border-default p-3 text-sm" key={candidate.id}>
                   <p>
                     <span className="font-medium">{t("candidate.attempt")}: </span>
                     <BidiText>{candidate.payment_attempt_id}</BidiText>
@@ -185,7 +186,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                   {candidate.status === OPEN ? (
                     <div className="mt-2 space-y-2">
                       <button
-                        className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+                        className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
                         data-testid="candidate-accept"
                         disabled={busy}
                         onClick={() => act(() => acceptCandidate(candidate.id))}
@@ -198,7 +199,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                       <label className="block">
                         <span className="font-medium">{t("candidate.rejectReason")}</span>
                         <input
-                          className="mt-1 w-full rounded border p-2"
+                          className="mt-1 w-full rounded-control border border-default p-2"
                           data-testid="candidate-reason"
                           disabled={busy}
                           onChange={(event) =>
@@ -208,7 +209,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                         />
                       </label>
                       <button
-                        className="rounded border px-3 py-1 disabled:opacity-50"
+                        className="rounded-control border border-default px-3 py-1 disabled:opacity-50"
                         data-testid="candidate-reject"
                         // The server requires a reason for every rejection, so the button waits
                         // for one rather than sending a request that will be refused.
@@ -227,7 +228,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             </ul>
           )}
 
-          <section aria-labelledby={`propose-${segment.id}`} className="space-y-3 rounded border p-3">
+          <section aria-labelledby={`propose-${segment.id}`} className="space-y-3 rounded-card border border-default p-3">
             <h4 className="font-bold" id={`propose-${segment.id}`}>
               {t("candidate.propose")}
             </h4>
@@ -241,7 +242,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             <label className="block text-sm">
               <span className="font-medium">{t("candidate.amount")}</span>
               <input
-                className="mt-1 w-full rounded border p-2"
+                className="mt-1 w-full rounded-control border border-default p-2"
                 data-testid="candidate-amount"
                 disabled={busy}
                 inputMode="numeric"
@@ -252,7 +253,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             <label className="block text-sm">
               <span className="font-medium">{t("candidate.tracking")}</span>
               <input
-                className="mt-1 w-full rounded border p-2"
+                className="mt-1 w-full rounded-control border border-default p-2"
                 data-testid="candidate-tracking"
                 disabled={busy}
                 onChange={(event) => setTracking(event.target.value)}
@@ -260,7 +261,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
               />
             </label>
             <button
-              className="rounded border px-3 py-1 font-bold disabled:opacity-50"
+              className="rounded-control border border-default px-3 py-1 font-bold disabled:opacity-50"
               data-testid="candidate-search"
               disabled={busy || (amount.trim() === "" && tracking.trim() === "")}
               onClick={search}
@@ -276,7 +277,7 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
             ) : (
               <ul className="space-y-2" data-testid="attempt-matches">
                 {matches.map((attempt) => (
-                  <li className="rounded border p-2 text-sm" key={attempt.id}>
+                  <li className="rounded-control border border-default p-2 text-sm" key={attempt.id}>
                     <span className="font-medium">
                       {t("candidate.attemptNumber")}{" "}
                       <BidiText>{toPersianDigits(String(attempt.attempt_number))}</BidiText>
@@ -284,13 +285,13 @@ export function SegmentCandidates({ segment }: { segment: SegmentSummary }) {
                     <span className="ms-3">
                       {/* Rendered as a string. `MONEY_TIME_CONTRACT.md` rule 9 forbids arithmetic
                           on an IRR figure in JavaScript, and nothing here does any. */}
-                      <BidiText>{toPersianDigits(String(attempt.amount_irr))}</BidiText>
+                      <Amount unit="IRR" value={String(attempt.amount_irr)} />
                     </span>
                     <span className="ms-3 text-muted">
                       <BidiText>{attempt.status}</BidiText>
                     </span>
                     <button
-                      className="ms-3 rounded border px-2 py-1 disabled:opacity-50"
+                      className="ms-3 rounded-control border border-default px-2 py-1 disabled:opacity-50"
                       data-testid="candidate-propose"
                       disabled={busy}
                       onClick={() => act(() => proposeCandidate(segment.id, attempt.id))}

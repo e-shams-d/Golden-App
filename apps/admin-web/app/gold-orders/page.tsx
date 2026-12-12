@@ -7,7 +7,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listOrders, type GoldOrder } from "../../src/gold-orders";
+import { Amount } from "../../components/ui/amount";
 
 /**
  * Every gold order the centre may see, as the way into pricing one.
@@ -77,17 +80,10 @@ export default function AdminGoldOrdersPage() {
   return (
     <AdminShell>
       <section aria-labelledby="gold-list-heading" className="space-y-4">
-        <h1 className="text-xl font-semibold" id="gold-list-heading">
-          {t("gold.listTitle")}
-        </h1>
+        <PageHeader crumbs={[]} title={t("gold.listTitle")} titleId="gold-list-heading" />
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
+          <TableSkeleton label={t("state.loading.title")} />
         ) : null}
 
         {phase.kind === "state" ? (
@@ -140,7 +136,7 @@ export default function AdminGoldOrdersPage() {
                         {order.expected_amount_irr === null ? (
                           <span>{t("gold.notPricedYet")}</span>
                         ) : (
-                          <BidiText>{order.expected_amount_irr}</BidiText>
+                          <Amount unit="IRR" value={order.expected_amount_irr} />
                         )}
                       </td>
                     </tr>

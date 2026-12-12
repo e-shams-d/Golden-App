@@ -1,12 +1,21 @@
 "use client";
 
-import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import {
+  paymentRequestStatusLabel,
+  t,
+  toGroupedPersianDigits,
+  toPersianDigits,
+} from "@gold/localization";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { CopyButton } from "../../../components/ui/copy-button";
+import { IbanText } from "../../../components/ui/iban-text";
+import { PageHeader } from "../../../components/ui/page-header";
+import { PageSkeleton } from "../../../components/ui/table-skeleton";
 import {
   listRevisions,
   markEligible,
@@ -156,15 +165,20 @@ export default function AdminRequestPage() {
     [internalNote, messageToTrader, reasonCode, refresh, requestId, reviewNote],
   );
 
+  // The header comes first in every state, so the way back to the list is there while the
+  // request loads and when it cannot be shown.
+  const header = (
+    <PageHeader
+      crumbs={[{ href: "/requests", label: t("admin.nav.requests") }]}
+      title={t("admin.request.title")}
+    />
+  );
+
   if (phase.kind === "loading") {
     return (
       <AdminShell>
-        <StateView
-          headingLevel={1}
-          description={t("admin.request.loading")}
-          kind="loading"
-          title={t("admin.request.loading")}
-        />
+        {header}
+        <PageSkeleton label={t("admin.request.loading")} />
       </AdminShell>
     );
   }
@@ -172,8 +186,9 @@ export default function AdminRequestPage() {
   if (phase.kind === "forbidden") {
     return (
       <AdminShell>
+        {header}
         <StateView
-          headingLevel={1}
+          headingLevel={2}
           description={t("admin.requests.forbidden")}
           kind="forbidden"
           title={t("admin.requests.forbiddenTitle")}
@@ -185,8 +200,9 @@ export default function AdminRequestPage() {
   if (phase.kind === "failed") {
     return (
       <AdminShell>
+        {header}
         <StateView
-          headingLevel={1}
+          headingLevel={2}
           description={t("admin.request.failed")}
           kind="error"
           title={t("admin.request.failedTitle")}
@@ -199,18 +215,20 @@ export default function AdminRequestPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-3xl font-black">{t("admin.request.title")}</h1>
-          <span className="font-mono font-bold" dir="ltr">
-            {request.request_number}
-          </span>
-        </div>
-
-        <p className="mt-3">
-          <span className="text-muted">{t("trader.request.status")}: </span>
-          <span className="font-bold">{paymentRequestStatusLabel(request.status)}</span>
-        </p>
+      <PageHeader
+        crumbs={[{ href: "/requests", label: t("admin.nav.requests") }]}
+        meta={
+          <>
+            <BidiText className="font-bold">{request.request_number}</BidiText>
+            <CopyButton label={t("adminUi.requestNumber")} value={request.request_number} />
+            <span className="text-muted">·</span>
+            <span className="text-muted">{t("trader.request.status")}:</span>
+            <span className="font-bold">{paymentRequestStatusLabel(request.status)}</span>
+          </>
+        }
+        title={t("admin.request.title")}
+      />
+      <section className="admin-surface p-6">
 
         {/*
           M11 Screens slice 4. The way to the publication screen.
@@ -226,7 +244,7 @@ export default function AdminRequestPage() {
         */}
         <p className="mt-4">
           <Link
-            className="rounded-lg border border-accent bg-accent-subtle px-4 py-2 font-bold"
+            className="rounded-control border border-accent bg-accent-subtle px-4 py-2 font-bold"
             href={`/requests/${requestId}/publication`}
           >
             {t("publication.viewPublication")}
@@ -234,7 +252,7 @@ export default function AdminRequestPage() {
         </p>
 
         {request.review_note ? (
-          <p className="mt-4 rounded-xl border border-default p-4 leading-7">
+          <p className="mt-4 rounded-card border border-default p-4 leading-7">
             <span className="font-bold">{t("admin.request.reviewNote")}: </span>
             {request.review_note}
           </p>
@@ -242,7 +260,7 @@ export default function AdminRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+            className="mt-4 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -254,7 +272,7 @@ export default function AdminRequestPage() {
           <ul className="mt-3 flex flex-col gap-3">
             {phase.history.map((revision) => (
               <li
-                className={`rounded-xl border p-4 ${
+                className={`rounded-card border p-4 ${
                   revision.id === phase.currentRevisionId
                     ? "border-accent"
                     : "border-default"
@@ -271,11 +289,10 @@ export default function AdminRequestPage() {
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-2">
-                  {revision.beneficiary_name_snapshot}
-                  <span className="mx-2 font-mono" dir="ltr">
-                    {revision.beneficiary_iban_snapshot}
-                  </span>
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-bold">{revision.beneficiary_name_snapshot}</span>
+                  <IbanText value={revision.beneficiary_iban_snapshot} />
+                  <CopyButton label={t("adminUi.iban")} value={revision.beneficiary_iban_snapshot} />
                 </p>
                 {/* Right-to-left, and so the arrow points left. Inside `dir="ltr"` each unit
                     landed on its number's right ("تومان ۱۲۰"); in this direction the entered
@@ -283,12 +300,12 @@ export default function AdminRequestPage() {
                     one. `→` would now point backwards: arrows are not mirrored by bidi. */}
                 <p className="mt-1">
                   {revision.entered_amount
-                    ? `${toPersianDigits(revision.entered_amount.value)} ${
+                    ? `${toGroupedPersianDigits(revision.entered_amount.value)} ${
                         revision.entered_amount.unit === "TOMAN"
                           ? t("money.unit.TOMAN")
                           : t("money.unit.IRR")
-                      } ← ${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`
-                    : `${toPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`}
+                      } ← ${toGroupedPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`
+                    : `${toGroupedPersianDigits(revision.amount_irr)} ${t("money.unit.IRR")}`}
                 </p>
                 {revision.description ? (
                   <p className="mt-1 text-muted">{revision.description}</p>
@@ -301,7 +318,7 @@ export default function AdminRequestPage() {
         {allowed.includes(START_REVIEW) ? (
           <div className="mt-6">
             <button
-              className="rounded-lg bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
+              className="rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
               disabled={busy}
               onClick={() => void decide("review")}
               type="button"
@@ -312,7 +329,7 @@ export default function AdminRequestPage() {
         ) : null}
 
         {allowed.includes(REQUEST_CORRECTION) ? (
-          <section className="mt-8 rounded-2xl border border-default p-5">
+          <section className="mt-8 rounded-card border border-default p-5">
             <h2 className="text-xl font-black">{t("admin.request.requestCorrection")}</h2>
             <form
               className="mt-4 flex max-w-2xl flex-col gap-4"
@@ -324,7 +341,7 @@ export default function AdminRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("admin.request.reasonCode")}</span>
                 <input
-                  className="rounded-lg border border-default px-3 py-2"
+                  className="rounded-control border border-default px-3 py-2"
                   onChange={(event) => setReasonCode(event.target.value)}
                   required
                   type="text"
@@ -336,7 +353,7 @@ export default function AdminRequestPage() {
                 {/* What the trader's screen renders. Required, because a return with no
                     message is a request whose owner cannot tell what to change. */}
                 <textarea
-                  className="rounded-lg border border-default px-3 py-2"
+                  className="rounded-control border border-default px-3 py-2"
                   onChange={(event) => setMessageToTrader(event.target.value)}
                   required
                   rows={3}
@@ -348,7 +365,7 @@ export default function AdminRequestPage() {
                 {/* Audit-only. It is never rendered to the trader and never returned by any
                     read, which is what "trader responses omit internal-only data" means. */}
                 <textarea
-                  className="rounded-lg border border-default px-3 py-2"
+                  className="rounded-control border border-default px-3 py-2"
                   onChange={(event) => setInternalNote(event.target.value)}
                   rows={2}
                   value={internalNote}
@@ -356,7 +373,7 @@ export default function AdminRequestPage() {
               </label>
               <div>
                 <button
-                  className="rounded-lg border border-default px-6 py-3 font-bold disabled:opacity-60"
+                  className="rounded-control border border-default px-6 py-3 font-bold disabled:opacity-60"
                   disabled={busy}
                   type="submit"
                 >
@@ -368,7 +385,7 @@ export default function AdminRequestPage() {
         ) : null}
 
         {allowed.includes(MARK_ELIGIBLE) ? (
-          <section className="mt-8 rounded-2xl border border-default p-5">
+          <section className="mt-8 rounded-card border border-default p-5">
             <h2 className="text-xl font-black">{t("admin.request.markEligible")}</h2>
             <p className="mt-2 font-bold leading-8">{t("admin.request.notManagerApproval")}</p>
             <form
@@ -381,7 +398,7 @@ export default function AdminRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("admin.request.reviewNote")}</span>
                 <textarea
-                  className="rounded-lg border border-default px-3 py-2"
+                  className="rounded-control border border-default px-3 py-2"
                   onChange={(event) => setReviewNote(event.target.value)}
                   rows={2}
                   value={reviewNote}
@@ -389,7 +406,7 @@ export default function AdminRequestPage() {
               </label>
               <div>
                 <button
-                  className="rounded-lg bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
+                  className="rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60"
                   disabled={busy}
                   type="submit"
                 >

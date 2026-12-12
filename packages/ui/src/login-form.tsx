@@ -59,7 +59,7 @@ export type PasswordFieldProps = Readonly<{
   value: string;
 }>;
 
-const CARD = "mx-auto w-full max-w-md rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8";
+const CARD = "mx-auto w-full max-w-md rounded-card border border-default bg-panel p-6 shadow-raised sm:p-8";
 
 export function LoginForm({
   title,
@@ -111,7 +111,7 @@ export function LoginForm({
 
       {state === "failed" ? (
         <p
-          className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 leading-7"
+          className="mt-4 rounded-card border border-danger bg-danger-subtle p-4 leading-7"
           id={errorId}
           role="alert"
         >
@@ -129,7 +129,7 @@ export function LoginForm({
         <input
           aria-describedby={state === "failed" ? errorId : undefined}
           autoComplete="username"
-          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
+          className="mt-2 w-full rounded-control border border-default bg-panel px-4 py-3"
           dir="ltr"
           enterKeyHint="next"
           id={identifierId}
@@ -161,7 +161,7 @@ export function LoginForm({
           <input
             aria-describedby={state === "failed" ? errorId : undefined}
             autoComplete="current-password"
-            className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
+            className="mt-2 w-full rounded-control border border-default bg-panel px-4 py-3"
             dir="ltr"
             enterKeyHint="go"
             id={passwordId}
@@ -177,7 +177,7 @@ export function LoginForm({
 
       <button
         aria-busy={submitting}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
         disabled={submitting}
         type="submit"
       >

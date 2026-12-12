@@ -1,7 +1,11 @@
 "use client";
 
 import { errorMessage, t, toPersianDigits } from "@gold/localization";
+import { BidiText } from "@gold/ui";
 import { useState } from "react";
+
+import { AdminDialog } from "./ui/admin-dialog";
+import { Amount } from "./ui/amount";
 
 import {
   type ExportDetail,
@@ -88,29 +92,29 @@ export function MarkSentDialog({
   };
 
   return (
-    <div
-      aria-labelledby="mark-sent-title"
-      aria-modal="true"
-      className="mt-5 rounded-2xl border-2 border-accent-strong bg-panel p-5"
-      data-testid="mark-sent-dialog"
-      role="dialog"
+    // A native modal since the admin UX pass (`AdminDialog`): the page behind is inert, Escape
+    // cancels unless the command is in flight, and focus returns to "mark as sent" on close.
+    <AdminDialog
+      busy={busy}
+      description={t("admin.export.markSentBody")}
+      onClose={onCancel}
+      open
+      testId="mark-sent-dialog"
+      title={t("admin.export.markSentTitle")}
     >
-      <h2 className="text-2xl font-black" id="mark-sent-title">
-        {t("admin.export.markSentTitle")}
-      </h2>
-      <p className="mt-2 leading-8 text-muted">{t("admin.export.markSentBody")}</p>
-
       {/* §14.7's ten, shown before anything is sent. `UI-SENT-001`. */}
       <dl
-        className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl bg-subtle p-4"
+        className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-card border border-default bg-subtle p-4 sm:grid-cols-2"
         data-testid="mark-sent-summary"
       >
-        <Row label={t("admin.export.reference")}>{view.export_number}</Row>
+        <Row label={t("admin.export.reference")}>
+          <BidiText>{view.export_number}</BidiText>
+        </Row>
         <Row label={t("admin.export.fileName")}>
-          <span dir="ltr">{view.file_name}</span>
+          <BidiText className="break-all">{view.file_name}</BidiText>
         </Row>
         <Row label={t("admin.export.batchAndVersion")}>
-          {view.batch_number} — {toPersianDigits(String(view.version_number))}
+          <BidiText>{view.batch_number}</BidiText> — {toPersianDigits(String(view.version_number))}
         </Row>
         <Row label={t("admin.export.checksumAndIntegrity")}>
           <code dir="ltr" title={view.file_sha256_hash}>
@@ -122,9 +126,18 @@ export function MarkSentDialog({
             : splitCheck(view.integrity_failed_checks[0]!).name}
         </Row>
         <Row label={t("admin.export.rowCount")}>{toPersianDigits(String(view.row_count))}</Row>
-        <Row label={t("admin.export.total")}>{toPersianDigits(view.total_amount_irr)}</Row>
+        <Row label={t("admin.export.total")}>
+          <span className="text-lg">
+            <Amount unit="IRR" value={view.total_amount_irr} />
+          </span>
+        </Row>
         <Row label={t("admin.export.bankAndSourceAccount")}>
-          {view.bank ?? t("common.unknown")} — {view.source_account ?? t("common.unknown")}
+          {view.bank ?? t("common.unknown")} —{" "}
+          {view.source_account === null ? (
+            t("common.unknown")
+          ) : (
+            <BidiText>{view.source_account}</BidiText>
+          )}
         </Row>
         {/* The remaining three — channel, sent time and note — are the ones being *supplied*, so
             they appear as the controls below rather than as read-only rows. §14.7 lists them among
@@ -135,7 +148,8 @@ export function MarkSentDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("admin.export.channelLabel")}</span>
         <select
-          className="mt-1 w-full rounded-lg border border-default p-2"
+          className="mt-1 min-h-9 w-full rounded-control border border-default bg-panel px-3"
+          data-autofocus=""
           data-testid="submission-channel"
           disabled={busy}
           onChange={(event) => setChannel(event.target.value as keyof typeof CHANNELS)}
@@ -152,7 +166,7 @@ export function MarkSentDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("admin.export.noteLabel")}</span>
         <textarea
-          className="mt-1 w-full rounded-lg border border-default p-2"
+          className="mt-1 w-full rounded-control border border-default p-2"
           data-testid="mark-sent-note"
           disabled={busy}
           onChange={(event) => setNote(event.target.value)}
@@ -164,6 +178,7 @@ export function MarkSentDialog({
       <label className="mt-4 flex items-start gap-2">
         <input
           checked={confirmed}
+          className="mt-1 size-4 accent-[var(--gold-700)]"
           data-testid="mark-sent-confirm"
           disabled={busy}
           onChange={(event) => setConfirmed(event.target.checked)}
@@ -176,7 +191,7 @@ export function MarkSentDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
+          className="mt-4 rounded-card border border-danger bg-danger-subtle p-3"
           data-testid="mark-sent-error"
           role="alert"
         >
@@ -184,18 +199,20 @@ export function MarkSentDialog({
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <button
-          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
+          aria-busy={busy}
+          className="admin-press inline-flex min-h-10 items-center gap-2 rounded-control bg-accent px-5 font-bold text-inverse disabled:opacity-60"
           data-testid="mark-sent-submit"
           disabled={busy || !confirmed}
           onClick={submit}
           type="button"
         >
+          {busy ? <span aria-hidden="true" className="admin-spinner" /> : null}
           {busy ? t("admin.export.markSentWorking") : t("admin.export.markSentSubmit")}
         </button>
         <button
-          className="rounded-lg border border-default px-4 py-2 font-bold"
+          className="admin-press inline-flex min-h-10 items-center rounded-control border border-default bg-panel px-5 font-bold hover:bg-subtle disabled:opacity-60"
           disabled={busy}
           onClick={onCancel}
           type="button"
@@ -203,7 +220,7 @@ export function MarkSentDialog({
           {t("common.cancel")}
         </button>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -211,7 +228,7 @@ function Row({ children, label }: { children: React.ReactNode; label: string }) 
   return (
     <div>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-bold">{children}</dd>
+      <dd className="mt-0.5 break-words font-bold">{children}</dd>
     </div>
   );
 }

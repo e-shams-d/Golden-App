@@ -1,11 +1,15 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { Instant, StateView } from "@gold/ui";
+import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { Amount } from "../../components/ui/amount";
+import { PageHeader } from "../../components/ui/page-header";
+import { SegmentedControl } from "../../components/ui/segmented-control";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { listBatches, type QueueRow } from "../../src/batches";
 
 /**
@@ -65,38 +69,30 @@ export default function AdminBatchesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.batches.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">
-          {t("admin.batches.description")}
-        </p>
+      <PageHeader
+        crumbs={[]}
+        description={t("admin.batches.description")}
+        title={t("admin.batches.title")}
+      />
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {[true, false].map((value) => (
-            <button
-              aria-pressed={awaiting === value}
-              className={`rounded-full border px-4 py-2 font-bold ${
-                awaiting === value
-                  ? "border-accent-strong bg-accent text-inverse"
-                  : "border-default"
-              }`}
-              key={String(value)}
-              onClick={() => choose(value)}
-              type="button"
-            >
-              {value ? t("admin.batches.filterAwaiting") : t("admin.batches.filterAll")}
-            </button>
-          ))}
-        </div>
+      <div className="mb-4">
+        <SegmentedControl
+          hideLegend
+          legend={t("admin.batches.title")}
+          name="batch-filter"
+          onChange={(value) => choose(value === "awaiting")}
+          options={[
+            { value: "awaiting", label: t("admin.batches.filterAwaiting") },
+            { value: "all", label: t("admin.batches.filterAll") },
+          ]}
+          value={awaiting ? "awaiting" : "all"}
+        />
+      </div>
 
-        <div className="mt-6">
+      <section>
+        <div>
           {phase.kind === "loading" ? (
-            <StateView
-              description={t("admin.batches.loading")}
-              headingLevel={2}
-              kind="loading"
-              title={t("admin.batches.loading")}
-            />
+            <TableSkeleton columns={3} label={t("admin.batches.loading")} rows={3} />
           ) : null}
 
           {phase.kind === "forbidden" ? (
@@ -112,7 +108,7 @@ export default function AdminBatchesPage() {
             <StateView
               actions={
                 <button
-                  className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                  className="rounded-control border border-default bg-panel px-4 py-2 font-bold"
                   onClick={() => void load(awaiting)}
                   type="button"
                 >
@@ -136,15 +132,12 @@ export default function AdminBatchesPage() {
           ) : null}
 
           {phase.kind === "ready" && phase.rows.length > 0 ? (
-            <ul className="mt-2 grid gap-3">
+            <ul className="grid gap-3">
               {phase.rows.map((row) => (
-                <li
-                  className="rounded-2xl border border-default bg-subtle p-4"
-                  key={row.version_id ?? row.id}
-                >
+                <li className="admin-surface p-5" key={row.version_id ?? row.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h2 className="text-xl font-black">
-                      {row.batch_number}
+                    <h2 className="text-lg font-black">
+                      <BidiText>{row.batch_number}</BidiText>
                       {/* §13.2's first sentence. The version is never implied by the batch. */}
                       <span className="mx-2 text-muted">·</span>
                       <span data-testid="version-number">
@@ -156,7 +149,7 @@ export default function AdminBatchesPage() {
                     </h2>
                     {row.version_id ? (
                       <Link
-                        className="rounded-lg border border-accent-strong px-3 py-1 font-bold text-accent"
+                        className="admin-press inline-flex min-h-9 items-center rounded-control bg-action px-4 font-bold text-inverse hover:bg-action-hover"
                         href={`/batches/${row.id}/versions/${row.version_id}`}
                       >
                         {t("admin.batches.open")}
@@ -164,16 +157,20 @@ export default function AdminBatchesPage() {
                     ) : null}
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+                  <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-5">
                     <Cell label={t("admin.batches.total")}>
-                      {toPersianDigits(row.total_amount_irr)}
+                      <Amount className="text-lg" value={row.total_amount_irr} />
                     </Cell>
                     <Cell label={t("admin.batches.rowCount")}>
                       {toPersianDigits(String(row.row_count))}
                     </Cell>
                     <Cell label={t("admin.batches.bank")}>{row.bank ?? t("common.unknown")}</Cell>
                     <Cell label={t("admin.batches.sourceAccount")}>
-                      {row.source_account ?? t("common.unknown")}
+                      {row.source_account === null ? (
+                        t("common.unknown")
+                      ) : (
+                        <BidiText>{row.source_account}</BidiText>
+                      )}
                     </Cell>
                     <Cell label={t("admin.batches.mappingVersion")}>
                       {row.mapping_version === null
@@ -181,7 +178,11 @@ export default function AdminBatchesPage() {
                         : toPersianDigits(String(row.mapping_version))}
                     </Cell>
                     <Cell label={t("admin.batches.warningCount")}>
-                      {toPersianDigits(String(row.warning_count))}
+                      {/* A warning count above zero is worth a second look before opening; the
+                          number says so, and the colour only supports it. */}
+                      <span className={row.warning_count > 0 ? "text-warning" : undefined}>
+                        {toPersianDigits(String(row.warning_count))}
+                      </span>
                     </Cell>
                     <Cell label={t("admin.batches.preparedBy")}>
                       {row.prepared_by ?? t("common.unknown")}
@@ -211,8 +212,8 @@ export default function AdminBatchesPage() {
 function Cell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-bold">{children}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 font-bold">{children}</dd>
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import { t } from "@gold/localization";
 import { BidiText } from "@gold/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { ReceiptSegment } from "../src/payment-results";
+import { PasswordInput } from "./ui/password-input";
 
 /**
  * Correcting a published result, and the one dialog in this application that asks two people.
@@ -61,6 +62,7 @@ export function CorrectionDialog({
   const [approverUsername, setApproverUsername] = useState("");
   const [approverPassword, setApproverPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const approverPasswordId = useId();
 
   const choices = segments.filter((segment) => segment.id !== currentSegmentId);
 
@@ -77,7 +79,7 @@ export function CorrectionDialog({
     <div
       aria-labelledby="correction-dialog-title"
       aria-modal="true"
-      className="mt-6 rounded-2xl border-2 border-accent-strong bg-panel p-5"
+      className="mt-6 rounded-card border-2 border-accent-strong bg-panel p-5"
       data-testid="correction-dialog"
       role="dialog"
     >
@@ -97,7 +99,7 @@ export function CorrectionDialog({
 
       {choices.length === 0 ? (
         <p
-          className="mt-4 rounded-lg border border-default p-3"
+          className="mt-4 rounded-card border border-default p-3"
           data-testid="correction-no-alternatives"
           role="status"
         >
@@ -143,7 +145,7 @@ export function CorrectionDialog({
       <label className="mt-4 block">
         <span className="font-bold">{t("correction.reasonLabel")}</span>
         <textarea
-          className="mt-1 w-full rounded-lg border border-default p-2"
+          className="mt-1 w-full rounded-control border border-default p-2"
           data-testid="correction-reason"
           disabled={busy}
           onChange={(event) => setReason(event.target.value)}
@@ -153,7 +155,7 @@ export function CorrectionDialog({
         />
       </label>
 
-      <fieldset className="mt-5 rounded-lg border border-default p-3">
+      <fieldset className="mt-5 rounded-card border border-default p-3">
         {/* The second human. `12_Security_RBAC_Audit.md:1345` requires that an accountant
             prepares and a second authorised human approves; the two ids differing is checked by
             the command, and this is what proves the second one was actually here. */}
@@ -164,7 +166,7 @@ export function CorrectionDialog({
           <span className="font-bold">{t("correction.approverUsername")}</span>
           <input
             autoComplete="off"
-            className="mt-1 w-full rounded-lg border border-default p-2"
+            className="mt-1 w-full rounded-control border border-default p-2"
             data-testid="correction-approver-username"
             disabled={busy}
             onChange={(event) => setApproverUsername(event.target.value)}
@@ -173,21 +175,23 @@ export function CorrectionDialog({
           />
         </label>
 
-        <label className="mt-3 block">
-          <span className="font-bold">{t("correction.approverPassword")}</span>
-          <input
+        <div className="mt-3">
+          <label className="block font-bold" htmlFor={approverPasswordId}>
+            {t("correction.approverPassword")}
+          </label>
+          <PasswordInput
             // `new-password` rather than `current-password`: this is not the signed-in person's
             // credential, and offering the browser's saved password for *this* account would
             // invite the preparer to submit their own and wonder why it was refused.
             autoComplete="new-password"
-            className="mt-1 w-full rounded-lg border border-default p-2"
+            className="mt-1"
             data-testid="correction-approver-password"
             disabled={busy}
+            id={approverPasswordId}
             onChange={(event) => setApproverPassword(event.target.value)}
-            type="password"
             value={approverPassword}
           />
-        </label>
+        </div>
       </fieldset>
 
       <label className="mt-4 flex items-start gap-2">
@@ -203,7 +207,7 @@ export function CorrectionDialog({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-danger bg-danger-subtle p-3"
+          className="mt-4 rounded-card border border-danger bg-danger-subtle p-3"
           data-testid="correction-error"
           role="alert"
         >
@@ -213,7 +217,7 @@ export function CorrectionDialog({
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button
-          className="rounded-lg bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
+          className="rounded-control bg-accent px-4 py-2 font-bold text-inverse disabled:opacity-50"
           data-testid="correction-submit"
           disabled={busy || !ready}
           onClick={() => onSubmit({ segmentId, reason, approverUsername, approverPassword })}
@@ -222,7 +226,7 @@ export function CorrectionDialog({
           {busy ? t("correction.working") : t("correction.submit")}
         </button>
         <button
-          className="rounded-lg border border-default px-4 py-2 font-bold"
+          className="rounded-control border border-default px-4 py-2 font-bold"
           disabled={busy}
           onClick={onCancel}
           type="button"

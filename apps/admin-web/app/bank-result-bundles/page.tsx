@@ -1,11 +1,13 @@
 "use client";
 
 import { t, toPersianDigits } from "@gold/localization";
-import { StateView } from "@gold/ui";
+import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import { PageHeader } from "../../components/ui/page-header";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import { type BundleSummary, byOutstandingWork, listBundles } from "../../src/bundles";
 
 /**
@@ -53,17 +55,16 @@ export default function BankResultBundlesPage() {
 
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("admin.bundles.title")}</h1>
-        <p className="mt-2 text-sm text-muted">{t("admin.bundles.explanation")}</p>
+      <PageHeader
+        crumbs={[]}
+        description={t("admin.bundles.explanation")}
+        title={t("admin.bundles.title")}
+      />
+      {/* Framed once loaded; while loading the skeleton is its own frame. */}
+      <section className={phase.kind === "loading" ? "" : "admin-surface p-6"}>
 
         {phase.kind === "loading" ? (
-          <StateView
-            description={t("admin.bundles.loading")}
-            headingLevel={2}
-            kind="loading"
-            title={t("admin.bundles.loading")}
-          />
+          <TableSkeleton label={t("admin.bundles.loading")} />
         ) : null}
 
         {phase.kind === "forbidden" ? (
@@ -79,7 +80,7 @@ export default function BankResultBundlesPage() {
           <StateView
             actions={
               <button
-                className="rounded-lg border border-default bg-panel px-4 py-2 font-bold"
+                className="rounded-control border border-default bg-panel px-4 py-2 font-bold"
                 onClick={() => void load()}
                 type="button"
               >
@@ -107,10 +108,10 @@ export default function BankResultBundlesPage() {
             {phase.rows.map((row) => (
               <li key={row.id}>
                 <Link
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-default bg-sunken px-4 py-3 font-bold"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-default bg-sunken px-4 py-3 font-bold"
                   href={`/bank-result-bundles/${row.id}`}
                 >
-                  <span>{row.bundle_number}</span>
+                  <BidiText>{row.bundle_number}</BidiText>
                   <span className="text-sm font-normal text-muted">
                     {t("admin.workspace.state")}: {row.status}
                   </span>

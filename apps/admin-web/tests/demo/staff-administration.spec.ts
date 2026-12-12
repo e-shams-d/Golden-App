@@ -33,8 +33,13 @@ const NEW_USERNAME = `demo_accountant_${Date.now().toString().slice(-6)}`;
  * the section makes the locator mean "an account", which is what every assertion below is
  * about.
  */
+// One table row per account since the admin UX pass (the list used to be cards).
 const accountCards = (page: Page) =>
-  page.locator("section[aria-labelledby='accounts-heading'] li");
+  page.locator("section[aria-labelledby='accounts-heading'] tbody tr");
+
+// Suspension and password reset now ask for confirmation in a modal, which names the account.
+const confirmInDialog = (page: Page, name: string) =>
+  page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
 
 test.describe("staff administration", () => {
   test.skip(!adminUser, "run through infra/scripts/rehearse-demo.sh");
@@ -82,6 +87,7 @@ test.describe("staff administration", () => {
     await test.step("suspend it, and the screen says the sessions ended", async () => {
       const card = accountCards(page).filter({ hasText: NEW_USERNAME });
       await card.getByRole("button", { name: "تعلیق" }).click();
+      await confirmInDialog(page, "تعلیق حساب");
 
       await expect(page.getByText(/حساب معلق شد/)).toBeVisible({ timeout: 15_000 });
       await expect(card.getByText("معلق")).toBeVisible();
@@ -115,6 +121,7 @@ test.describe("staff administration", () => {
 
     await test.step("suspending the last administrator is refused, with the reason", async () => {
       await own.getByRole("button", { name: "تعلیق" }).click();
+      await confirmInDialog(page, "تعلیق حساب");
 
       // The server's own message, rendered rather than replaced. An operator who is told
       // only "that failed" cannot act; one told which account to grant first, can.
@@ -125,6 +132,7 @@ test.describe("staff administration", () => {
       await page.reload();
       const self = accountCards(page).filter({ hasText: adminUser });
       await self.getByRole("button", { name: "بازنشانی گذرواژه" }).click();
+      await confirmInDialog(page, "بازنشانی گذرواژه");
 
       await expect(page.getByText(/change-password/)).toBeVisible({ timeout: 15_000 });
     });

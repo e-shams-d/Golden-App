@@ -1,11 +1,21 @@
 "use client";
 
 import { stateForError } from "@gold/api-client";
-import { t } from "@gold/localization";
-import { StateView, kindForApplicationState } from "@gold/ui";
-import { useCallback, useEffect, useState } from "react";
+import { t, toPersianDigits } from "@gold/localization";
+import { BidiText, StateView, kindForApplicationState } from "@gold/ui";
+import { useCallback, useEffect, useId, useState } from "react";
 
 import { AdminShell } from "../../components/admin-shell";
+import {
+  AdminDialog,
+  DialogActions,
+  DialogSummary,
+  SummaryRow,
+} from "../../components/ui/admin-dialog";
+import { PageHeader } from "../../components/ui/page-header";
+import { PasswordInput } from "../../components/ui/password-input";
+import { SearchField, matchesQuery } from "../../components/ui/search-field";
+import { TableSkeleton } from "../../components/ui/table-skeleton";
 import {
   changeAdminUserState,
   createAdminUser,
@@ -68,6 +78,13 @@ export default function AdminUsersPage() {
   const [draft, setDraft] = useState(NEW_ACCOUNT);
   const [busyId, setBusyId] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
+  // The suspension or reset waiting for its confirmation. Reactivation needs none: it restores
+  // access rather than removing it, and it is one click to undo.
+  const [pending, setPending] = useState<
+    { readonly account: AdminUser; readonly action: "suspend" | "reset" } | undefined
+  >(undefined);
+  const [query, setQuery] = useState("");
+  const newPasswordId = useId();
 
   /** Every failure goes through the one mapping, with the server's message kept beside it. */
   const failed = (error: unknown): Phase => {
@@ -164,24 +181,24 @@ export default function AdminUsersPage() {
     }
   }
 
+  /** Runs the confirmed action, then closes the dialog whatever the server answered. */
+  async function confirmPending() {
+    if (pending === undefined) return;
+    if (pending.action === "suspend") await changeState(pending.account, "suspend");
+    else await resetPassword(pending.account);
+    setPending(undefined);
+  }
+
+  const shown = accounts.filter((account) =>
+    matchesQuery(query, [account.full_name, account.username, ...account.role_codes]),
+  );
+
   return (
     <AdminShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
-        <h1 className="text-3xl font-black">{t("adminUsers.title")}</h1>
-        <p className="mt-3 max-w-3xl leading-8 text-muted">
-          {t("adminUsers.description")}
-        </p>
-      </section>
+      <PageHeader crumbs={[]} description={t("adminUsers.description")} title={t("adminUsers.title")} />
 
       {phase.kind === "loading" ? (
-        <div className="mt-6">
-          <StateView
-            description={t("state.loading.description")}
-            headingLevel={2}
-            kind="loading"
-            title={t("state.loading.title")}
-          />
-        </div>
+        <TableSkeleton columns={5} label={t("adminUi.loadingList")} />
       ) : null}
 
       {phase.kind === "state" ? (
@@ -189,7 +206,7 @@ export default function AdminUsersPage() {
           <StateView
             actions={
               <button
-                className="rounded-lg border border-default bg-panel px-4 py-3 font-bold"
+                className="admin-press rounded-control border border-default bg-panel px-4 py-3 font-bold"
                 onClick={() => void refresh()}
                 type="button"
               >
@@ -210,18 +227,24 @@ export default function AdminUsersPage() {
       {phase.kind === "ready" ? (
         <>
           {notice ? (
+            // The temporary password a reset issued is in this notice, to be read out, and has no
+            // copy button on purpose: on a shared machine a clipboard outlives the page, which
+            // is the same reason the recovery queue shows its passwords without one.
             <p
-              className="mt-6 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+              className="mb-6 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
               role="status"
             >
               {notice}
             </p>
           ) : null}
 
-          <section aria-labelledby="accounts-heading" className="mt-6">
-            <h2 className="text-xl font-black" id="accounts-heading">
-              {t("adminUsers.listTitle")}
-            </h2>
+          <section aria-labelledby="accounts-heading">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-xl font-black" id="accounts-heading">
+                {t("adminUsers.listTitle")}
+              </h2>
+              <SearchField label={t("adminUi.search")} onChange={setQuery} value={query} />
+            </div>
 
             {accounts.length === 0 ? (
               <div className="mt-4">
@@ -232,76 +255,153 @@ export default function AdminUsersPage() {
                   title={t("adminUsers.emptyTitle")}
                 />
               </div>
+            ) : shown.length === 0 ? (
+              <p className="admin-surface mt-4 p-6 text-muted" role="status">
+                {t("adminUi.noMatches").replace("{query}", query)}
+              </p>
             ) : (
-              <ul className="mt-4 grid gap-3">
-                {accounts.map((account) => (
-                  <li
-                    className="rounded-2xl border border-default bg-panel p-5"
-                    key={account.id}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <p className="text-lg font-black">{account.full_name}</p>
-                        <p className="mt-1 text-muted" dir="ltr">
-                          {account.username}
-                        </p>
-                        <p className="mt-2 text-sm">
-                          {t("adminUsers.roles")}: {account.role_codes.join("، ")}
-                        </p>
-                      </div>
-                      <span className="rounded-full border border-current px-3 py-1 text-sm font-bold">
-                        {statusLabel(account.status)}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {account.status === "suspended" ? (
-                        <button
-                          className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
-                          disabled={busyId === account.id}
-                          onClick={() => void changeState(account, "reactivate")}
-                          type="button"
-                        >
-                          {t("adminUsers.reactivate")}
-                        </button>
-                      ) : (
-                        <button
-                          className="rounded-lg border border-danger px-4 py-2 font-bold text-danger disabled:opacity-60"
-                          disabled={busyId === account.id}
-                          onClick={() => void changeState(account, "suspend")}
-                          type="button"
-                        >
-                          {t("adminUsers.suspend")}
-                        </button>
-                      )}
-                      <button
-                        className="rounded-lg border border-default px-4 py-2 font-bold disabled:opacity-60"
-                        disabled={busyId === account.id}
-                        onClick={() => void resetPassword(account)}
-                        type="button"
-                      >
-                        {t("adminUsers.resetPassword")}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="admin-table-wrap mt-4">
+                <table className="admin-table">
+                  <caption className="sr-only">
+                    {t("adminUsers.listTitle")}
+                    {" — "}
+                    {t("adminUi.matches")
+                      .replace("{shown}", toPersianDigits(shown.length))
+                      .replace("{total}", toPersianDigits(accounts.length))}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("adminUi.account")}</th>
+                      <th scope="col">{t("adminUi.username")}</th>
+                      <th scope="col">{t("adminUi.roles")}</th>
+                      <th scope="col">{t("trader.request.status")}</th>
+                      <th scope="col">{t("admin.traders.actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((account) => (
+                      <tr key={account.id}>
+                        <td className="font-bold">{account.full_name}</td>
+                        <td>
+                          <BidiText>{account.username}</BidiText>
+                        </td>
+                        <td>
+                          <BidiText className="text-xs">{account.role_codes.join(", ")}</BidiText>
+                        </td>
+                        <td>
+                          {/* The word carries the state; the border only frames it. */}
+                          <span
+                            className={`inline-block rounded-full border px-3 py-0.5 text-xs font-bold ${
+                              account.status === "active"
+                                ? "border-success text-success"
+                                : "border-danger text-danger"
+                            }`}
+                          >
+                            {statusLabel(account.status)}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="flex flex-wrap gap-2">
+                            {account.status === "suspended" ? (
+                              <button
+                                className="admin-press inline-flex min-h-8 items-center rounded-control border border-default bg-panel px-3 text-sm font-bold hover:bg-subtle disabled:opacity-60"
+                                disabled={busyId === account.id}
+                                onClick={() => void changeState(account, "reactivate")}
+                                type="button"
+                              >
+                                {t("adminUsers.reactivate")}
+                              </button>
+                            ) : (
+                              <button
+                                className="admin-press inline-flex min-h-8 items-center rounded-control border border-danger bg-panel px-3 text-sm font-bold text-danger hover:bg-danger-subtle disabled:opacity-60"
+                                disabled={busyId === account.id}
+                                onClick={() => setPending({ account, action: "suspend" })}
+                                type="button"
+                              >
+                                {t("adminUsers.suspend")}
+                              </button>
+                            )}
+                            <button
+                              className="admin-press inline-flex min-h-8 items-center rounded-control border border-default bg-panel px-3 text-sm font-bold hover:bg-subtle disabled:opacity-60"
+                              disabled={busyId === account.id}
+                              onClick={() => setPending({ account, action: "reset" })}
+                              type="button"
+                            >
+                              {t("adminUsers.resetPassword")}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
+
+          {/* The confirmation before a suspension or a reset: who, which roles, and what happens
+              to their sessions. Both end the person's sessions on the spot, and neither can be
+              taken back by the next click the way a reactivation can. */}
+          <AdminDialog
+            busy={pending !== undefined && busyId === pending.account.id}
+            description={
+              pending?.action === "reset" ? t("adminUi.resetBody") : t("adminUi.suspendBody")
+            }
+            onClose={() => setPending(undefined)}
+            open={pending !== undefined}
+            testId="staff-confirm"
+            title={
+              pending === undefined
+                ? ""
+                : (pending.action === "reset" ? t("adminUi.resetTitle") : t("adminUi.suspendTitle")).replace(
+                    "{name}",
+                    pending.account.full_name,
+                  )
+            }
+            tone={pending?.action === "suspend" ? "danger" : "default"}
+          >
+            {pending !== undefined ? (
+              <>
+                <DialogSummary>
+                  <SummaryRow label={t("adminUi.account")}>{pending.account.full_name}</SummaryRow>
+                  <SummaryRow label={t("adminUi.username")}>
+                    <BidiText>{pending.account.username}</BidiText>
+                  </SummaryRow>
+                  <SummaryRow label={t("adminUi.roles")}>
+                    <BidiText>{pending.account.role_codes.join(", ")}</BidiText>
+                  </SummaryRow>
+                  <SummaryRow label={t("trader.request.status")}>
+                    {statusLabel(pending.account.status)}
+                  </SummaryRow>
+                </DialogSummary>
+                <DialogActions
+                  busy={busyId === pending.account.id}
+                  busyLabel={t("adminUi.working")}
+                  cancelLabel={t("common.cancel")}
+                  confirmLabel={
+                    pending.action === "reset" ? t("adminUi.resetConfirm") : t("adminUi.suspendConfirm")
+                  }
+                  onCancel={() => setPending(undefined)}
+                  onConfirm={() => void confirmPending()}
+                  tone={pending.action === "suspend" ? "danger" : "default"}
+                />
+              </>
+            ) : null}
+          </AdminDialog>
 
           <section aria-labelledby="create-heading" className="mt-8">
             <h2 className="text-xl font-black" id="create-heading">
               {t("adminUsers.createTitle")}
             </h2>
             <form
-              className="mt-4 grid max-w-xl gap-4 rounded-2xl border border-default bg-panel p-5"
+              className="admin-surface mt-4 grid max-w-xl gap-4 p-5"
               onSubmit={(event) => void submitNew(event)}
             >
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.username")}
                 <input
                   autoComplete="off"
-                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
+                  className="min-h-9 rounded-control border border-default bg-panel px-3 py-2 font-normal"
                   dir="ltr"
                   name="username"
                   onChange={(event) => setDraft({ ...draft, username: event.target.value })}
@@ -312,30 +412,32 @@ export default function AdminUsersPage() {
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.fullName")}
                 <input
-                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
+                  className="min-h-9 rounded-control border border-default bg-panel px-3 py-2 font-normal"
                   name="full_name"
                   onChange={(event) => setDraft({ ...draft, fullName: event.target.value })}
                   required
                   value={draft.fullName}
                 />
               </label>
-              <label className="grid gap-2 font-bold">
-                {t("adminUsers.password")}
-                <input
+              {/* Labelled by `htmlFor`, not by wrapping: a wrapping label would also take in the
+                  show/hide button's words, and the field's name would end in «نمایش گذرواژه». */}
+              <div className="grid gap-2">
+                <label className="font-bold" htmlFor={newPasswordId}>
+                  {t("adminUsers.password")}
+                </label>
+                <PasswordInput
                   autoComplete="new-password"
-                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
-                  dir="ltr"
+                  id={newPasswordId}
                   name="password"
                   onChange={(event) => setDraft({ ...draft, password: event.target.value })}
                   required
-                  type="password"
                   value={draft.password}
                 />
-              </label>
+              </div>
               <label className="grid gap-2 font-bold">
                 {t("adminUsers.role")}
                 <select
-                  className="rounded-lg border border-default bg-panel px-4 py-3 font-normal"
+                  className="min-h-9 rounded-control border border-default bg-panel px-3 font-normal"
                   name="role_code"
                   onChange={(event) => setDraft({ ...draft, roleCode: event.target.value })}
                   value={draft.roleCode}
@@ -351,7 +453,7 @@ export default function AdminUsersPage() {
                 </select>
               </label>
               <button
-                className="rounded-lg bg-action px-4 py-3 font-bold text-inverse"
+                className="admin-press inline-flex min-h-10 items-center justify-center rounded-control bg-action px-4 font-bold text-inverse hover:bg-action-hover"
                 type="submit"
               >
                 {t("adminUsers.create")}

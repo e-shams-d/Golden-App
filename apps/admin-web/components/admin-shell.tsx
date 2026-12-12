@@ -2,12 +2,14 @@
 
 import { t } from "@gold/localization";
 import { ApplicationShell, visibleNavigation } from "@gold/ui";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { adminNavigation } from "../src/navigation";
 import { loadAdminSession, type AdminSession } from "../src/session";
 import { NotificationBell } from "./notification-bell";
 import { SignOutButton } from "./sign-out-button";
+import { KeyboardShortcuts } from "./ui/keyboard-shortcuts";
 
 /**
  * The shell, and the first thing in this app that differs by who is looking at it.
@@ -32,6 +34,9 @@ import { SignOutButton } from "./sign-out-button";
  */
 export function AdminShell({ children }: Readonly<{ children: ReactNode }>) {
   const [session, setSession] = useState<AdminSession>({ kind: "loading" });
+  // The current section, for `aria-current` and the folded menu's label below the large
+  // breakpoint. Read on the client because the shell is a client component already.
+  const pathname = usePathname();
 
   // State is set from the promise's callback rather than after an await in the effect body:
   // `react-hooks/set-state-in-effect` refuses the second shape. The abort is the other half
@@ -52,8 +57,9 @@ export function AdminShell({ children }: Readonly<{ children: ReactNode }>) {
     <ApplicationShell
       appName={t("admin.appName")}
       headerContext={
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <span>{headerFor(session)}</span>
+          <KeyboardShortcuts />
           {/* Only when there is a session to end. Offering sign-out to an anonymous visitor
               would be a button that either does nothing or logs a 401 — and on this shell
               the header is the only place a person looks for it. */}
@@ -73,6 +79,8 @@ export function AdminShell({ children }: Readonly<{ children: ReactNode }>) {
         </div>
       }
       navigation={visibleNavigation(adminNavigation, permissions)}
+      currentPath={pathname}
+      menuLabel={t("adminUi.menu")}
       navigationLabel="ناوبری عملیات داخلی"
       skipToContentLabel={t("common.skipToContent")}
       variant="admin"

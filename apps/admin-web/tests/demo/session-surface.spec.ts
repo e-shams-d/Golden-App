@@ -61,7 +61,8 @@ test.describe("the landing surface and audience isolation", () => {
     });
     // And the count, which is what makes the surface session-*derived* rather than merely
     // a second static panel behind a login.
-    await expect(page.getByText(/تعداد دسترسی‌های فعال: \d+/)).toBeVisible();
+    // Persian digits since the admin UX pass; either script is accepted.
+    await expect(page.getByText(/تعداد دسترسی‌های فعال: [\d۰-۹]+/)).toBeVisible();
   });
 
   test("navigation reflects the session, and the server still refuses what it hides", async ({

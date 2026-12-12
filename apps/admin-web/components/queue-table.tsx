@@ -1,10 +1,12 @@
 "use client";
 
-import { queueSortLabel, t } from "@gold/localization";
+import { queueSortLabel, t, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 
 import type { QueueListing, QueueRow } from "../src/queues";
+import { CopyButton } from "./ui/copy-button";
+import { RowCheckbox, SelectAllCheckbox, SelectionBar, useRowSelection } from "./ui/row-selection";
 
 /**
  * The rows of any queue, and the controls §19.3 (`15_Agent_Implementation_Plan.md:1298`) requires.
@@ -70,13 +72,28 @@ export function QueueTable({
   onNextPage,
   onFirstPage,
 }: QueueTableProps) {
+  const ids = rows.map((row) => row.id);
+  // New rows from the server (another page, sort or filter) clear the selection.
+  const selection = useRowSelection(ids, ids.join(" "));
+  const selectedReferences = rows
+    .filter((row) => selection.selected.has(row.id))
+    .map((row) => row.reference);
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
+      {/* The filter row is a form, so Enter in a filter field applies it; Enter never reaches a
+          command here, because a queue screen issues none. */}
+      <form
+        className="admin-surface flex flex-wrap items-end gap-4 p-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onApplyFilters();
+        }}
+      >
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">{t("queues.sortLabel")}</span>
+          <span className="font-bold">{t("queues.sortLabel")}</span>
           <select
-            className="rounded border px-2 py-1"
+            className="min-h-9 rounded-control border border-default bg-panel px-3"
             disabled={busy}
             onChange={(event) => onSortChange(event.target.value)}
             value={sort}
@@ -90,10 +107,12 @@ export function QueueTable({
         </label>
 
         {listing.filters.map((key) => (
-          <label className="flex flex-col gap-1 text-sm" key={key}>
-            <span className="font-medium">{filterLabel(key)}</span>
+          <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm sm:flex-none" key={key}>
+            <span className="font-bold">{filterLabel(key)}</span>
             <input
-              className="rounded border px-2 py-1"
+              className="min-h-9 rounded-control border border-default bg-panel px-3 font-mono"
+              data-page-search=""
+              dir="ltr"
               disabled={busy}
               onChange={(event) => onFilterChange(key, event.target.value)}
               type="text"
@@ -105,15 +124,14 @@ export function QueueTable({
         {listing.filters.length > 0 ? (
           <div className="flex gap-2">
             <button
-              className="rounded border px-3 py-1 text-sm"
+              className="admin-press inline-flex min-h-9 items-center rounded-control bg-action px-4 text-sm font-bold text-inverse hover:bg-action-hover disabled:opacity-60"
               disabled={busy}
-              onClick={onApplyFilters}
-              type="button"
+              type="submit"
             >
               {t("queues.applyFilters")}
             </button>
             <button
-              className="rounded border px-3 py-1 text-sm"
+              className="admin-press inline-flex min-h-9 items-center rounded-control border border-default bg-panel px-4 text-sm font-bold hover:bg-subtle disabled:opacity-60"
               disabled={busy}
               onClick={onClearFilters}
               type="button"
@@ -122,14 +140,16 @@ export function QueueTable({
             </button>
           </div>
         ) : null}
-      </div>
+      </form>
 
       {/* The server's count, announced rather than only drawn. It is deliberately not
           `rows.length`: a page is at most `limit` rows and the queue is however long it is, so
           the two differ by construction rather than in an edge case. */}
-      <p aria-live="polite" className="text-sm">
-        {t("queues.total").replace("{count}", String(total))}
+      <p aria-live="polite" className="text-sm text-muted">
+        {toPersianDigits(t("queues.total").replace("{count}", String(total)))}
       </p>
+
+      <SelectionBar onClear={selection.clear} references={selectedReferences} />
 
       {rows.length === 0 ? (
         <StateView
@@ -139,13 +159,20 @@ export function QueueTable({
           title={t("queues.emptyTitle")}
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-start text-sm">
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <caption className="sr-only">
-              {t("queues.showing").replace("{count}", String(rows.length))}
+              {t("queues.showing").replace("{count}", toPersianDigits(rows.length))}
             </caption>
             <thead>
               <tr>
+                <th className="w-10" scope="col">
+                  <SelectAllCheckbox
+                    allSelected={selection.allSelected}
+                    onChange={selection.toggleAll}
+                    someSelected={selection.selected.size > 0}
+                  />
+                </th>
                 <th scope="col">{t("queues.reference")}</th>
                 <th scope="col">{t("queues.status")}</th>
                 <th scope="col">{t("queues.createdAt")}</th>
@@ -156,7 +183,18 @@ export function QueueTable({
               {rows.map((row) => (
                 // `data-status` for the same reason the count is announced: a state that exists
                 // only as a colour is a state some people cannot read.
-                <tr data-status={row.status} key={row.id}>
+                <tr
+                  data-selected={selection.selected.has(row.id)}
+                  data-status={row.status}
+                  key={row.id}
+                >
+                  <td>
+                    <RowCheckbox
+                      checked={selection.selected.has(row.id)}
+                      onChange={() => selection.toggle(row.id)}
+                      reference={row.reference}
+                    />
+                  </td>
                   <td>
                     {/*
                       A link only when the server named a destination. M11 Screens slice 4 added
@@ -168,13 +206,16 @@ export function QueueTable({
                       `null` renders plain text, which is the honest rendering of a queue whose
                       rows have nowhere to go yet. Slices 5 to 7 fill the field in.
                     */}
-                    {listing.detail_path === null ? (
-                      <BidiText>{row.reference}</BidiText>
-                    ) : (
-                      <Link href={`${listing.detail_path}/${row.id}`}>
+                    <span className="inline-flex items-center gap-2">
+                      {listing.detail_path === null ? (
                         <BidiText>{row.reference}</BidiText>
-                      </Link>
-                    )}
+                      ) : (
+                        <Link className="admin-row-link" href={`${listing.detail_path}/${row.id}`}>
+                          <BidiText>{row.reference}</BidiText>
+                        </Link>
+                      )}
+                      <CopyButton label={t("queues.reference")} value={row.reference} />
+                    </span>
                   </td>
                   {/*
                     The raw status code, and this is a deliberate deferral rather than an
@@ -187,11 +228,16 @@ export function QueueTable({
                     translated and others forgotten. A guessed Persian translation of a financial
                     state is a claim the software cannot support, and a code an operator can
                     search for beats a word that might be wrong.
+
+                    Shown as a code chip, so it reads as an identifier rather than as a sentence
+                    somebody forgot to translate.
                   */}
                   <td>
-                    <BidiText>{row.status}</BidiText>
+                    <span className="inline-block rounded-control border border-default bg-subtle px-2 py-0.5 font-mono text-xs">
+                      <BidiText>{row.status}</BidiText>
+                    </span>
                   </td>
-                  <td>
+                  <td className="admin-num">
                     <Instant value={row.created_at} />
                   </td>
                   <td>
@@ -201,7 +247,15 @@ export function QueueTable({
                       // which reads as a missing value.
                       <span>{t("queues.noTrader")}</span>
                     ) : (
-                      <BidiText>{row.trader_id}</BidiText>
+                      // The first eight characters, which is enough to tell rows apart at a
+                      // glance; the whole id is in the tooltip and on the copy button, which is
+                      // what the trader filter above takes.
+                      <span className="inline-flex items-center gap-2">
+                        <span className="font-mono text-xs" title={row.trader_id}>
+                          <BidiText>{row.trader_id.slice(0, 8)}…</BidiText>
+                        </span>
+                        <CopyButton label={t("queues.trader")} value={row.trader_id} />
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -218,23 +272,26 @@ export function QueueTable({
         means keeping a stack and being wrong whenever rows shift under a person draining the
         queue. "Back to the start" is a claim this paging model can actually keep.
       */}
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <button
-          className="rounded border px-3 py-1 text-sm"
-          disabled={busy || !hasNextPage}
-          onClick={onNextPage}
-          type="button"
-        >
-          {t("queues.nextPage")}
-        </button>
-        <button
-          className="rounded border px-3 py-1 text-sm"
+          className="admin-press inline-flex min-h-9 items-center rounded-control border border-default bg-panel px-4 text-sm font-bold hover:bg-subtle disabled:opacity-60"
           disabled={busy || atFirstPage}
           onClick={onFirstPage}
           type="button"
         >
           {t("queues.previousPage")}
         </button>
+        <button
+          className="admin-press inline-flex min-h-9 items-center rounded-control border border-default bg-panel px-4 text-sm font-bold hover:bg-subtle disabled:opacity-60"
+          disabled={busy || !hasNextPage}
+          onClick={onNextPage}
+          type="button"
+        >
+          {t("queues.nextPage")}
+        </button>
+        <span className="text-sm text-muted">
+          {t("queues.showing").replace("{count}", toPersianDigits(rows.length))}
+        </span>
       </div>
     </div>
   );
