@@ -116,6 +116,14 @@ def test_openapi_operations_are_stable_and_error_schema_matches_runtime() -> Non
         # session to present. Published so a client can be generated for it — the flow is
         # otherwise reachable only by somebody who read this file.
         "recoverAdminPassword",
+        # Trader password recovery: the trader asks, the centre verifies by calling the
+        # registered number back and resets, the trader chooses their own password.
+        "requestTraderPasswordRecovery",
+        "recoverTraderPassword",
+        "listTraderRecoveryRequests",
+        "getTraderRecoveryRequest",
+        "resetTraderPassword",
+        "dismissTraderRecoveryRequest",
         # Roles. `updateRolePermissions` is the first operation in the contract to require
         # `X-Recent-Auth`: the step-up machinery has existed since slice 7 with no
         # consumer at all, so six obligations were green against a mechanism no route

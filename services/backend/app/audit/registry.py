@@ -324,6 +324,39 @@ RESET_ADMIN_PASSWORD = CommandNames(
 )
 
 
+# Trader password recovery. A trader who forgot their password asks the centre, staff verify
+# them by calling the registered number, and set a temporary credential the trader replaces.
+# The same three steps the staff flow above already has, on the other audience.
+RESET_TRADER_PASSWORD = CommandNames(
+    audit_action="credential.trader_reset_by_center",
+    outbox_event_type=None,
+    catalogued=False,
+    provisional_reason=(
+        "Same catalogue gap as `RESET_ADMIN_PASSWORD`, and audited for the same reason: a "
+        "staff member setting a trader contact's credential is an authorised change to an "
+        "account they do not own. No outbox event — nothing outside the platform acts on it."
+    ),
+)
+
+DISMISS_TRADER_RECOVERY_REQUEST = CommandNames(
+    audit_action="credential.trader_recovery_request_dismissed",
+    outbox_event_type=None,
+    catalogued=False,
+    provisional_reason=(
+        "Same catalogue gap. Audited because closing somebody's request without acting on it "
+        "is a staff decision that has to be explainable later, and the reason is the record."
+    ),
+)
+
+RECOVER_TRADER_PASSWORD = CommandNames(
+    audit_action="credential.trader_recovered",
+    outbox_event_type=None,
+    catalogued=False,
+    provisional_reason=(
+        "Same catalogue gap as `RECOVER_ADMIN_PASSWORD`; no outbox event for the same reason."
+    ),
+)
+
 # The one action no session can ever perform, because it is what makes sessions
 # possible. Every other name here is reached through a request; this one is reached
 # through a shell on the host, once, before any staff identity exists.
@@ -1186,6 +1219,9 @@ ALL_COMMAND_NAMES: tuple[CommandNames, ...] = (
     DEACTIVATE_BENEFICIARY,
     CHANGE_OWN_PASSWORD,
     RESET_ADMIN_PASSWORD,
+    RESET_TRADER_PASSWORD,
+    DISMISS_TRADER_RECOVERY_REQUEST,
+    RECOVER_TRADER_PASSWORD,
     CREATE_FIRST_ADMIN,
     CREATE_ADMIN_USER,
     UPDATE_ADMIN_USER,

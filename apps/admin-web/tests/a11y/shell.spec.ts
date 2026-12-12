@@ -106,6 +106,8 @@ const paths = [
   // an unauthenticated person fills in is exactly the kind that ships without labels, and this is
   // the only check that opens it.
   "/recover-password",
+  // The trader password-recovery queue: a list with a reason field and two buttons per row.
+  "/trader-password-recovery",
   // M0 slice D. Statement import: the list with its upload form, and one statement's run history.
   // Both, because they fail differently — the list renders a file input and two selects with no
   // session, the detail renders a definition list and a button whose label changes with the state.

@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
         "/review-tasks/:path*",
         "/roles/:path*",
         "/traders/:path*",
+        "/trader-password-recovery/:path*",
       ],
     });
   },

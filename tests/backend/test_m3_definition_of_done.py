@@ -526,6 +526,17 @@ ROUTE_CLASSES: dict[tuple[str, str], str] = {
     # no session to classify. The temporary credential an administrator set is what stands
     # in, together with a rate limit on both axes.
     ("POST", "/api/v1/auth/admin/recover-password"): PUBLIC,
+    # Trader password recovery. The two trader routes are PUBLIC for the same reason: the
+    # person asking cannot sign in, and the person completing it is in `recovery_required`.
+    # The request reveals nothing and changes no credential; the completion is proven by the
+    # temporary password the centre set. Both are rate-limited on both axes. The centre's
+    # three are PERMISSION: no trader resolves `trader.read` or `trader.suspend`.
+    ("POST", "/api/v1/auth/trader/recovery-requests"): PUBLIC,
+    ("POST", "/api/v1/auth/trader/recover-password"): PUBLIC,
+    ("GET", "/api/v1/trader-password-recovery"): PERMISSION,
+    ("GET", "/api/v1/trader-password-recovery/{trader_user_id}"): PERMISSION,
+    ("POST", "/api/v1/trader-password-recovery/{trader_user_id}/password-reset"): PERMISSION,
+    ("POST", "/api/v1/trader-password-recovery/{trader_user_id}/dismiss"): PERMISSION,
     # FastAPI's own, absent in production — `test_openapi_contract.py` asserts they
     # 404 there. Listed rather than filtered by pattern, because a filter would also
     # hide a real route somebody named `/docs`.
@@ -638,6 +649,18 @@ NEGATIVE_COVERAGE: dict[tuple[str, str, str], str] = {
     ),
     ("POST", "/api/v1/admin-users/{admin_user_id}/password-reset", "permission"): (
         "test_an_admin_without_the_permission_is_refused"
+    ),
+    ("GET", "/api/v1/trader-password-recovery", "permission"): (
+        "test_reading_the_queue_without_the_permission_is_refused"
+    ),
+    ("GET", "/api/v1/trader-password-recovery/{trader_user_id}", "permission"): (
+        "test_reading_one_request_without_the_permission_is_refused"
+    ),
+    ("POST", "/api/v1/trader-password-recovery/{trader_user_id}/password-reset", "permission"): (
+        "test_resetting_a_trader_without_the_permission_is_refused"
+    ),
+    ("POST", "/api/v1/trader-password-recovery/{trader_user_id}/dismiss", "permission"): (
+        "test_dismissing_a_request_without_the_permission_is_refused"
     ),
     # The role surface, parametrised over the three routes and guarded against the
     # published contract the same way. The unprivileged caller is `accountant`, which the
