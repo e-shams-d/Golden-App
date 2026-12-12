@@ -143,6 +143,17 @@ UNGUARDED_ROUTES: dict[tuple[str, str], str] = {
         "completes a recovery; the account cannot act, so it holds no session to "
         "authorise against. Rate-limited on both axes, one refusal for every reason"
     ),
+    # Trader password recovery: the same reasoning on the other audience, plus the request
+    # that starts it. The request changes no credential — it only puts the contact in the
+    # centre's queue — and answers identically whether the number is a customer or not.
+    ("POST", "/api/v1/auth/trader/recovery-requests"): (
+        "a forgotten-password request; the caller cannot sign in, which is why they ask. "
+        "Changes no credential, answers identically for every number, rate-limited"
+    ),
+    ("POST", "/api/v1/auth/trader/recover-password"): (
+        "completes a trader recovery; the account cannot act, so it holds no session to "
+        "authorise against. Rate-limited on both axes, one refusal for every reason"
+    ),
     ("POST", "/api/v1/center-profile/rename"): (
         "M2's exemplar command. Guarded, but by an operations token rather than a session "
         "permission — `Depends(require_operations_access)`, the same mechanism the "

@@ -31,6 +31,7 @@ from app.api.v1.queues import router as queues_router
 from app.api.v1.receipt_segments import router as receipt_segments_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.roles import router as roles_router
+from app.api.v1.trader_password_recovery import router as trader_password_recovery_router
 from app.api.v1.trader_publications import router as trader_publications_router
 from app.api.v1.trader_self_service import router as trader_self_service_router
 from app.api.v1.traders import router as traders_router
@@ -43,6 +44,7 @@ api_v1_router.include_router(center_profile_router)
 api_v1_router.include_router(operations_router)
 api_v1_router.include_router(trader_self_service_router)
 api_v1_router.include_router(traders_router)
+api_v1_router.include_router(trader_password_recovery_router)
 api_v1_router.include_router(admin_users_router)
 api_v1_router.include_router(roles_router)
 api_v1_router.include_router(files_router)

@@ -184,4 +184,4 @@ from __future__ import annotations
 # 20261002_0046 grants `record_version` on `incoming_payment_matches`, the one column of
 # that table's confirmation update nobody had granted — found by running the integration
 # suites as the application role instead of as the database owner.
-EXPECTED_MIGRATION_HEADS = frozenset({"20261002_0046"})
+EXPECTED_MIGRATION_HEADS = frozenset({"20261212_0047"})

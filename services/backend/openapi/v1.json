@@ -3223,6 +3223,22 @@
         "title": "DependencyStatus",
         "type": "object"
       },
+      "DismissRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissRequest",
+        "type": "object"
+      },
       "DispatchRequest": {
         "additionalProperties": false,
         "description": "§21.7's body.\n\n**No `status`.** A physical movement is born `dispatched` and a settlement `settled`, derived\nfrom `dispatch_type` — which is the one thing `SVC-SETTLEMENT-001` says must not be collapsed.\nA caller that could name the status could dispatch an offset.\n\n**`guard_override_reason` is the only override field.** Who authorised it and when are the\nplatform's to record from the session: a caller that could name the authoriser could name\nsomebody who never agreed, which is a forged authorisation rather than a recorded one.",
@@ -6658,6 +6674,77 @@
         "title": "RecoverPasswordResponse",
         "type": "object"
       },
+      "RecoveryRequestListResponse": {
+        "additionalProperties": false,
+        "description": "Unpaged, like `listTraders`: at most one open request per contact of one centre.",
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryRequestView"
+            },
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "title": "RecoveryRequestListResponse",
+        "type": "object"
+      },
+      "RecoveryRequestView": {
+        "additionalProperties": false,
+        "description": "Who is waiting, since when, and the number staff must call back.\n\nNever the password hash or the lockout counters. The phone number is shown because\nverifying the caller *is* calling it — the whole control depends on staff dialling the\nnumber on record rather than one the caller offers.",
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "phone_number": {
+            "title": "Phone Number",
+            "type": "string"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trader_display_name": {
+            "title": "Trader Display Name",
+            "type": "string"
+          },
+          "trader_id": {
+            "format": "uuid",
+            "title": "Trader Id",
+            "type": "string"
+          },
+          "trader_user_id": {
+            "format": "uuid",
+            "title": "Trader User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trader_user_id",
+          "trader_id",
+          "trader_display_name",
+          "full_name",
+          "phone_number",
+          "status",
+          "requested_at",
+          "record_version"
+        ],
+        "title": "RecoveryRequestView",
+        "type": "object"
+      },
       "RegisterTraderRequest": {
         "additionalProperties": false,
         "properties": {
@@ -7952,6 +8039,30 @@
         "title": "TraderListResponse",
         "type": "object"
       },
+      "TraderPasswordResetRequest": {
+        "additionalProperties": false,
+        "description": "The temporary password is chosen by staff — the screen generates it — and read out to\nthe trader on the verifying call. Nothing comes back.",
+        "properties": {
+          "new_password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "New Password",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_password",
+          "reason"
+        ],
+        "title": "TraderPasswordResetRequest",
+        "type": "object"
+      },
       "TraderProfilePatch": {
         "additionalProperties": false,
         "description": "Only what a trader may change about itself.\n\nAbsent on purpose: `primary_phone` (an identity change, `:925`), both status\ncolumns and `approved_at` (the center's decisions, not the trader's),\n`credit_limit_irr` (a limit the trader would otherwise raise), `risk_level`\nand `notes_internal` (internal).",
@@ -8143,6 +8254,69 @@
         "title": "TraderPublicationResponse",
         "type": "object"
       },
+      "TraderRecoverPasswordRequest": {
+        "additionalProperties": false,
+        "description": "The temporary credential the centre set, and the one its owner chooses.",
+        "properties": {
+          "current_password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "New Password",
+            "type": "string"
+          },
+          "phone_number": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Phone Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone_number",
+          "current_password",
+          "new_password"
+        ],
+        "title": "TraderRecoverPasswordRequest",
+        "type": "object"
+      },
+      "TraderRecoveryRequest": {
+        "additionalProperties": false,
+        "description": "Only the phone number. Nothing else is asked, so nothing else can be learned.",
+        "properties": {
+          "phone_number": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Phone Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone_number"
+        ],
+        "title": "TraderRecoveryRequest",
+        "type": "object"
+      },
+      "TraderRecoveryRequestResponse": {
+        "additionalProperties": false,
+        "description": "`accepted: true`, always — for a customer, a stranger and a malformed number alike.\n\nThe same rule `POST /traders/register` follows: a public endpoint that told a caller\nwhether a phone number is a customer would be a membership oracle for the centre's\nclient list, and this one would also say which accounts are about to be reset.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "TraderRecoveryRequestResponse",
+        "type": "object"
+      },
       "TraderResponse": {
         "additionalProperties": false,
         "properties": {
@@ -8206,6 +8380,37 @@
           "record_version"
         ],
         "title": "TraderResponse",
+        "type": "object"
+      },
+      "TraderStateChangeResponse": {
+        "additionalProperties": false,
+        "description": "The same shape for both writes, and no field a credential could go into.",
+        "properties": {
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "sessions_revoked": {
+            "title": "Sessions Revoked",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trader_user_id": {
+            "format": "uuid",
+            "title": "Trader User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trader_user_id",
+          "status",
+          "record_version",
+          "sessions_revoked"
+        ],
+        "title": "TraderStateChangeResponse",
         "type": "object"
       },
       "UpdateBeneficiaryRequest": {
@@ -10188,6 +10393,120 @@
           }
         },
         "summary": "Authenticate a trader contact and open a session.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/trader/recover-password": {
+      "post": {
+        "description": "`recover_admin_password_route` for the trader audience, keyed on the phone number.\n\nOne answer for every failure, rate-limited on both axes, no session issued — each for the\nreason that route's docstring gives.",
+        "operationId": "recoverTraderPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraderRecoverPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoverPasswordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The recovery could not be completed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many attempts."
+          }
+        },
+        "summary": "Complete a trader recovery after the centre's reset. Unauthenticated.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/trader/recovery-requests": {
+      "post": {
+        "description": "Put the request in the centre's queue, and say the same thing whatever happened.\n\n**Nothing is reset here and nothing is sent.** The request only makes the contact visible\nto staff, who verify the person by calling the number the platform already holds and then\nset a temporary password. So a flood of requests produces work for staff to dismiss, not\naccess — and a request for somebody else's number does nothing to their password.\n\nRate-limited on both axes, like recovery: there is an identifier to limit against, so one\nphone number cannot be queued over and over from many networks either.",
+        "operationId": "requestTraderPasswordRecovery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraderRecoveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraderRecoveryRequestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many attempts."
+          }
+        },
+        "summary": "Ask the centre to reset a forgotten trader password. Public, rate-limited.",
         "tags": [
           "auth"
         ]
@@ -25213,6 +25532,391 @@
         "summary": "Replace a role's permission set. Requires recent authentication.",
         "tags": [
           "roles"
+        ]
+      }
+    },
+    "/api/v1/trader-password-recovery": {
+      "get": {
+        "description": "Oldest first: the person who has waited longest is called back first.",
+        "operationId": "listTraderRecoveryRequests",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryRequestListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No valid session."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Permission denied."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          }
+        },
+        "summary": "Trader contacts waiting for the centre to reset a forgotten password.",
+        "tags": [
+          "traders"
+        ]
+      }
+    },
+    "/api/v1/trader-password-recovery/{trader_user_id}": {
+      "get": {
+        "description": "The screen re-reads here just before acting, so the precondition it sends is one request\nold rather than one page old — the same habit `/admin-users` follows. A contact with no open\nrequest is a 404: there is nothing waiting to act on.",
+        "operationId": "getTraderRecoveryRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trader_user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trader User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryRequestView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No valid session."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Permission denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such trader contact."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          }
+        },
+        "summary": "Read one waiting request, with the ETag the reset and dismissal need.",
+        "tags": [
+          "traders"
+        ]
+      }
+    },
+    "/api/v1/trader-password-recovery/{trader_user_id}/dismiss": {
+      "post": {
+        "operationId": "dismissTraderRecoveryRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trader_user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trader User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraderStateChangeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request violates a business rule."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No valid session."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Permission denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such trader contact."
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The If-Match value is stale."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "If-Match is missing."
+          }
+        },
+        "summary": "Close a recovery request without resetting anything. Reason required.",
+        "tags": [
+          "traders"
+        ]
+      }
+    },
+    "/api/v1/trader-password-recovery/{trader_user_id}/password-reset": {
+      "post": {
+        "description": "Only after staff have called the registered number back and spoken to its owner.\n\nThe route cannot check that a call happened; the `reason` is where staff record it, and\nthe audit row names who did the reset.",
+        "operationId": "resetTraderPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trader_user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trader User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraderPasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraderStateChangeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request violates a business rule."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No valid session."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Permission denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such trader contact."
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The If-Match value is stale."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request failed canonical validation."
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "If-Match is missing."
+          }
+        },
+        "summary": "Set a trader contact's temporary password and require recovery.",
+        "tags": [
+          "traders"
         ]
       }
     },
