@@ -1,6 +1,6 @@
 "use client";
 
-import { t } from "@gold/localization";
+import { t, toPersianDigits } from "@gold/localization";
 import { Instant, StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
@@ -100,7 +100,7 @@ export default function TraderNotificationsPage() {
     <TraderShell>
       <section
         aria-labelledby="notifications-heading"
-        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page"
       >
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h1 id="notifications-heading" className="text-3xl font-black">
@@ -154,7 +154,7 @@ export default function TraderNotificationsPage() {
               aria-live="polite"
               className="inline-flex rounded-full bg-accent-subtle px-3 py-2 text-sm font-bold text-secondary"
             >
-              {t("notifications.unreadCount")}: {phase.unread}
+              {t("notifications.unreadCount")}: {toPersianDigits(phase.unread)}
             </p>
 
             {phase.items.length === 0 ? (

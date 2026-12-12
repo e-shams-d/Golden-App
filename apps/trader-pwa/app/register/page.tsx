@@ -278,7 +278,7 @@ export default function TraderRegisterPage() {
         </button>
 
         <p className="mt-6 text-muted">
-          <Link className="underline" href="/login">
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/login">
             {t("trader.register.backToLogin")}
           </Link>
         </p>

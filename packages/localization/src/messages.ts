@@ -71,6 +71,9 @@ export const faMessages = {
   "trader.nav.notifications": "اعلان‌ها",
   "trader.nav.account": "حساب",
   "trader.nav.evidence": "رسیدها",
+  // The bottom bar's short form of `gold.nav`: «سفارش‌های طلا» wrapped to two lines in a
+  // fifth of a 360px screen, which pushed its icon out of line with the other four.
+  "trader.nav.gold": "طلا",
   // The bottom bar's overflow control: four destinations in the bar, the rest behind this.
   "trader.nav.more": "بیشتر",
   // M11 Screens slice 1. One set of strings for both applications, and that is not a breach of
@@ -964,6 +967,9 @@ export const faMessages = {
   "trader.newRequest.beneficiary": "ذی‌نفع",
   "trader.newRequest.beneficiaryHint": "فقط ذی‌نفعان فعال شما در این فهرست هستند.",
   "trader.newRequest.amount": "مبلغ",
+  // Under the amount field: the typed digits read back grouped, in the chosen unit. Not a
+  // conversion, which stays the server's (`no-money-arithmetic.test.ts`).
+  "trader.newRequest.amountReadback": "مبلغ واردشده:",
   "trader.newRequest.unit": "واحد",
   "trader.newRequest.note": "توضیح (اختیاری)",
   "trader.newRequest.submit": "ثبت پیش‌نویس",

@@ -5,10 +5,15 @@ import { TraderShell } from "../components/trader-shell";
 export default function TraderHomePage() {
   return (
     <TraderShell>
-      <section className="rounded-3xl bg-action p-6 text-inverse shadow-raised sm:p-8">
+      {/* Compact on a phone, so the frequent tasks below start inside the first screen rather
+          than under a welcome that filled it. A flat card: doc 21 §3.6 keeps shadows for
+          surfaces that float. */}
+      <section className="rounded-xl bg-action p-5 text-inverse sm:p-8">
         <p className="text-sm font-bold text-accent-inverse">{t("trader.welcome")}</p>
-        <h1 className="mt-2 text-3xl font-black leading-tight">{t("trader.shellTitle")}</h1>
-        <p className="mt-4 max-w-prose leading-8 text-inverse/85">{t("trader.shellDescription")}</p>
+        <h1 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">{t("trader.shellTitle")}</h1>
+        <p className="mt-3 max-w-prose text-sm leading-7 text-inverse/85 sm:text-base sm:leading-8">
+          {t("trader.shellDescription")}
+        </p>
       </section>
 
       {/* The entry panel owns the session-aware next step. Keeping the actions there means a

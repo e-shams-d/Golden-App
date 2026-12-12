@@ -5,7 +5,7 @@ import {
   goldWeightUnitLabel,
   normalizeDigits,
   t,
-  toPersianDigits,
+  toGroupedPersianDigits,
 } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
@@ -116,7 +116,7 @@ export default function TraderGoldOrdersPage() {
     <TraderShell>
       <section
         aria-labelledby="gold-heading"
-        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page"
       >
         <h1 className="text-3xl font-black" id="gold-heading">
           {t("gold.listTitle")}
@@ -268,7 +268,7 @@ export default function TraderGoldOrdersPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm text-muted">{t("gold.orderNumber")}</p>
-                        <p className="mt-1 font-black">
+                        <p className="mt-1 whitespace-nowrap font-black">
                           <BidiText>{order.order_number}</BidiText>
                         </p>
                       </div>
@@ -283,7 +283,7 @@ export default function TraderGoldOrdersPage() {
                             box the unit lands on the number's right and the pair reads "گرم ۱۲".
                             Persian digits keep their own order inside right-to-left text. */}
                         <dd className="mt-1 font-bold">
-                          {toPersianDigits(order.gold_weight)} {goldWeightUnitLabel(order.weight_unit)}
+                          {toGroupedPersianDigits(order.gold_weight)} {goldWeightUnitLabel(order.weight_unit)}
                         </dd>
                       </div>
                       <div>
@@ -291,7 +291,7 @@ export default function TraderGoldOrdersPage() {
                         <dd className="mt-1 font-bold">
                           {order.expected_amount_irr === null
                             ? t("gold.notPricedYet")
-                            : toPersianDigits(order.expected_amount_irr)}
+                            : toGroupedPersianDigits(order.expected_amount_irr)}
                         </dd>
                       </div>
                     </dl>
@@ -326,10 +326,11 @@ export default function TraderGoldOrdersPage() {
                         {goldOrderStatusLabel(order.status)}
                       </td>
                       <td className="p-3">
-                        {/* The weight as the server holds it — a string, never re-formatted. Only
+                        {/* The weight as the server holds it — a string, grouped for reading but
+                            never parsed or rounded (`toGroupedPersianDigits`). Only
                             the number is isolated: the unit inside the isolate would read
                             backwards (see the card above). */}
-                        <BidiText>{toPersianDigits(order.gold_weight)}</BidiText>{" "}
+                        <BidiText>{toGroupedPersianDigits(order.gold_weight)}</BidiText>{" "}
                         {goldWeightUnitLabel(order.weight_unit)}
                       </td>
                       <td className="p-3">
@@ -338,7 +339,7 @@ export default function TraderGoldOrdersPage() {
                         {order.expected_amount_irr === null ? (
                           <span>{t("gold.notPricedYet")}</span>
                         ) : (
-                          <BidiText>{toPersianDigits(order.expected_amount_irr)}</BidiText>
+                          <BidiText>{toGroupedPersianDigits(order.expected_amount_irr)}</BidiText>
                         )}
                       </td>
                     </tr>

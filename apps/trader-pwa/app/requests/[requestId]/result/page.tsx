@@ -1,6 +1,6 @@
 "use client";
 
-import { paymentRequestStatusLabel, t, toPersianDigits } from "@gold/localization";
+import { paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -155,14 +155,14 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
         {amountIrr !== null ? (
           <div className="rounded-2xl bg-raised p-4">
             <dt className="text-sm text-muted">{t("result.requestedAmount")}</dt>
-            <dd className="mt-1 font-black" dir="ltr">{toPersianDigits(amountIrr)}</dd>
+            <dd className="mt-1 font-black" dir="ltr">{toGroupedPersianDigits(amountIrr)}</dd>
           </div>
         ) : null}
         {paidTotalIrr !== null ? (
           <div className="rounded-2xl border border-success bg-raised p-4 sm:col-span-2">
             <dt className="text-sm text-muted">{t("result.paidAmount")}</dt>
             <dd className="mt-1 text-xl font-black text-success" dir="ltr">
-              {toPersianDigits(paidTotalIrr)}
+              {toGroupedPersianDigits(paidTotalIrr)}
             </dd>
           </div>
         ) : null}
@@ -190,7 +190,7 @@ function ResultSummary({ payload }: Readonly<{ payload: Readonly<Record<string, 
                     only ever `paid` or `failed` (`REPORTABLE_ATTEMPT_STATUSES`), which is why the
                     badge above has two words and no third. */}
                 <p className="mt-3 font-bold">
-                  {toPersianDigits(attempt.amountIrr)} {t("money.unit.IRR")}
+                  {toGroupedPersianDigits(attempt.amountIrr)} {t("money.unit.IRR")}
                 </p>
                 {attempt.bankName !== null ? (
                   <p className="mt-2 text-sm text-muted">
@@ -305,7 +305,7 @@ export default function TraderResultPage() {
     <TraderShell>
       <section
         aria-labelledby="result-heading"
-        className="rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black" id="result-heading">

@@ -94,7 +94,7 @@ export default function TraderProfilePage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
         <h1 className="text-3xl font-black">{t("trader.profile.title")}</h1>
 
         {phase.kind === "loading" ? (

@@ -62,7 +62,7 @@ export default function TraderPasswordPage() {
     <TraderShell>
       <section
         aria-labelledby="password-heading"
-        className="mx-auto max-w-2xl rounded-3xl border border-default bg-panel p-5 shadow-raised sm:p-6"
+        className="trader-page sm:mx-auto sm:max-w-2xl"
       >
         <h1 className="text-3xl font-black" id="password-heading">
           {t("password.title")}

@@ -4,6 +4,7 @@ import { normalizeDigits, t } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import { useCallback, useEffect, useState } from "react";
 
+import { IbanText } from "../../components/iban-text";
 import { TraderShell } from "../../components/trader-shell";
 import {
   createBeneficiary,
@@ -103,7 +104,7 @@ export default function TraderBeneficiariesPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
         <h1 className="text-3xl font-black">{t("trader.beneficiaries.title")}</h1>
         <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("trader.beneficiaries.description")}
@@ -246,8 +247,8 @@ export default function TraderBeneficiariesPage() {
                     <dt className="text-sm text-muted">
                       {t("trader.beneficiaries.iban")}
                     </dt>
-                    <dd className="mt-1 break-all font-mono text-sm" dir="ltr">
-                      {one.iban}
+                    <dd className="mt-1 text-sm">
+                      <IbanText value={one.iban} />
                     </dd>
                     <dt className="mt-3 text-sm text-muted">
                       {t("trader.beneficiaries.verification")}
@@ -282,8 +283,8 @@ export default function TraderBeneficiariesPage() {
                 {phase.beneficiaries.map((one) => (
                   <tr className="border-b border-default" key={one.id}>
                     <td className="p-3 font-bold">{one.full_name}</td>
-                    <td className="break-all p-3 font-mono" dir="ltr">
-                      {one.iban}
+                    <td className="p-3">
+                      <IbanText value={one.iban} />
                     </td>
                     <td className="p-3">{beneficiaryStatusLabel(one.status)}</td>
                     <td className="p-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import { normalizeDigits, t, toGroupedPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -92,7 +92,7 @@ export default function NewTraderRequestPage() {
 
   return (
     <TraderShell>
-      <section className="rounded-3xl border border-default bg-panel p-6 shadow-raised">
+      <section className="trader-page">
         <h1 className="text-3xl font-black">{t("trader.newRequest.title")}</h1>
         <p className="mt-3 max-w-3xl leading-8 text-muted">
           {t("trader.newRequest.description")}
@@ -203,6 +203,21 @@ export default function NewTraderRequestPage() {
                 </select>
               </label>
             </div>
+            {/* The typed amount read back with its thousands grouped, in the unit the trader
+                chose. A ten-digit number typed into a phone is where a zero goes missing, and
+                this is the last look before the draft exists. **The same value in the same
+                unit, never a conversion**: no "= X ریال" here (`no-money-arithmetic.test.ts`). */}
+            <p aria-live="polite" className="-mt-2 min-h-6 text-sm text-muted">
+              {/^\d+$/u.test(normalizeDigits(value.trim())) ? (
+                <>
+                  {t("trader.newRequest.amountReadback")}{" "}
+                  <span className="font-bold text-primary">
+                    {toGroupedPersianDigits(normalizeDigits(value.trim()))}{" "}
+                    {unit === "TOMAN" ? t("money.unit.TOMAN") : t("money.unit.IRR")}
+                  </span>
+                </>
+              ) : null}
+            </p>
 
             <label className="flex flex-col gap-2">
               <span className="font-bold">{t("trader.newRequest.note")}</span>

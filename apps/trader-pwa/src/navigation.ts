@@ -33,7 +33,7 @@ export const traderNavigation = [
   // messages behind an authority that has nothing to do with them.
   // M11 Screens slice 5. Buying gold from the centre. No permission, like every item here:
   // a trader session resolves no grants at all, and the route is guarded by ownership.
-  { href: "/gold-orders", label: t("gold.nav"), icon: "gold" },
+  { href: "/gold-orders", label: t("trader.nav.gold"), icon: "gold" },
   { href: "/profile", label: t("trader.nav.account"), icon: "account" },
   // Lower-frequency destinations remain reachable from the shell's “more” sheet. Their order
   // keeps messages first (the same destination as the header bell), followed by setup/support
