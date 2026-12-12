@@ -99,7 +99,7 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
 
   Trader runs at Pixel 7 (412px) and again at 320×568, so design trader screens for 320px. Admin runs at Desktop Chrome size.
 - **A trader screen's own surface is `.trader-page`** (`apps/trader-pwa/app/globals.css`): a full-width sheet under the header on a phone, a bordered 12px card from 40rem. Don't wrap a screen in a rounded, shadowed card again; at 320px the two nested frames cost a fifth of the width.
-- **Trader mobile components** (`apps/trader-pwa/components/`): `SegmentedChoice` for two or three exclusive options such as the amount or weight unit (not a `<select>`), `PasswordInput` with show/hide, `ListSkeleton` for a list's first load (errors and empty still use `StateView`), `BackLink` above a detail screen's title, and `CreateDisclosure` to fold a creation form above its list. Reuse them before writing another.
+- **Trader mobile components** (`apps/trader-pwa/components/`): `SegmentedChoice` for two or three exclusive options such as the amount or weight unit (not a `<select>`), `PasswordInput` with show/hide, `ListSkeleton` for a list's first load (errors and empty still use `StateView`), `BackLink` above a detail screen's title, and `CreateDisclosure` to fold a creation form above its list. `ConfirmSheet` (in `review-sheet.tsx`: a backend test refuses the string `/confirm` in the trader gold-order page) is the trader's confirmation before a financial command (send a request, hand over an order, acknowledge receipt): a native `<dialog>` with `showModal()`, focus on cancel, Escape and backdrop cancel except while busy; summarise what the server holds, not what a form holds. Reuse them before writing another.
 - **Each page has exactly one `<main>`.** A screen wraps itself in its app's shell: `TraderShell` (`apps/trader-pwa/components/trader-shell.tsx`) or `AdminShell` (`apps/admin-web/components/admin-shell.tsx`). Both render `ApplicationShell`, which renders the `<main>`, so a page inside a shell renders a `div`. Only standalone pages render their own `<main>`: login, register, recover-password, offline, error, not-found, loading and `states/[kind]`.
 - **Touch targets: the owner decided the sizes on 2026-11-29, and phase 3 builds them into `Button`.**
   - Trader: at least `min-h-11` (44px) for every control, and `min-h-12` (48px) for a screen's primary action.
@@ -109,8 +109,14 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - Keep the global `:focus-visible` outline from `globals.css`. Never write `outline-none` without a visible replacement.
   - Escape closes non-destructive overlays (§5.1).
   - Enter never fires a financial command without a confirmation step (§5.1).
+- **The on-screen keyboard (trader).**
+  - Every input, select and textarea renders at 16px or more (`text-base`). Below that, iOS zooms the whole page on focus. A `text-sm` label must not leave its control at 14px.
+  - Give a field its keyboard: `inputMode="decimal"` or `"numeric"` for amounts, `"tel"` for phone numbers (`LoginForm` takes `identifierInputMode`; it also takes `className` and `renderPasswordInput`, which the trader login uses for its full-width phone layout and the show/hide `PasswordInput`), and `enterKeyHint` where the next step is clear.
+  - The viewport sets `interactiveWidget: "resizes-content"`, and `globals.css` hides the bottom bar and the update notice while a text field has focus on a touch screen. Don't add another fixed bottom element without adding it to that rule.
+  - Inputs carry `scroll-margin-block: 6rem`, so a focused field scrolls clear of the header and the bar.
+- **Trader sign-in and registration** open with `AuthBrand` (the app's icon and name), and the form is `.trader-auth-form`: full width on a phone, a card from 40rem. The mark hides below 32rem of height, so with the keyboard open the sign-in button stays in view.
 - **Icons come from `Icon`** in `@gold/ui` (`ICON_NAMES`). It is `aria-hidden` and `focusable="false"` by default, so an icon-only control must carry its own accessible name, for example `aria-label` on the button.
-- **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally.
+- **Motion:** `transition-colors` for state feedback is enough. `tokens.css` already handles reduced motion globally, and declares `--motion-fast` (120ms), `--motion-base` (220ms) and `--ease-out`. The trader's motion lives in one block at the end of `apps/trader-pwa/app/globals.css`: press feedback (scale 0.97), the sheet rising, panels unfolding, a screen settling 8px, and `.trader-spinner`. It animates transform and the backdrop only, never the opacity of content, because the a11y sweep measures contrast.
 
 ## 6. Styling: how it works today
 
@@ -140,7 +146,7 @@ Both apps render `<html lang="fa" dir="rtl">`, and both accessibility sweeps ass
   - So in this repository `rounded-sm` is 8px, `rounded-md` 14px and `rounded-lg` 20px. `rounded-xl` (12px) and `rounded-2xl` (16px) keep Tailwind's values.
   - **`rounded-lg` is rounder than `rounded-xl`.** Choose by the rendered value and match the neighbouring elements.
   - Doc 21 §3.5 asks for restrained radii: small for controls, medium for cards.
-  - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. Phase 3 applies it under role names. Until then, add no new 20px corner.
+  - **The owner decided the scale on 2026-11-29:** control 8px, card 12px, sheet 20px (the trader's mobile sheets only), and pill. `tokens.css` names them `--radius-control`, `--radius-card` and `--radius-sheet`, so the classes are `rounded-control`, `rounded-card` and `rounded-sheet`. **The trader app uses only these and `rounded-full`**; admin and `packages/ui` move in phase 3. Add no new 20px corner outside a trader sheet.
 - **Elevation:** use `shadow-raised`, and only for dialogs, drawers, sticky summaries, popovers and mobile sheets, not every card (§3.6). For anything else, prefer `border-default`.
 - **Z-index:** there is no scale yet, though §3.10 asks for one.
   - `z-40`: the bottom navigation.

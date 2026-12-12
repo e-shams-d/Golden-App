@@ -24,16 +24,16 @@ export function PasswordInput({
   const [visible, setVisible] = useState(false);
   return (
     <div
-      className={`flex w-full items-stretch rounded-xl border border-default bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${className}`}
+      className={`flex w-full items-stretch rounded-control border border-default bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${className}`}
     >
       <input
         {...input}
-        className="min-w-0 flex-1 rounded-xl bg-transparent px-4 py-3 focus-visible:outline-none"
+        className="min-w-0 flex-1 rounded-control bg-transparent px-4 py-3 focus-visible:outline-none"
         dir="ltr"
         type={visible ? "text" : "password"}
       />
       <button
-        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-bold text-accent hover:bg-accent-subtle disabled:opacity-60"
+        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control px-3 text-sm font-bold text-accent hover:bg-accent-subtle disabled:opacity-60"
         disabled={input.disabled}
         onClick={() => setVisible((shown) => !shown)}
         type="button"

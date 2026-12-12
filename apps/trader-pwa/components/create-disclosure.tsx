@@ -26,7 +26,7 @@ export function CreateDisclosure({
   const open = opened || forceOpen;
   return (
     <details
-      className="mt-6"
+      className="trader-create-disclosure mt-6"
       onToggle={(event) => setOpened(event.currentTarget.open)}
       open={open}
     >
@@ -36,14 +36,14 @@ export function CreateDisclosure({
         onClick={(event) => {
           if (forceOpen) event.preventDefault();
         }}
-        className={`flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-dashed border-accent px-5 py-3 font-bold text-accent transition-colors hover:bg-accent-subtle [&::-webkit-details-marker]:hidden ${
+        className={`flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-control border border-dashed border-accent px-5 py-3 font-bold text-accent transition-colors hover:bg-accent-subtle [&::-webkit-details-marker]:hidden ${
           open ? "bg-accent-subtle" : "bg-panel"
         }`}
       >
         <Icon name={open ? "cross" : "plus"} size={20} />
         {label}
       </summary>
-      <div className="mt-3">{children}</div>
+      <div className="trader-create-disclosure-body mt-3">{children}</div>
     </details>
   );
 }

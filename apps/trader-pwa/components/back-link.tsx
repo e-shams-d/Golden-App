@@ -15,7 +15,7 @@ import Link from "next/link";
 export function BackLink({ href, label }: Readonly<{ href: string; label: string }>) {
   return (
     <Link
-      className="-ms-2 mb-1 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-accent hover:bg-accent-subtle"
+      className="-ms-2 mb-1 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-bold text-accent hover:bg-accent-subtle"
       href={href}
     >
       <span aria-hidden="true" className="text-lg leading-none">

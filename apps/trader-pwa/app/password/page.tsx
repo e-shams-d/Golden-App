@@ -127,7 +127,7 @@ export default function TraderPasswordPage() {
           {notice !== null ? (
             <p
               aria-live="assertive"
-              className="rounded-xl border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger"
+              className="rounded-card border border-danger bg-danger-subtle p-4 text-sm leading-7 text-danger"
               id="password-notice"
               role="alert"
             >
@@ -137,7 +137,7 @@ export default function TraderPasswordPage() {
 
           <button
             aria-busy={busy}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
             disabled={busy}
             type="submit"
           >

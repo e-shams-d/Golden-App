@@ -594,6 +594,9 @@ export const faMessages = {
   "gold.detailFailedTitle": "دریافت سفارش انجام نشد",
   "gold.detailFailed": "اطلاعات این سفارش دریافت نشد. لطفاً دوباره تلاش کنید.",
   "gold.submit": "ارسال به مرکز",
+  // The confirmation sheet before an order is handed to the centre (owner's decision, 2026-12-12).
+  "gold.confirmTitle": "ارسال سفارش به مرکز",
+  "gold.confirmSend": "تأیید و ارسال",
   "gold.submitExplains":
     "پس از ارسال، مرکز سفارش را بررسی و قیمت‌گذاری می‌کند. تا پیش از ارسال می‌توانید آن را رها کنید.",
   "gold.refused": "این کار پذیرفته نشد. اطلاعات به‌روز شد؛ وضعیت تازه را ببینید.",
@@ -765,6 +768,9 @@ export const faMessages = {
   "receipt.optionalHelps":
     "پر کردن این موارد اختیاری است و پیدا کردن تراکنش شما را برای مرکز آسان‌تر می‌کند.",
   "receipt.submit": "ثبت اعلام پرداخت",
+  // The confirmation sheet before a payment claim is filed (owner's decision, 2026-12-12).
+  "receipt.claimConfirmTitle": "ثبت اعلام پرداخت",
+  "receipt.claimConfirmSend": "تأیید و ثبت",
   "receipt.submitted": "اعلام پرداخت شما ثبت شد. پس از بررسی مرکز، نتیجه اعلام می‌شود.",
   "receipt.failed": "ثبت اعلام پرداخت انجام نشد. مقادیر را بررسی کنید و دوباره تلاش کنید.",
   // The centre's review screen.
@@ -886,6 +892,8 @@ export const faMessages = {
   // has never seen the platform.
   "trader.register.title": "درخواست همکاری",
   "trader.register.intro": "اطلاعات کسب‌وکار خود را وارد کنید. پس از بررسی مرکز، نتیجه به شما اعلام می‌شود.",
+  "trader.register.businessSection": "کسب‌وکار",
+  "trader.register.accountSection": "اطلاعات ورود",
   "trader.register.displayName": "نام کسب‌وکار",
   "trader.register.displayNameHint": "نامی که مرکز با آن شما را می‌شناسد",
   "trader.register.legalName": "نام حقوقی (اختیاری)",
@@ -996,6 +1004,10 @@ export const faMessages = {
   "trader.request.revision": "نسخه",
   "trader.request.current": "نسخهٔ جاری",
   "trader.request.submit": "ارسال به مرکز",
+  // The confirmation sheet before a request goes to the centre (owner's decision, 2026-12-12).
+  "trader.request.confirmTitle": "ارسال درخواست به مرکز",
+  "trader.request.confirmBody": "این درخواست با همین اطلاعات برای بررسی به مرکز فرستاده می‌شود. ذی‌نفع، شبا و مبلغ را یک بار دیگر بررسی کنید.",
+  "trader.request.confirmSend": "تأیید و ارسال",
   "trader.request.correctTitle": "اصلاح و ارسال دوباره",
   "trader.request.correctBody":
     "هر اصلاح یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی دست‌نخورده می‌مانند. پس از اصلاح، خودتان آن را به مرکز ارسال می‌کنید.",

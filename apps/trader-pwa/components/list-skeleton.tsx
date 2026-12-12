@@ -17,7 +17,7 @@ export function ListSkeleton({ label, rows = 3 }: Readonly<{ label: string; rows
       <span className="sr-only">{label}</span>
       <ul aria-hidden="true" className="flex flex-col gap-3">
         {Array.from({ length: rows }, (_, index) => (
-          <li className="animate-pulse rounded-2xl border border-default p-4" key={index}>
+          <li className="animate-pulse rounded-card border border-default p-4" key={index}>
             <div className="flex items-center justify-between gap-3">
               <div className="h-4 w-36 rounded-full bg-sunken" />
               <div className="h-6 w-20 rounded-full bg-sunken" />

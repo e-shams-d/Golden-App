@@ -42,7 +42,7 @@ export function SignOutButton() {
   // for it, rather than an icon in the header beside the bell.
   return (
     <button
-      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-danger bg-panel px-5 py-3 font-bold text-danger transition-colors hover:bg-danger-subtle disabled:opacity-60 sm:w-fit"
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control border border-danger bg-panel px-5 py-3 font-bold text-danger transition-colors hover:bg-danger-subtle disabled:opacity-60 sm:w-fit"
       disabled={busy}
       onClick={() => void signOut()}
       type="button"

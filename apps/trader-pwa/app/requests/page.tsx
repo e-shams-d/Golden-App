@@ -48,7 +48,7 @@ export default function TraderRequestsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-black">{t("trader.requests.title")}</h1>
           <Link
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse sm:w-fit"
             href="/requests/new"
           >
             {t("trader.requests.new")}
@@ -89,7 +89,7 @@ export default function TraderRequestsPage() {
                 const amount = revision ? amountForDisplay(revision) : null;
                 return (
                   <li
-                    className={`relative rounded-2xl border p-4 transition-colors hover:border-accent sm:p-5 ${
+                    className={`relative rounded-card border p-4 transition-colors hover:border-accent sm:p-5 ${
                       waiting
                         ? "border-accent bg-accent-subtle"
                         : "border-default"
@@ -133,7 +133,7 @@ export default function TraderRequestsPage() {
                     ) : null}
 
                     {note ? (
-                      <p className="mt-4 rounded-xl border border-accent bg-panel p-4 leading-7">
+                      <p className="mt-4 rounded-card border border-accent bg-panel p-4 leading-7">
                         <span className="font-bold">{t("trader.requests.reviewNote")}: </span>
                         {note}
                       </p>
@@ -144,7 +144,7 @@ export default function TraderRequestsPage() {
                         link's one accessible name. */}
                     <div className="mt-2">
                       <Link
-                        className="inline-flex min-h-11 items-center gap-1 font-bold text-accent underline underline-offset-4 after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                        className="inline-flex min-h-11 items-center gap-1 font-bold text-accent underline underline-offset-4 after:absolute after:inset-0 after:rounded-card after:content-['']"
                         href={`/requests/${request.id}`}
                       >
                         {waiting ? t("trader.requests.correct") : t("trader.requests.open")}

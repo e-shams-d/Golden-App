@@ -21,31 +21,56 @@
  * person entering it, which reads as the field being broken.
  */
 
-import type { FormEvent, ReactNode } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { useId, useState } from "react";
 
 export type LoginFormProps = Readonly<{
   title: string;
   identifierLabel: string;
   identifierHint?: string;
+  /** The on-screen keyboard for the identifier: "tel" where it is a phone number, so a
+   * phone opens the digit pad instead of the full keyboard. Left out, the text keyboard. */
+  identifierInputMode?: "text" | "tel" | "email";
   passwordLabel: string;
   submitLabel: string;
   submittingLabel: string;
   failureMessage: string;
   onSubmit: (input: { identifier: string; password: string }) => Promise<void>;
   footer?: ReactNode;
+  /** Replaces the form's own card classes, for an app whose phone layout is not a card. */
+  className?: string;
+  /** Renders the password field in place of the plain input, for an app with its own
+   * show/hide control. It receives every attribute the plain input would have had. */
+  renderPasswordInput?: (input: PasswordFieldProps) => ReactNode;
 }>;
+
+export type PasswordFieldProps = Readonly<{
+  "aria-describedby": string | undefined;
+  autoComplete: string;
+  className: string;
+  enterKeyHint: "go";
+  id: string;
+  name: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  required: true;
+  value: string;
+}>;
+
+const CARD = "mx-auto w-full max-w-md rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8";
 
 export function LoginForm({
   title,
   identifierLabel,
   identifierHint,
+  identifierInputMode,
   passwordLabel,
   submitLabel,
   submittingLabel,
   failureMessage,
   onSubmit,
   footer,
+  className = CARD,
+  renderPasswordInput,
 }: LoginFormProps) {
   const identifierId = useId();
   const passwordId = useId();
@@ -74,7 +99,7 @@ export function LoginForm({
 
   return (
     <form
-      className="mx-auto w-full max-w-md rounded-3xl border border-default bg-panel p-6 shadow-raised sm:p-8"
+      className={className}
       noValidate
       onSubmit={handleSubmit}
     >
@@ -102,7 +127,9 @@ export function LoginForm({
           autoComplete="username"
           className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
           dir="ltr"
+          enterKeyHint="next"
           id={identifierId}
+          inputMode={identifierInputMode}
           name="identifier"
           onChange={(event) => setIdentifier(event.target.value)}
           required
@@ -114,23 +141,38 @@ export function LoginForm({
         <label className="block font-bold" htmlFor={passwordId}>
           {passwordLabel}
         </label>
-        <input
-          aria-describedby={state === "failed" ? errorId : undefined}
-          autoComplete="current-password"
-          className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
-          dir="ltr"
-          id={passwordId}
-          name="password"
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
+        {renderPasswordInput ? (
+          renderPasswordInput({
+            "aria-describedby": state === "failed" ? errorId : undefined,
+            autoComplete: "current-password",
+            className: "mt-2",
+            enterKeyHint: "go",
+            id: passwordId,
+            name: "password",
+            onChange: (event) => setPassword(event.target.value),
+            required: true,
+            value: password,
+          })
+        ) : (
+          <input
+            aria-describedby={state === "failed" ? errorId : undefined}
+            autoComplete="current-password"
+            className="mt-2 w-full rounded-lg border border-default bg-panel px-4 py-3"
+            dir="ltr"
+            enterKeyHint="go"
+            id={passwordId}
+            name="password"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            type="password"
+            value={password}
+          />
+        )}
       </div>
 
       <button
         aria-busy={submitting}
-        className="mt-6 w-full rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-action px-4 py-3 font-bold text-inverse disabled:opacity-60"
         disabled={submitting}
         type="submit"
       >

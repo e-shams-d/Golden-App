@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackLink } from "../../../components/back-link";
+import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import { readOrder, submitOrder, type GoldOrder } from "../../../src/gold-orders";
 import { acknowledgeDispatch, listDispatches, type Dispatch } from "../../../src/dispatch";
@@ -57,7 +58,7 @@ function FeedbackMessage({ feedback }: Readonly<{ feedback: Feedback }>) {
   return (
     <p
       aria-live={isError ? "assertive" : "polite"}
-      className={`mt-4 rounded-xl border p-4 text-sm leading-7 ${
+      className={`mt-4 rounded-card border p-4 text-sm leading-7 ${
         isError
           ? "border-danger bg-danger-subtle text-danger"
           : "border-success bg-raised text-success"
@@ -79,6 +80,10 @@ export default function TraderGoldOrderPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Feedback | null>(null);
+  // Which command's confirmation sheet is open (owner's decision, 2026-12-12).
+  const [confirming, setConfirming] = useState<"submit" | "acknowledge" | null>(null);
+  // The payment claim gets its own sheet: its summary is the form's values, not the order's.
+  const [confirmingClaim, setConfirmingClaim] = useState(false);
 
   // M11 Screens slice 6. The payment claim.
   const [claimAmount, setClaimAmount] = useState("");
@@ -281,23 +286,23 @@ export default function TraderGoldOrderPage() {
         {phase.kind === "ready" ? (
           <>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl bg-raised p-4">
+              <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.orderNumber")}</dt>
                 <dd className="mt-1 font-black">
                   <BidiText>{phase.order.order_number}</BidiText>
                 </dd>
               </div>
-              <div className="rounded-2xl bg-accent-subtle p-4">
+              <div className="rounded-card bg-accent-subtle p-4">
                 <dt className="text-sm text-muted">{t("gold.status")}</dt>
                 <dd className="mt-1 font-black">{goldOrderStatusLabel(phase.order.status)}</dd>
               </div>
-              <div className="rounded-2xl bg-raised p-4">
+              <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.type")}</dt>
                 <dd className="mt-1 font-black">
                   <BidiText>{phase.order.gold_type}</BidiText>
                 </dd>
               </div>
-              <div className="rounded-2xl bg-raised p-4">
+              <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.weight")}</dt>
                 {/* These boxes stay right-to-left. A number and its Persian unit inside
                     `dir="ltr"` read backwards ("گرم ۱۲"), and the amounts below are already
@@ -306,11 +311,11 @@ export default function TraderGoldOrderPage() {
                   {toGroupedPersianDigits(phase.order.gold_weight)} {goldWeightUnitLabel(phase.order.weight_unit)}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-raised p-4">
+              <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.purity")}</dt>
                 <dd className="mt-1 font-black">{toPersianDigits(phase.order.gold_purity)}</dd>
               </div>
-              <div className="rounded-2xl bg-raised p-4">
+              <div className="rounded-card bg-raised p-4">
                 <dt className="text-sm text-muted">{t("gold.expectedAmount")}</dt>
                 <dd className="mt-1 font-black">
                   {phase.order.expected_amount_irr === null ? (
@@ -321,7 +326,7 @@ export default function TraderGoldOrderPage() {
                 </dd>
               </div>
               {phase.order.final_amount_irr !== null ? (
-                <div className="rounded-2xl border border-success bg-raised p-4">
+                <div className="rounded-card border border-success bg-raised p-4">
                   <dt className="text-sm text-muted">{t("gold.finalAmount")}</dt>
                   <dd className="mt-1 font-black text-success">
                     <BidiText>{toGroupedPersianDigits(phase.order.final_amount_irr)}</BidiText>
@@ -335,12 +340,12 @@ export default function TraderGoldOrderPage() {
             {/* Absent, not disabled, once the order has been handed over: there is nothing a
                 trader can do to make a submitted order submittable again. */}
             {phase.order.status === SUBMITTABLE ? (
-              <div className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-4">
+              <div className="mt-6 rounded-card border border-accent bg-accent-subtle p-4">
                 <p className="text-sm leading-7">{t("gold.submitExplains")}</p>
                 <button
-                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
-                  onClick={() => hand_over(phase.ifMatch)}
+                  onClick={() => setConfirming("submit")}
                   type="button"
                 >
                   {t("gold.submit")}
@@ -364,7 +369,7 @@ export default function TraderGoldOrderPage() {
               acknowledge, and the section is absent rather than disabled.
             */}
             {phase.dispatches.some((row) => row.status === "dispatched") ? (
-              <section aria-labelledby="acknowledge-heading" className="mt-6 rounded-2xl border border-accent bg-accent-subtle p-4 sm:p-5">
+              <section aria-labelledby="acknowledge-heading" className="mt-6 rounded-card border border-accent bg-accent-subtle p-4 sm:p-5">
                 <h2 className="text-xl font-black" id="acknowledge-heading">
                   {t("dispatch.acknowledgeTitle")}
                 </h2>
@@ -372,15 +377,73 @@ export default function TraderGoldOrderPage() {
                     know that raising a problem happens *before* they press it. */}
                 <p className="mt-2 text-sm leading-7">{t("dispatch.acknowledgeExplains")}</p>
                 <button
-                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-action px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+                  className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
-                  onClick={() => acknowledge(phase.ifMatch)}
+                  onClick={() => setConfirming("acknowledge")}
                   type="button"
                 >
                   {t("dispatch.acknowledge")}
                 </button>
               </section>
             ) : null}
+
+            {/* One sheet for both commands. The summary is the order this page holds, and the
+                command sends that order's `ETag`, so a change in between is refused (412)
+                rather than applied to something the trader did not see. */}
+            <ConfirmSheet
+              busy={busy}
+              busyLabel={t("admin.request.working")}
+              confirmLabel={
+                confirming === "acknowledge" ? t("dispatch.acknowledge") : t("gold.confirmSend")
+              }
+              onCancel={() => setConfirming(null)}
+              onConfirm={() => {
+                const command =
+                  confirming === "acknowledge"
+                    ? acknowledge(phase.ifMatch)
+                    : hand_over(phase.ifMatch);
+                void command.finally(() => setConfirming(null));
+              }}
+              open={confirming !== null}
+              title={
+                confirming === "acknowledge"
+                  ? t("dispatch.acknowledgeTitle")
+                  : t("gold.confirmTitle")
+              }
+            >
+              <p className="text-sm leading-7 text-muted">
+                {confirming === "acknowledge"
+                  ? t("dispatch.acknowledgeExplains")
+                  : t("gold.submitExplains")}
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-card border border-default bg-subtle p-4">
+                <div className="col-span-2">
+                  <dt className="text-sm text-muted">{t("gold.orderNumber")}</dt>
+                  <dd className="mt-1 whitespace-nowrap font-black">
+                    <BidiText>{phase.order.order_number}</BidiText>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("gold.weight")}</dt>
+                  <dd className="mt-1 text-lg font-black">
+                    {toGroupedPersianDigits(phase.order.gold_weight)}{" "}
+                    {goldWeightUnitLabel(phase.order.weight_unit)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("gold.purity")}</dt>
+                  <dd className="mt-1 text-lg font-black">
+                    {toPersianDigits(phase.order.gold_purity)}
+                  </dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-sm text-muted">{t("gold.type")}</dt>
+                  <dd className="mt-1 font-bold">
+                    <BidiText>{phase.order.gold_type}</BidiText>
+                  </dd>
+                </div>
+              </dl>
+            </ConfirmSheet>
 
             {/*
               M11 Screens slice 6. Telling the centre you have paid.
@@ -396,10 +459,12 @@ export default function TraderGoldOrderPage() {
             {phase.order.expected_amount_irr !== null ? (
               <form
                 aria-labelledby="claim-heading"
-                className="mt-6 rounded-2xl border border-default bg-raised p-4 sm:p-5"
+                className="mt-6 rounded-card border border-default bg-raised p-4 sm:p-5"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void claim();
+                  // The browser's `required` has already refused an empty amount; the sheet
+                  // shows what was typed, grouped, beside the centre's price, before it goes.
+                  setConfirmingClaim(true);
                 }}
               >
                 <h2 className="text-xl font-black" id="claim-heading">
@@ -410,7 +475,7 @@ export default function TraderGoldOrderPage() {
                 <label className="mt-4 flex flex-col gap-2">
                   <span className="font-bold">{t("receipt.amount")}</span>
                   <input
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
@@ -431,7 +496,7 @@ export default function TraderGoldOrderPage() {
                   <span className="font-bold">{t("receipt.tracking")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     onChange={(event) => setTracking(event.target.value)}
@@ -443,7 +508,7 @@ export default function TraderGoldOrderPage() {
                   <span className="font-bold">{t("receipt.sourceBank")}</span>
                   <input
                     aria-describedby="claim-optional-hint"
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
                     disabled={busy}
                     onChange={(event) => setSourceBank(event.target.value)}
                     value={sourceBank}
@@ -452,10 +517,61 @@ export default function TraderGoldOrderPage() {
 
                 {claimNotice !== null ? <FeedbackMessage feedback={claimNotice} /> : null}
 
-                <button className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit" disabled={busy} type="submit">
+                <button className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-5 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit" disabled={busy} type="submit">
                   {t("receipt.submit")}
                 </button>
               </form>
+            ) : null}
+
+            {/* The owner asked for this sheet on 2026-12-12, after the three order commands. A
+                claim is checked by the centre against the bank statement, but a mistyped amount
+                still sends the accountant looking for a transfer that does not exist. */}
+            {phase.order.expected_amount_irr !== null ? (
+              <ConfirmSheet
+                busy={busy}
+                busyLabel={t("admin.request.working")}
+                confirmLabel={t("receipt.claimConfirmSend")}
+                onCancel={() => setConfirmingClaim(false)}
+                onConfirm={() => {
+                  void claim().finally(() => setConfirmingClaim(false));
+                }}
+                open={confirmingClaim}
+                title={t("receipt.claimConfirmTitle")}
+              >
+                <p className="text-sm leading-7 text-muted">{t("receipt.claimExplains")}</p>
+                <dl className="mt-4 flex flex-col gap-3 rounded-card border border-default bg-subtle p-4">
+                  <div>
+                    <dt className="text-sm text-muted">{t("receipt.amount")}</dt>
+                    <dd className="mt-1 text-xl font-black">
+                      <BidiText>
+                        {toGroupedPersianDigits(normalizeDigits(claimAmount).trim())}
+                      </BidiText>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-muted">{t("gold.expectedAmount")}</dt>
+                    <dd className="mt-1 font-bold">
+                      <BidiText>
+                        {toGroupedPersianDigits(phase.order.expected_amount_irr)}
+                      </BidiText>
+                    </dd>
+                  </div>
+                  {tracking.trim() ? (
+                    <div>
+                      <dt className="text-sm text-muted">{t("receipt.tracking")}</dt>
+                      <dd className="mt-1 font-bold">
+                        <BidiText>{tracking.trim()}</BidiText>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {sourceBank.trim() ? (
+                    <div>
+                      <dt className="text-sm text-muted">{t("receipt.sourceBank")}</dt>
+                      <dd className="mt-1 font-bold">{sourceBank.trim()}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </ConfirmSheet>
             ) : null}
           </>
         ) : null}

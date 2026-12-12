@@ -114,7 +114,7 @@ export default function TraderBeneficiariesPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-danger bg-danger-subtle p-4 leading-7 text-danger"
+            className="mt-4 rounded-card border border-danger bg-danger-subtle p-4 leading-7 text-danger"
             role="alert"
           >
             {notice}
@@ -123,7 +123,7 @@ export default function TraderBeneficiariesPage() {
 
         {duplicates.length > 0 ? (
           <section
-            className="mt-4 rounded-2xl border border-accent bg-accent-subtle p-5"
+            className="mt-4 rounded-card border border-accent bg-accent-subtle p-5"
             role="status"
           >
             <h2 className="text-xl font-black">{t("trader.beneficiaries.duplicateTitle")}</h2>
@@ -146,7 +146,7 @@ export default function TraderBeneficiariesPage() {
           forceOpen={(phase.kind === "ready" && phase.beneficiaries.length === 0) || duplicates.length > 0}
           label={t("trader.beneficiaries.addToggle")}
         >
-          <section className="rounded-2xl border border-default p-5">
+          <section className="rounded-card border border-default p-5">
             <h2 className="text-xl font-black">{t("trader.beneficiaries.addTitle")}</h2>
             <form
               className="mt-4 flex max-w-2xl flex-col gap-4"
@@ -158,7 +158,7 @@ export default function TraderBeneficiariesPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.beneficiaries.fullName")}</span>
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setFullName(event.target.value)}
                   required
@@ -173,7 +173,7 @@ export default function TraderBeneficiariesPage() {
                 <input
                   autoCapitalize="characters"
                   autoComplete="off"
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3 font-mono"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3 font-mono"
                   dir="ltr"
                   disabled={busy}
                   onChange={(event) => setIban(event.target.value)}
@@ -185,7 +185,7 @@ export default function TraderBeneficiariesPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.beneficiaries.nationalId")}</span>
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
                   inputMode="numeric"
@@ -197,7 +197,7 @@ export default function TraderBeneficiariesPage() {
               <div>
                 <button
                   aria-busy={busy}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   type="submit"
                 >
@@ -236,7 +236,7 @@ export default function TraderBeneficiariesPage() {
             <ul className="space-y-3 sm:hidden">
               {phase.beneficiaries.map((one) => (
                 <li
-                  className="rounded-2xl border border-default bg-raised p-4"
+                  className="rounded-card border border-default bg-raised p-4"
                   key={one.id}
                 >
                   <div className="flex items-start justify-between gap-3">

@@ -5,6 +5,9 @@ import { LoginForm } from "@gold/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { AuthBrand } from "../../components/auth-brand";
+import { PasswordInput } from "../../components/password-input";
+
 import { login } from "../../src/auth";
 
 /**
@@ -30,15 +33,21 @@ export default function TraderLoginPage() {
   const router = useRouter();
 
   return (
-    <main className="trader-standalone-page mx-auto w-full max-w-3xl" dir="rtl">
+    <main className="trader-standalone-page trader-auth-page mx-auto w-full max-w-3xl" dir="rtl">
+      <AuthBrand />
       <LoginForm
+        className="trader-auth-form mx-auto w-full max-w-md"
         failureMessage={t("login.failure")}
         footer={
-          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/register">
+          <Link
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-3 text-center font-bold text-primary"
+            href="/register"
+          >
             {t("trader.login.registerPrompt")}
           </Link>
         }
         identifierHint={t("trader.login.identifierHint")}
+        identifierInputMode="tel"
         identifierLabel={t("trader.login.identifier")}
         onSubmit={async (input) => {
           await login(input);
@@ -46,6 +55,7 @@ export default function TraderLoginPage() {
           router.replace("/");
         }}
         passwordLabel={t("login.password")}
+        renderPasswordInput={(input) => <PasswordInput {...input} />}
         submitLabel={t("login.submit")}
         submittingLabel={t("login.submitting")}
         title={t("trader.login.title")}

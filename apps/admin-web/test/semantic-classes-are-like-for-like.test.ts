@@ -295,8 +295,11 @@ describe("the semantic classes", () => {
       const text = readFileSync(file, "utf8");
       const reads = [...new Set([...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1] ?? ""))];
       if (app === TRADER) {
-        // Guard: the trader stylesheet reads the variables that moved into @theme.
-        expect(reads).toEqual(expect.arrayContaining(["--radius-sm", "--radius-md", "--shadow-raised"]));
+        // Guard: the trader stylesheet reads variables that live in @theme. Since the trader
+        // moved to the owner's role radii, those are the ones it reads.
+        expect(reads).toEqual(
+          expect.arrayContaining(["--radius-control", "--radius-card", "--radius-sheet", "--shadow-raised"]),
+        );
       }
       const emitted = variables(await compile(text, file, app));
       const wrong = reads.flatMap((name) => {

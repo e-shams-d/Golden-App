@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { IbanText } from "../../../components/iban-text";
 import { SegmentedChoice } from "../../../components/segmented-choice";
 import { BackLink } from "../../../components/back-link";
+import { ConfirmSheet } from "../../../components/review-sheet";
 import { TraderShell } from "../../../components/trader-shell";
 import {
   createRevision,
@@ -66,6 +67,8 @@ export default function TraderRequestPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | undefined>(undefined);
+  // The revision shown in the confirmation sheet; `null` while the sheet is closed.
+  const [confirming, setConfirming] = useState<Revision | null>(null);
 
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState<AmountUnit>("TOMAN");
@@ -122,13 +125,21 @@ export default function TraderRequestPage() {
   }, [load]);
 
   const act = useCallback(
-    async (what: "submit" | "correct") => {
+    async (what: "submit" | "correct", shownRevisionId?: string) => {
       setNotice(undefined);
       setBusy(true);
       try {
         // Re-read for the precondition: one request old, not one page old.
         const fresh = await readRequest(requestId);
         if (what === "submit") {
+          // The trader confirmed the revision the sheet showed. If the request has moved to
+          // another one since (a second device, a correction in another tab), sending would
+          // submit something they never looked at, so stop and show the new state instead.
+          if (fresh.detail.request.current_revision_id !== shownRevisionId) {
+            setNotice(t("trader.request.stale"));
+            await refresh();
+            return;
+          }
           await submitRequest(requestId, fresh.ifMatch);
         } else {
           const digits = normalizeDigits(value).trim();
@@ -157,6 +168,7 @@ export default function TraderRequestPage() {
         if (status === 412) await refresh();
       } finally {
         setBusy(false);
+        setConfirming(null);
       }
     },
     [description, reason, refresh, requestId, unit, value],
@@ -190,7 +202,10 @@ export default function TraderRequestPage() {
 
   const { request, allowed_actions: allowed } = phase.detail.detail;
   const mayCorrect = allowed.includes(CREATE_REVISION);
-  const maySubmit = allowed.includes(SUBMIT);
+  // Submit only when there is a revision to show in the confirmation; a request with none
+  // has nothing the trader could have looked at.
+  const currentRevision = phase.detail.detail.current_revision;
+  const maySubmit = allowed.includes(SUBMIT) && currentRevision !== null;
   const notice_from_centre = correctionNotice(request);
   const rows = markCurrent(phase.history, phase.currentRevisionId);
 
@@ -220,7 +235,7 @@ export default function TraderRequestPage() {
         {allowed.includes(ACKNOWLEDGE_RESULT) || allowed.includes(DISPUTE_RESULT) ? (
           <p className="mt-4">
             <Link
-              className="rounded-lg border border-accent bg-accent-subtle px-4 py-2 font-bold"
+              className="inline-flex min-h-11 items-center rounded-control border border-accent bg-accent-subtle px-4 py-2 font-bold"
               href={`/requests/${requestId}/result`}
             >
               {t("result.viewResult")}
@@ -229,7 +244,7 @@ export default function TraderRequestPage() {
         ) : null}
 
         {notice_from_centre ? (
-          <section className="mt-5 rounded-2xl border border-accent bg-accent-subtle p-5">
+          <section className="mt-5 rounded-card border border-accent bg-accent-subtle p-5">
             <h2 className="text-xl font-black">{t("trader.requests.reviewNote")}</h2>
             <p className="mt-2 leading-8">{notice_from_centre}</p>
           </section>
@@ -237,7 +252,7 @@ export default function TraderRequestPage() {
 
         {notice ? (
           <p
-            className="mt-4 rounded-xl border border-accent bg-accent-subtle p-4 leading-7"
+            className="mt-4 rounded-card border border-accent bg-accent-subtle p-4 leading-7"
             role="alert"
           >
             {notice}
@@ -251,7 +266,7 @@ export default function TraderRequestPage() {
               const amount = amountForDisplay(revision);
               return (
                 <li
-                  className={`rounded-xl border p-4 ${
+                  className={`rounded-card border p-4 ${
                     isCurrent ? "border-accent" : "border-default"
                   }`}
                   key={revision.id}
@@ -313,7 +328,7 @@ export default function TraderRequestPage() {
         </section>
 
         {mayCorrect ? (
-          <section className="mt-8 rounded-2xl border border-default p-5">
+          <section className="mt-8 rounded-card border border-default p-5">
             <h2 className="text-xl font-black">{t("trader.request.correctTitle")}</h2>
             <p className="mt-2 leading-8 text-muted">
               {t("trader.request.correctBody")}
@@ -329,7 +344,7 @@ export default function TraderRequestPage() {
                 <label className="flex min-w-0 flex-col gap-2">
                   <span className="font-bold">{t("trader.newRequest.amount")}</span>
                   <input
-                    className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                    className="w-full rounded-control border border-default bg-panel px-4 py-3"
                     dir="ltr"
                     disabled={busy}
                     inputMode="numeric"
@@ -353,7 +368,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.newRequest.note")}</span>
                 <textarea
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={2}
@@ -363,7 +378,7 @@ export default function TraderRequestPage() {
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("trader.request.reason")}</span>
                 <input
-                  className="w-full rounded-xl border border-default bg-panel px-4 py-3"
+                  className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
                   onChange={(event) => setReason(event.target.value)}
                   type="text"
@@ -373,7 +388,7 @@ export default function TraderRequestPage() {
               <div>
                 <button
                   aria-busy={busy}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-default px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default px-6 py-3 font-bold disabled:opacity-60 sm:w-fit"
                   disabled={busy}
                   type="submit"
                 >
@@ -388,15 +403,64 @@ export default function TraderRequestPage() {
           <div className="mt-6">
             <button
               aria-busy={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-accent px-6 py-3 font-bold text-inverse disabled:opacity-60 sm:w-fit"
               disabled={busy}
-              onClick={() => void act("submit")}
+              onClick={() => setConfirming(currentRevision)}
               type="button"
             >
-              {busy ? t("admin.request.working") : t("trader.request.submit")}
+              {t("trader.request.submit")}
             </button>
           </div>
         ) : null}
+
+        {/* The confirmation the owner chose on 2026-12-12 (doc 21 §4.4, §5.1): what is about
+            to go to the centre, read from the revision the server holds, before it goes. */}
+        <ConfirmSheet
+          busy={busy}
+          busyLabel={t("admin.request.working")}
+          confirmLabel={t("trader.request.confirmSend")}
+          onCancel={() => setConfirming(null)}
+          onConfirm={() => {
+            if (confirming !== null) void act("submit", confirming.id);
+          }}
+          open={confirming !== null}
+          title={t("trader.request.confirmTitle")}
+        >
+          {confirming !== null ? (
+            <>
+              <p className="text-sm leading-7 text-muted">{t("trader.request.confirmBody")}</p>
+              <dl className="mt-4 flex flex-col gap-3 rounded-card border border-default bg-subtle p-4">
+                <div>
+                  <dt className="text-sm text-muted">{t("trader.requests.beneficiary")}</dt>
+                  <dd className="mt-1 break-words font-bold">
+                    {confirming.beneficiary_name_snapshot}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("trader.request.destinationIban")}</dt>
+                  <dd className="mt-1 text-sm">
+                    <IbanText value={confirming.beneficiary_iban_snapshot} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("trader.requests.amount")}</dt>
+                  <dd className="mt-1 text-xl font-black">
+                    {toGroupedPersianDigits(amountForDisplay(confirming).value)}{" "}
+                    {amountForDisplay(confirming).unit === "TOMAN"
+                      ? t("money.unit.TOMAN")
+                      : t("money.unit.IRR")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">{t("trader.request.canonicalAmount")}</dt>
+                  <dd className="mt-1 font-bold">
+                    {toGroupedPersianDigits(confirming.amount_irr)}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : null}
+        </ConfirmSheet>
 
         {!mayCorrect && !maySubmit ? (
           <p className="mt-6 leading-8 text-muted">

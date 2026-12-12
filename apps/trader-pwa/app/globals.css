@@ -36,6 +36,28 @@ body {
     outline-offset: 0.2rem;
   }
 
+  /* Native touch behaviour. The grey/blue flash Android and iOS draw over a tapped link is
+   * replaced by the press feedback at the end of this file, and `manipulation` drops the
+   * double-tap-to-zoom wait, so a tap acts at once. Pinch zoom is untouched. */
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* A focused field scrolls clear of the sticky header above it and the bottom bar below
+   * it, so the keyboard never opens over the very line a goldsmith is typing into. */
+  input,
+  select,
+  textarea {
+    scroll-margin-block: 6rem;
+  }
+
   ::selection {
     background: var(--gold-100);
     color: var(--ink-950);
@@ -66,7 +88,7 @@ body {
 
   .trader-shell-header-context a {
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
   }
 
   .trader-shell-main {
@@ -104,7 +126,7 @@ body {
       margin: 0;
       padding: 1.5rem;
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: var(--radius-card);
     }
   }
 
@@ -188,7 +210,7 @@ body {
     margin-inline: auto;
     padding: 0.5rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--surface);
     box-shadow: var(--shadow-raised);
   }
@@ -204,6 +226,43 @@ body {
   .trader-navigation-more-link--current {
     background: var(--gold-50);
     color: var(--gold-700);
+  }
+
+  /* `ConfirmSheet` (components/review-sheet.tsx). A bottom sheet on a phone: full width,
+   * pinned to the bottom edge above the home indicator, with the owner's 20px sheet radius on
+   * its top corners. A centred 12px card from 40rem. The native backdrop dims the page. */
+  .trader-confirm-sheet {
+    position: fixed;
+    inset-block-end: 0;
+    inset-block-start: auto;
+    inset-inline: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-block-end: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--surface);
+    color: var(--ink-950);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .trader-confirm-sheet::backdrop {
+    background: color-mix(in srgb, var(--ink-950) 45%, transparent);
+  }
+
+  @media (min-width: 40rem) {
+    .trader-confirm-sheet {
+      inset-block: 0;
+      width: min(32rem, calc(100% - 2rem));
+      margin: auto;
+      padding: 0;
+      border-block-end: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
   }
 
   .trader-update-notice {
@@ -222,5 +281,196 @@ body {
 
   .trader-bottom-navigation-list:not(.trader-bottom-navigation-list--compact) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+/* Motion. Doc 21 §3.7 allows "short state transition" and "drawer opening", and forbids
+ * decoration, celebration of money movement, and anything that delays a confirmation. So:
+ * press feedback, a sheet that rises, panels that unfold, and nothing else. Every duration
+ * here becomes 0.01ms under `prefers-reduced-motion` (tokens.css).
+ *
+ * Transform and the backdrop only, never the opacity of content: the accessibility sweep
+ * measures contrast, and text caught mid-fade would be measured paler than it is. */
+@layer components {
+  /* Press feedback. A phone has no hover, so without this a tap shows nothing until the
+   * next screen arrives, and a slow network reads as a missed tap. */
+  .trader-shell-main :where(button, summary, a[class*="min-h-"], a[class*="rounded"]),
+  .trader-standalone-page :where(button, a[class*="min-h-"]),
+  .trader-bottom-navigation-link,
+  .trader-navigation-more-link,
+  .trader-confirm-sheet button {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out);
+  }
+
+  .trader-shell-main :where(button, summary, a[class*="min-h-"], a[class*="rounded"]):active:not(:disabled),
+  .trader-standalone-page :where(button, a[class*="min-h-"]):active:not(:disabled),
+  .trader-bottom-navigation-link:active,
+  .trader-navigation-more-link:active,
+  .trader-confirm-sheet button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* A screen settles into place on arrival, the way a native screen slides in. 8px and
+   * 220ms: enough to say "new screen", short enough never to be waited for. */
+  .trader-page {
+    animation: trader-settle var(--motion-base) var(--ease-out);
+  }
+
+  /* The confirmation sheet rises from the bottom edge and its backdrop dims in; closing
+   * reverses. `@starting-style` and `allow-discrete` animate a native dialog's entry and
+   * exit; a browser without them simply shows and hides it, as before. */
+  .trader-confirm-sheet {
+    transform: translateY(0);
+    transition:
+      transform var(--motion-base) var(--ease-out),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
+  }
+
+  .trader-confirm-sheet:not([open]) {
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .trader-confirm-sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .trader-confirm-sheet::backdrop {
+    transition:
+      background-color var(--motion-base) var(--ease-out),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
+  }
+
+  .trader-confirm-sheet:not([open])::backdrop {
+    background-color: transparent;
+  }
+
+  @starting-style {
+    .trader-confirm-sheet[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    /* A centred card does not rise a whole screen; it settles 1rem. */
+    .trader-confirm-sheet:not([open]) {
+      transform: translateY(1rem);
+    }
+
+    @starting-style {
+      .trader-confirm-sheet[open] {
+        transform: translateY(1rem);
+      }
+    }
+  }
+
+  /* The "more" panel and a folded "+ add" form unfold from where they were opened. */
+  .trader-navigation-more[open] .trader-navigation-more-panel {
+    animation: trader-rise var(--motion-base) var(--ease-out);
+  }
+
+  .trader-create-disclosure[open] > .trader-create-disclosure-body {
+    animation: trader-settle var(--motion-base) var(--ease-out);
+  }
+
+  /* The busy indicator on a command button: a progress cue, which §3.7 allows. */
+  .trader-spinner {
+    display: inline-block;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 9999px;
+    animation: trader-spin 700ms linear infinite;
+  }
+}
+
+@keyframes trader-settle {
+  from {
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes trader-rise {
+  from {
+    transform: translateY(1rem) scale(0.98);
+  }
+}
+
+@keyframes trader-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The keyboard. On a phone, a fixed bottom bar rides up on top of the keyboard (Android,
+ * Capacitor and the mini-app webviews resize the page when it opens), eating a fifth of the
+ * little space left and covering the field's own button. While a text field has focus on a
+ * touch screen, the bar and the update notice step aside; they return when the field blurs.
+ * A select and a checkbox open no keyboard, so they don't hide anything. */
+@media (pointer: coarse) {
+  body:has(
+      input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"]):focus,
+      textarea:focus
+    )
+    :is(.trader-bottom-navigation, .trader-update-notice) {
+    display: none;
+  }
+}
+
+/* A phone on its side has about 360px of height, and the bar's stacked icon-over-label
+ * buttons took a fifth of it. There the icon sits beside its label instead, still 44px tall.
+ * Unlayered on purpose: it has to win over the shell's `flex-col min-h-15` utilities. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .trader-bottom-navigation-link {
+    flex-direction: row;
+    min-height: 2.75rem;
+    gap: 0.375rem;
+  }
+}
+
+/* Sign-in and registration. On a phone the form is the page: no floating card with a
+ * shadow and a margin of background around it, the way the platforms' own sign-in screens
+ * look, so the fields get the full width. From 40rem it becomes a card again. */
+@layer components {
+  .trader-auth-page {
+    padding-block-start: calc(2rem + env(safe-area-inset-top, 0px));
+  }
+
+  .trader-auth-form {
+    padding-block: 0.5rem;
+    /* The shared form's fields and button are `rounded-lg`, 20px here. Inside the trader's
+     * form that name reads the control radius, so they match every other trader field. */
+    --radius-lg: var(--radius-control);
+  }
+
+  @media (min-width: 40rem) {
+    .trader-auth-form {
+      padding: 2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-raised);
+    }
+  }
+}
+
+/* With the keyboard open the page is resized to what is left above it, about 400px on a
+ * phone. The mark steps aside there, so the fields and the sign-in button fit. Unlayered,
+ * to win over the mark's own utilities. */
+@media (max-height: 32rem) {
+  .trader-auth-brand {
+    display: none;
+  }
+
+  .trader-auth-page {
+    padding-block-start: calc(1rem + env(safe-area-inset-top, 0px));
   }
 }
