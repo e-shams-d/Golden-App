@@ -31,16 +31,26 @@ catalog:
   # Raised again on 2026-11-28, to 16.4.6; the note above `overrides` says why.
   "eslint-config-next": "16.4.6"
   "next": "16.4.6"
-  "postcss": "8.5.18"
+  # Raised on 2026-12-12 to 8.5.23 for GHSA-fxqj-rqcc-2cmp; see the note above `overrides`.
+  "postcss": "8.5.23"
   "react": "19.2.7"
   "react-dom": "19.2.7"
   "react-hook-form": "7.82.0"
   "tailwindcss": "4.3.3"
   "turbo": "2.10.0"
   "typescript": "6.0.3"
-  "typescript-eslint": "8.64.0"
-  "vitest": "4.1.10"
-  "zod": "4.4.3"
+  # Raised on 2026-12-12 to 8.73.0, the first release whose `typescript-estree` depends on
+  # minimatch ^11 rather than ^10. Every minimatch 10.x is affected by GHSA-g3hv-75wg-m249 and
+  # GHSA-c859-jr93-m5j4, and the fix exists only on the 11 line, so the override below cannot
+  # lift 10.x across a major on its own without breaking the range typescript-eslint declares.
+  "typescript-eslint": "8.73.0"
+  # Raised on 2026-12-12 to 4.1.12 for GHSA-82fw-gwwq-j7x9 (fixed 4.1.11) and GHSA-qxg6-89mg-rqv8
+  # (fixed 4.1.12 in `@vitest/mocker`). Test tooling only; it ships in no image.
+  "vitest": "4.1.12"
+  # Raised on 2026-12-12 for GHSA-mrhx-c7xc-m3w5 (memory exhaustion validating oversized
+  # constrained collections), first fixed in 4.6.6. Both apps parse form input with it in the
+  # browser, so unlike the build-tool entries in `overrides` this one ships.
+  "zod": "4.6.6"
 
 allowBuilds:
   # Both packages are transitive native dependencies of the pinned Next.js /
@@ -181,12 +191,51 @@ allowBuilds:
 # Nothing flagged these for six weeks because `m1-verify.yml` runs only on pull requests and on
 # pushes to main, and main had no push between 2026-10-14 and this change. The first pull request
 # after the gap (#207) met them in gate 6.
+#
+# --- 2026-12-12: four floors, from advisories published after the last run on 2026-11-30 ---
+#
+# Nothing went red because no pull request or push to main has run the gates since; the same gap
+# the 2026-11-28 entry describes. Found by `pnpm audit` during a repository review.
+#
+# **brace-expansion 1.1.20 -> 1.1.21 and 5.0.11 -> 5.0.12**, for GHSA-q2hr-2g5m-vwhr: quadratic
+# time expanding the `{a},b}` rewrite. Both lines are affected and the advisory names each first
+# fixed release. This is the fourth round on this package; the 2026-09-30 note asked whether
+# minimatch 3 can leave the tree, and it still cannot while ESLint 9 needs it (UAT A-6).
+#
+# **minimatch, a new entry, floor 11.0.8**, for GHSA-g3hv-75wg-m249 (globparts amplification,
+# fixed 11.0.1) and GHSA-c859-jr93-m5j4 (`minimatch.escape()` output that matches more or less
+# than its input, fixed 11.0.8). The higher of the two is the floor, as with brace-expansion on
+# 2026-09-30. The range starts at 7.0.0 because the 3.x copy ESLint uses is named by neither.
+# It reaches the tree only through `@typescript-eslint/typescript-estree`, which the catalog
+# raise above moves onto the 11 line. That move lands on 11.0.6 to 11.0.9, which
+# GHSA-3924-r96c-gp9w (proto keys bypassing the shared cache's weighting) then names, so the
+# floor is 11.0.10, the first release no advisory lists.
+#
+# **postcss 8.5.18 -> 8.5.23**, for GHSA-fxqj-rqcc-2cmp, an incomplete fix of GHSA-6g55-p6wh-862q.
+# Raised in both the catalog and the override, so the copy Next.js brings and the one the apps
+# declare cannot diverge onto an affected release.
+#
+# **zod, a new entry, floor 4.6.6**, for GHSA-mrhx-c7xc-m3w5. The catalog raise covers the apps;
+# this covers the copy `eslint-plugin-react-hooks` brings, which accepts `^4.0.0`.
+#
+# **vite, a new entry, floor 8.1.6**, for five advisories against `<= 8.1.5` (two Vite dev-server
+# file and origin issues, three in its bundled `launch-editor` on Windows). It reaches the tree
+# only through vitest, as a dev server nothing here exposes.
+#
+# **cross-spawn, a new entry, floor 7.1.1**, for GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh
+# and GHSA-w3gc-668g-rf8f, all command or argument injection on Windows. ADR-002 puts one Linux
+# server behind nginx and cross-spawn reaches the tree only through ESLint, so none describes
+# this deployment; a fixed release exists, so it is pinned rather than excepted.
 overrides:
-  "postcss@<8.5.18": "8.5.18"
+  "postcss@<8.5.23": "8.5.23"
   "nanoid@<3.3.18": "3.3.18"
   "sharp@<0.35.5": "0.35.5"
-  "brace-expansion@^5.0.0": "5.0.11"
-  "brace-expansion@^1.0.0": "1.1.20"
+  "brace-expansion@^5.0.0": "5.0.12"
+  "brace-expansion@^1.0.0": "1.1.21"
   "js-yaml@<4.3.2": "4.3.2"
   "browserslist@<4.28.7": "4.28.7"
   "source-map-js@<1.2.2": "1.2.2"
+  "minimatch@>=7.0.0 <11.0.10": "11.0.10"
+  "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
+  "zod@<4.6.6": "4.6.6"
+  "vite@>=8.0.0 <8.1.6": "8.1.6"
