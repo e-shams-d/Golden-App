@@ -1424,8 +1424,8 @@ export const faMessages = {
   "admin.workspace.externalFailed": "ثبت مدرک انجام نشد.",
   "admin.workspace.cancel": "انصراف",
   // Admin console UI, phase 2 of the UX work: shared controls (copy, dialogs, search,
-  // shortcuts, breadcrumbs). Kept apart from `common.*` because the trader's copy button
-  // (PR 219) brings its own `common.copy*` keys and the two land independently.
+  // shortcuts, breadcrumbs). The copy words themselves are the shared `common.copy` and
+  // `common.copied`; only the failure differs, because on a desktop the text can be selected.
   "adminUi.copyFailed": "کپی نشد؛ متن را انتخاب و دستی کپی کنید",
   "adminUi.copySelected": "کپی شماره‌های انتخاب‌شده",
   "adminUi.requestNumber": "شماره درخواست",
@@ -1470,6 +1470,26 @@ export const faMessages = {
   "adminUi.iban": "شبا",
   "adminUi.amount": "مبلغ (ریال)",
   "adminUi.description": "شرح",
+  // The summary before a money command (the owner's choice of 2026-12-12: every financial
+  // action in the console confirms with a summary). Labels without «(اختیاری)»: in a summary the
+  // field has either been filled or says so.
+  "adminUi.compareWithBank":
+    "این همان چیزی است که ثبت می‌شود. پیش از ثبت، آن را با سند بانک مقایسه کنید.",
+  "adminUi.checkBeforeRecording":
+    "این همان چیزی است که ثبت می‌شود. پیش از ثبت، یک بار دیگر آن را بخوانید.",
+  "adminUi.amountDigitsOnly": "مبلغ را فقط با رقم و به ریال بنویسید، بدون جداکننده یا ممیز.",
+  "adminUi.notGiven": "وارد نشده",
+  "adminUi.tracking": "شماره پیگیری",
+  "adminUi.note": "یادداشت",
+  "adminUi.reviewNote": "یادداشت بررسی",
+  "adminUi.closureNote": "یادداشت بستن",
+  "adminUi.dispatchWeight": "وزن تحویل‌شده",
+  "adminUi.recipient": "تحویل‌گیرنده",
+  "adminUi.overrideReason": "دلیل نادیده‌گرفتن شرط پرداخت",
+  "adminUi.overrideWarning":
+    "این تحویل شرط پرداخت کامل را نادیده می‌گیرد؛ دلیل شما همراه با زمان آن ثبت می‌ماند.",
+  "adminUi.messageToTrader": "پیام به طلافروش",
+  "adminUi.publishBody": "طلافروش همین نتیجه را می‌بیند. نسخهٔ منتشرشده دیگر تغییر نمی‌کند.",
 } as const;
 
 /**

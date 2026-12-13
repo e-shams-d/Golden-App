@@ -189,4 +189,12 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+
+  /* A rule of its own. `*` does not match `::backdrop`, so a modal's dimming still faded in; and
+   * a browser that does not know the pseudo-element drops a whole selector list that names it,
+   * which would have taken the rule above with it. */
+  *::backdrop {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

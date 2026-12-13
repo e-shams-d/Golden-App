@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { t } from "@gold/localization";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 /**
  * The admin console's modal: a native `<dialog>` opened with `showModal()`.
@@ -16,6 +17,11 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react
  *
  * The dialog is always rendered and opened by its `open` prop, so the confirmation's contents
  * (summary, step-up, checkbox) stay ordinary React children and their tests keep reading them.
+ *
+ * **Focus never falls to the document.** `close()` hands focus back to the button that opened the
+ * dialog, and a successful command often removes that button with the form it belonged to. Focus
+ * then goes to the main landmark (the skip link's target), not to `<body>`, where a keyboard or
+ * screen-reader user would have to start the page again.
  */
 export function AdminDialog({
   open,
@@ -39,7 +45,9 @@ export function AdminDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
-  useEffect(() => {
+  // A layout effect, so the dialog opens and closes in the same frame as its contents change: the
+  // contents render only while `open`, and a passive effect would paint one empty dialog first.
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (element === null) return;
     if (open && !element.open) {
@@ -50,7 +58,10 @@ export function AdminDialog({
       // accident, and the first field on one that asks for input.
       element.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     }
-    if (!open && element.open) element.close();
+    if (!open && element.open) {
+      element.close();
+      keepFocusOnThePage();
+    }
   }, [open]);
 
   // A dialog that is unmounted while open (its parent stops rendering it) is closed first, while
@@ -60,7 +71,10 @@ export function AdminDialog({
   useLayoutEffect(() => {
     const element = dialog.current;
     return () => {
-      if (element?.open) element.close();
+      if (element?.open) {
+        element.close();
+        keepFocusOnThePage();
+      }
     };
   }, []);
 
@@ -89,6 +103,21 @@ export function AdminDialog({
       ) : null}
     </dialog>
   );
+}
+
+/**
+ * After a dialog closes, focus that fell to the document goes to the main landmark instead.
+ *
+ * Checked on the next frame, after React has committed: the opener can be removed in the same
+ * commit that closes the dialog (the form a command just completed), and `close()` cannot hand
+ * focus to an element that is no longer there.
+ */
+function keepFocusOnThePage() {
+  requestAnimationFrame(() => {
+    const active = document.activeElement;
+    if (active !== null && active !== document.body) return;
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  });
 }
 
 /** The dialog's two buttons, in the order every confirmation here uses: act, then cancel. */
@@ -163,11 +192,84 @@ export function SummaryRow({
   label,
   children,
   emphasis = false,
-}: Readonly<{ label: string; children: ReactNode; emphasis?: boolean }>) {
+  wide = false,
+}: Readonly<{
+  label: string;
+  children: ReactNode;
+  emphasis?: boolean;
+  /**
+   * Across both columns: a Sheba, a long identifier or a sentence. Half a 40rem dialog wrapped a
+   * grouped Sheba before its last group, which is the one thing a summary must not do to it.
+   */
+  wide?: boolean;
+}>) {
   return (
-    <div className="min-w-0">
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className={`mt-0.5 break-words font-bold ${emphasis ? "text-lg" : ""}`}>{children}</dd>
     </div>
+  );
+}
+
+/**
+ * A financial command's last step: what will be recorded, then act or cancel.
+ *
+ * Built for the summary-first rule the owner chose on 2026-12-12 for every money command in this
+ * console, after the batch approval, the bank file and the password reset had one.
+ *
+ * - **The summary is the command.** Callers build `children` from the value the command will
+ *   send, captured when the form was submitted, never from the form's live fields. What a person
+ *   checks is what the server receives, and typing in the page behind cannot change it (the page
+ *   is inert while this is open anyway).
+ * - **Focus starts on cancel**, so the Enter that submitted the form behind cannot also confirm
+ *   (doc 21 §5.1).
+ * - **No optimistic state.** The caller closes this only after the server has answered and the
+ *   page has re-read what it holds.
+ */
+export function ConfirmDialog({
+  open,
+  busy,
+  onCancel,
+  onConfirm,
+  title,
+  description,
+  confirmLabel,
+  testId,
+  tone = "default",
+  children,
+}: Readonly<{
+  open: boolean;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+  title: string;
+  description?: ReactNode;
+  confirmLabel: string;
+  testId: string;
+  tone?: "default" | "danger";
+  children: ReactNode;
+}>) {
+  return (
+    <AdminDialog
+      busy={busy}
+      description={description}
+      onClose={onCancel}
+      open={open}
+      testId={testId}
+      title={title}
+      tone={tone}
+    >
+      <DialogSummary testId={`${testId}-summary`}>{children}</DialogSummary>
+      <DialogActions
+        busy={busy}
+        busyLabel={t("adminUi.working")}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={confirmLabel}
+        confirmTestId={`${testId}-confirm`}
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+        tone={tone}
+      />
+    </AdminDialog>
   );
 }

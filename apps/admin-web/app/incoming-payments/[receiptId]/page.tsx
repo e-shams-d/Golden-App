@@ -1,11 +1,12 @@
 "use client";
 
-import { normalizeDigits, t } from "@gold/localization";
+import { goldOrderStatusLabel, t } from "@gold/localization";
 import { BidiText, Instant, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { ConfirmDialog, SummaryRow } from "../../../components/ui/admin-dialog";
 import { CopyButton } from "../../../components/ui/copy-button";
 import { PageHeader } from "../../../components/ui/page-header";
 import { PageSkeleton } from "../../../components/ui/table-skeleton";
@@ -19,7 +20,7 @@ import {
   type IncomingMatch,
   type IncomingReceipt,
 } from "../../../src/incoming-payments";
-import { Amount } from "../../../components/ui/amount";
+import { Amount, typedRials } from "../../../components/ui/amount";
 
 /**
  * One claim that a trader paid, and the two judgements the centre makes about it.
@@ -57,6 +58,18 @@ type Phase =
     }
   | { readonly kind: "failed" };
 
+/**
+ * A confirmation filled in and not yet sent: the match it settles and the amount, as they will go.
+ *
+ * Held apart from the form so that the summary shows the request itself. Enter in the amount field
+ * submits the form, and that now opens the summary rather than confirming money (doc 21 §5.1).
+ */
+type PendingConfirmation = Readonly<{
+  matchId: string;
+  confirmedAmountIrr: number;
+  confirmationNote: string | null;
+}>;
+
 export default function AdminIncomingPaymentPage() {
   const parameters = useParams<{ receiptId: string }>();
   const receiptId = typeof parameters.receiptId === "string" ? parameters.receiptId : "";
@@ -72,6 +85,7 @@ export default function AdminIncomingPaymentPage() {
   const [confirmAmount, setConfirmAmount] = useState("");
   const [confirmNote, setConfirmNote] = useState("");
   const [confirmMatchId, setConfirmMatchId] = useState("");
+  const [pending, setPending] = useState<PendingConfirmation | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal): Promise<Phase> => {
@@ -114,6 +128,8 @@ export default function AdminIncomingPaymentPage() {
       }
     } finally {
       setBusy(false);
+      // Closed only after the server has answered and the receipt has been re-read.
+      setPending(null);
     }
   };
 
@@ -178,16 +194,18 @@ export default function AdminIncomingPaymentPage() {
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("receipt.orderStatus")}</dt>
-                <dd>
-                  <BidiText>{phase.receipt.order_status}</BidiText>
-                </dd>
+                {/* A gold order's status, so its reviewed label; the receipt's own status above
+                    has none yet and stays a code. */}
+                <dd>{goldOrderStatusLabel(phase.receipt.order_status)}</dd>
               </div>
               {phase.receipt.tracking_number !== null ? (
                 <div>
-                  <dt className="text-sm font-medium">{t("receipt.tracking")}</dt>
+                  {/* Not `receipt.tracking`: that is the trader's form label, «(اختیاری)» and all,
+                      and here the number is either shown or absent. */}
+                  <dt className="text-sm font-medium">{t("adminUi.tracking")}</dt>
                   <dd className="flex flex-wrap items-center gap-2">
                     <BidiText>{phase.receipt.tracking_number}</BidiText>
-                    <CopyButton label={t("receipt.tracking")} value={phase.receipt.tracking_number} />
+                    <CopyButton label={t("adminUi.tracking")} value={phase.receipt.tracking_number} />
                   </dd>
                 </div>
               ) : null}
@@ -351,20 +369,21 @@ export default function AdminIncomingPaymentPage() {
                 className="space-y-3 rounded-card border border-default p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void act(async () => {
-                    await confirmPayment(receiptId, phase.ifMatch, {
-                      incomingPaymentMatchId: confirmMatchId,
-                      // `normalizeDigits` first: a Persian keyboard is the default on an Iranian phone,
-                      // and `Number` on Persian digits is `NaN`, which `JSON.stringify` writes as
-                      // `null`. The server's wire form is ASCII by decision — see
-                      // `test_payment_amount_wire.py` — so folding is this screen's job, as it
-                      // already is in `requests/new/page.tsx`.
-                      confirmedAmountIrr: Number(normalizeDigits(confirmAmount).trim()),
-                      confirmationNote: confirmNote.trim() || null,
-                    });
-                    setConfirmMatchId("");
-                    setConfirmAmount("");
-                    setConfirmNote("");
+                  // Folded first, by `typedRials`: a Persian keyboard is the default on an Iranian
+                  // phone, and `Number` on Persian digits is `NaN`, which `JSON.stringify` writes
+                  // as `null`. The server's wire form is ASCII by decision — see
+                  // `test_payment_amount_wire.py` — so folding is this screen's job, as it
+                  // already is in `requests/new/page.tsx`.
+                  const confirmedAmountIrr = typedRials(confirmAmount);
+                  if (confirmedAmountIrr === null) {
+                    setNotice(t("adminUi.amountDigitsOnly"));
+                    return;
+                  }
+                  setNotice(null);
+                  setPending({
+                    matchId: confirmMatchId,
+                    confirmedAmountIrr,
+                    confirmationNote: confirmNote.trim() || null,
                   });
                 }}
               >
@@ -401,6 +420,64 @@ export default function AdminIncomingPaymentPage() {
                 </button>
               </form>
             ) : null}
+
+            {/*
+              The owner's summary-first rule for money commands (2026-12-12). The amount a person
+              typed sits under the amount the trader claimed, so a short payment or a slipped digit
+              is read before it is recorded, and the statement row says which bank line this money
+              is. Nothing is subtracted here: the comparison is the person's, the arithmetic is the
+              server's.
+            */}
+            <ConfirmDialog
+              busy={busy}
+              confirmLabel={t("receipt.confirm")}
+              description={t("adminUi.checkBeforeRecording")}
+              onCancel={() => setPending(null)}
+              onConfirm={() => {
+                if (pending === null) return;
+                const confirmation = pending;
+                void act(async () => {
+                  await confirmPayment(receiptId, phase.ifMatch, {
+                    incomingPaymentMatchId: confirmation.matchId,
+                    confirmedAmountIrr: confirmation.confirmedAmountIrr,
+                    confirmationNote: confirmation.confirmationNote,
+                  });
+                  setConfirmMatchId("");
+                  setConfirmAmount("");
+                  setConfirmNote("");
+                });
+              }}
+              open={pending !== null}
+              testId="receipt-confirm"
+              title={t("receipt.confirmTitle")}
+            >
+              {pending === null ? null : (
+                <>
+                  <SummaryRow label={t("receipt.claimedAmount")}>
+                    <Amount unit="IRR" value={phase.receipt.amount_irr} />
+                  </SummaryRow>
+                  <SummaryRow emphasis label={t("receipt.confirmAmount")}>
+                    <Amount unit="IRR" value={pending.confirmedAmountIrr} />
+                  </SummaryRow>
+                  <SummaryRow label={t("receipt.matchRow")} wide>
+                    <BidiText className="break-all text-xs">
+                      {phase.matches.find((match) => match.id === pending.matchId)
+                        ?.bank_statement_row_id ?? t("common.unknown")}
+                    </BidiText>
+                  </SummaryRow>
+                  {phase.receipt.tracking_number === null ? null : (
+                    <SummaryRow label={t("adminUi.tracking")}>
+                      <BidiText>{phase.receipt.tracking_number}</BidiText>
+                    </SummaryRow>
+                  )}
+                  <SummaryRow label={t("adminUi.note")} wide>
+                    <span className="whitespace-pre-line font-normal">
+                      {pending.confirmationNote ?? t("adminUi.notGiven")}
+                    </span>
+                  </SummaryRow>
+                </>
+              )}
+            </ConfirmDialog>
           </>
         ) : null}
       </section>

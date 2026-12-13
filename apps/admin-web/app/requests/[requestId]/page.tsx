@@ -12,6 +12,8 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { ConfirmDialog, SummaryRow } from "../../../components/ui/admin-dialog";
+import { Amount } from "../../../components/ui/amount";
 import { CopyButton } from "../../../components/ui/copy-button";
 import { IbanText } from "../../../components/ui/iban-text";
 import { PageHeader } from "../../../components/ui/page-header";
@@ -46,7 +48,14 @@ import {
  * carries the revision id from the read that populated this screen, so a correction that
  * landed while the accountant was reading fails the command instead of quietly approving a
  * revision nobody looked at.
+ *
+ * Until the 2026-12-12 re-review the code did not do what that sentence says: it took the
+ * revision id from the re-read, which is exactly the revision nobody looked at. It now sends the
+ * one the confirmation showed, and says the request changed if the re-read has moved past it.
  */
+
+/** The decision to mark eligible, as its confirmation shows it: the revision and the note. */
+type EligibleCheck = Readonly<{ revision: Revision; reviewNote: string | null }>;
 
 type Phase =
   | { readonly kind: "loading" }
@@ -75,6 +84,7 @@ export default function AdminRequestPage() {
   const [messageToTrader, setMessageToTrader] = useState("");
   const [internalNote, setInternalNote] = useState("");
   const [reviewNote, setReviewNote] = useState("");
+  const [eligibleCheck, setEligibleCheck] = useState<EligibleCheck | null>(null);
 
   const phaseForError = (error: unknown): Phase =>
     (error as { status?: number }).status === 403 ? { kind: "forbidden" } : { kind: "failed" };
@@ -112,7 +122,7 @@ export default function AdminRequestPage() {
   }, [load]);
 
   const decide = useCallback(
-    async (what: "review" | "correction" | "eligible") => {
+    async (what: "review" | "correction" | "eligible", check?: EligibleCheck) => {
       setNotice(undefined);
 
       if (what === "correction" && (!reasonCode.trim() || !messageToTrader.trim())) {
@@ -136,14 +146,21 @@ export default function AdminRequestPage() {
           setMessageToTrader("");
           setInternalNote("");
         } else {
-          const revisionId = fresh.detail.request.current_revision_id;
-          if (!revisionId) {
+          // The revision the confirmation showed, never the re-read's: if a correction landed in
+          // between, that is a revision nobody has looked at, and approving it is the mistake
+          // this guard exists for.
+          if (check === undefined) {
             setNotice(t("admin.request.actionFailed"));
             return;
           }
+          if (fresh.detail.request.current_revision_id !== check.revision.id) {
+            setNotice(t("admin.request.stale"));
+            await refresh();
+            return;
+          }
           await markEligible(requestId, fresh.ifMatch, {
-            expectedRevisionId: revisionId,
-            reviewNote: reviewNote.trim() || null,
+            expectedRevisionId: check.revision.id,
+            reviewNote: check.reviewNote,
           });
           setReviewNote("");
         }
@@ -160,9 +177,11 @@ export default function AdminRequestPage() {
         if (status === 412) await refresh();
       } finally {
         setBusy(false);
+        // Closed only after the server has answered and the request has been re-read.
+        setEligibleCheck(null);
       }
     },
-    [internalNote, messageToTrader, reasonCode, refresh, requestId, reviewNote],
+    [internalNote, messageToTrader, reasonCode, refresh, requestId],
   );
 
   // The header comes first in every state, so the way back to the list is there while the
@@ -392,7 +411,17 @@ export default function AdminRequestPage() {
               className="mt-4 flex max-w-2xl flex-col gap-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                void decide("eligible");
+                // The summary first. Enter in the note submits this form, and a decision that
+                // sends a request towards payment is not one Enter should make (doc 21 §5.1).
+                const current = phase.history.find(
+                  (revision) => revision.id === phase.currentRevisionId,
+                );
+                if (current === undefined) {
+                  setNotice(t("admin.request.actionFailed"));
+                  return;
+                }
+                setNotice(undefined);
+                setEligibleCheck({ revision: current, reviewNote: reviewNote.trim() || null });
               }}
             >
               <label className="flex flex-col gap-2">
@@ -416,6 +445,49 @@ export default function AdminRequestPage() {
             </form>
           </section>
         ) : null}
+
+        {/*
+          The owner's summary-first rule for money commands (2026-12-12). Who is paid, to which
+          Sheba and how much, from the revision this decision approves, with the sentence that
+          this is not the manager's approval said again where the button is pressed.
+        */}
+        <ConfirmDialog
+          busy={busy}
+          confirmLabel={t("admin.request.markEligible")}
+          description={t("admin.request.notManagerApproval")}
+          onCancel={() => setEligibleCheck(null)}
+          onConfirm={() => {
+            if (eligibleCheck !== null) void decide("eligible", eligibleCheck);
+          }}
+          open={eligibleCheck !== null}
+          testId="eligible-confirm"
+          title={t("admin.request.markEligible")}
+        >
+          {eligibleCheck === null ? null : (
+            <>
+              <SummaryRow label={t("adminUi.requestNumber")}>
+                <BidiText>{request.request_number}</BidiText>
+              </SummaryRow>
+              <SummaryRow label={t("trader.request.revision")}>
+                {toPersianDigits(eligibleCheck.revision.revision_number)}
+              </SummaryRow>
+              <SummaryRow label={t("adminUi.beneficiary")}>
+                {eligibleCheck.revision.beneficiary_name_snapshot}
+              </SummaryRow>
+              <SummaryRow label={t("adminUi.iban")} wide>
+                <IbanText value={eligibleCheck.revision.beneficiary_iban_snapshot} />
+              </SummaryRow>
+              <SummaryRow emphasis label={t("adminUi.amount")}>
+                <Amount unit="IRR" value={eligibleCheck.revision.amount_irr} />
+              </SummaryRow>
+              <SummaryRow label={t("adminUi.reviewNote")} wide>
+                <span className="whitespace-pre-line font-normal">
+                  {eligibleCheck.reviewNote ?? t("adminUi.notGiven")}
+                </span>
+              </SummaryRow>
+            </>
+          )}
+        </ConfirmDialog>
       </section>
     </AdminShell>
   );

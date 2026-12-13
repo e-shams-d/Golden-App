@@ -5,6 +5,7 @@ import { BidiText } from "@gold/ui";
 import { useId, useState } from "react";
 
 import type { ReceiptSegment } from "../src/payment-results";
+import { AdminDialog } from "./ui/admin-dialog";
 import { PasswordInput } from "./ui/password-input";
 
 /**
@@ -31,6 +32,12 @@ import { PasswordInput } from "./ui/password-input";
  * **`onSubmit` gets the four values and nothing else.** The parent owns the `If-Match` and the
  * link id, the same way `DecisionDialog` keeps the captured content hash out of the component:
  * what a dialog cannot see, it cannot send a stale version of.
+ *
+ * **A native modal since the 2026-12-12 re-review** (`AdminDialog`), the last of the console's
+ * inline panels to move. It was marked `role="dialog" aria-modal="true"` and was neither: the page
+ * stayed reachable behind it and Escape did nothing. Now the page is inert, Escape cancels unless
+ * the two calls are in flight, focus starts on the first choice and returns to the button that
+ * opened it.
  */
 
 export function CorrectionDialog({
@@ -76,19 +83,15 @@ export function CorrectionDialog({
     confirmed;
 
   return (
-    <div
-      aria-labelledby="correction-dialog-title"
-      aria-modal="true"
-      className="mt-6 rounded-card border-2 border-accent-strong bg-panel p-5"
-      data-testid="correction-dialog"
-      role="dialog"
+    <AdminDialog
+      busy={busy}
+      description={t("correction.body")}
+      onClose={onCancel}
+      open
+      testId="correction-dialog"
+      title={t("correction.title")}
     >
-      <h2 className="text-2xl font-black" id="correction-dialog-title">
-        {t("correction.title")}
-      </h2>
-      <p className="mt-2 leading-8 text-muted">{t("correction.body")}</p>
-
-      <p className="mt-4 text-sm text-muted">
+      <p className="text-sm text-muted">
         {t("correction.currentEvidence")}{" "}
         <BidiText>
           <span className="break-all font-mono text-xs" data-testid="correction-current-segment">
@@ -109,10 +112,13 @@ export function CorrectionDialog({
         <fieldset className="mt-4">
           <legend className="font-bold">{t("correction.chooseEvidence")}</legend>
           <div className="mt-2 space-y-2">
-            {choices.map((segment) => (
+            {choices.map((segment, index) => (
               <label className="flex items-start gap-2" key={segment.id}>
                 <input
                   checked={segmentId === segment.id}
+                  // The first choice is where this dialog's work starts. With none to offer, the
+                  // reason field below takes focus instead.
+                  data-autofocus={index === 0 ? "" : undefined}
                   data-testid="correction-segment-choice"
                   disabled={busy}
                   name="correction-segment"
@@ -146,6 +152,7 @@ export function CorrectionDialog({
         <span className="font-bold">{t("correction.reasonLabel")}</span>
         <textarea
           className="mt-1 w-full rounded-control border border-default p-2"
+          data-autofocus={choices.length === 0 ? "" : undefined}
           data-testid="correction-reason"
           disabled={busy}
           onChange={(event) => setReason(event.target.value)}
@@ -234,6 +241,6 @@ export function CorrectionDialog({
           {t("common.cancel")}
         </button>
       </div>
-    </div>
+    </AdminDialog>
   );
 }

@@ -1,21 +1,23 @@
 "use client";
 
-import { normalizeDigits, t, toPersianDigits } from "@gold/localization";
+import { goldOrderStatusLabel, normalizeDigits, t, toPersianDigits } from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminShell } from "../../../components/admin-shell";
+import { ConfirmDialog, SummaryRow } from "../../../components/ui/admin-dialog";
 import { PageHeader } from "../../../components/ui/page-header";
 import { PageSkeleton } from "../../../components/ui/table-skeleton";
-import { closeOrder, recordDispatch } from "../../../src/dispatch";
+import { closeOrder, recordDispatch, type DispatchInput } from "../../../src/dispatch";
 import {
   createPricingVersion,
   readOrder,
   type GoldOrder,
+  type PricingInput,
   type PricingVersion,
 } from "../../../src/gold-orders";
-import { Amount } from "../../../components/ui/amount";
+import { Amount, Weight, typedRials } from "../../../components/ui/amount";
 
 /**
  * The pricing workspace. §17.2 (`15_Agent_Implementation_Plan.md:1944`).
@@ -51,6 +53,25 @@ type Phase =
   | { readonly kind: "loading" }
   | { readonly kind: "failed" };
 
+/**
+ * A command filled in and not yet confirmed: exactly what will be sent.
+ *
+ * Built when the form is submitted and sent unchanged from the confirmation, so the summary and
+ * the request are one value. Enter in a field submits its form, and that now opens the summary
+ * rather than pricing, dispatching or closing (doc 21 §5.1).
+ */
+type Pending =
+  | Readonly<{ kind: "price"; input: PricingInput }>
+  | Readonly<{ kind: "dispatch"; input: DispatchInput }>
+  | Readonly<{ kind: "close"; closureNote: string | null }>;
+
+/** Each command's name, which is also what its confirmation button says. */
+const PENDING_TITLE = {
+  price: "pricing.submit",
+  dispatch: "dispatch.record",
+  close: "dispatch.close",
+} as const;
+
 export default function AdminGoldOrderPage() {
   const parameters = useParams<{ orderId: string }>();
   const orderId = typeof parameters.orderId === "string" ? parameters.orderId : "";
@@ -67,6 +88,7 @@ export default function AdminGoldOrderPage() {
   const [recipient, setRecipient] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
   const [closureNote, setClosureNote] = useState("");
+  const [pending, setPending] = useState<Pending | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal): Promise<Phase> => {
@@ -122,22 +144,16 @@ export default function AdminGoldOrderPage() {
       }
     } finally {
       setBusy(false);
+      // Closed only after the server has answered and the order has been re-read.
+      setPending(null);
     }
   };
 
-  const price = async (ifMatch: string) => {
+  const price = async (ifMatch: string, input: PricingInput) => {
     setBusy(true);
     setNotice(null);
     try {
-      const created = await createPricingVersion(orderId, ifMatch, {
-        // `Number` here and not on the weight: a unit price in rials is a whole number the
-        // contract types as an integer, where a weight is a decimal the string protects.
-        // A unit price is money somebody types, and it is not called an amount —
-        // which is why the keyword sweep missed it and the gate did not. `Number` of
-        // a Persian numeral is `NaN`, written as `null` by `JSON.stringify`.
-        unitPriceIrr: Number(normalizeDigits(unitPrice).trim()),
-        pricingNote: note.trim() || null,
-      });
+      const created = await createPricingVersion(orderId, ifMatch, input);
       const refreshed = await load();
       setUnitPrice("");
       setNote("");
@@ -162,7 +178,30 @@ export default function AdminGoldOrderPage() {
       }
     } finally {
       setBusy(false);
+      setPending(null);
     }
+  };
+
+  /** Send the confirmed command, unchanged, against the version this page rendered. */
+  const confirmPending = () => {
+    if (pending === null || phase.kind !== "ready") return;
+    const { ifMatch } = phase;
+    const command = pending;
+    if (command.kind === "price") {
+      void price(ifMatch, command.input);
+      return;
+    }
+    void act(async () => {
+      if (command.kind === "dispatch") {
+        await recordDispatch(orderId, ifMatch, command.input);
+        setDispatchWeight("");
+        setRecipient("");
+        setOverrideReason("");
+      } else {
+        await closeOrder(orderId, ifMatch, command.closureNote);
+        setClosureNote("");
+      }
+    });
   };
 
   return (
@@ -196,16 +235,15 @@ export default function AdminGoldOrderPage() {
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("gold.status")}</dt>
-                <dd>
-                  <BidiText>{phase.order.status}</BidiText>
-                </dd>
+                {/* The reviewed label (`goldOrderStatusLabel`, held to the backend's enum by
+                    `tests/backend/test_status_labels_agree.py`), as the request pages use theirs.
+                    Only the vocabularies with no reviewed words stay raw codes. */}
+                <dd>{goldOrderStatusLabel(phase.order.status)}</dd>
               </div>
               <div>
                 <dt className="text-sm font-medium">{t("gold.weight")}</dt>
                 <dd>
-                  <BidiText>
-                    {phase.order.gold_weight} {phase.order.weight_unit}
-                  </BidiText>
+                  <Weight unit={phase.order.weight_unit} value={phase.order.gold_weight} />
                 </dd>
               </div>
               <div>
@@ -279,7 +317,22 @@ export default function AdminGoldOrderPage() {
               className="space-y-3 rounded-card border border-default p-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                void price(phase.ifMatch);
+                // `typedRials` here and not on the weight: a unit price in rials is a whole
+                // number the contract types as an integer, where a weight is a decimal the
+                // string protects. A unit price is money somebody types, and it is not called an
+                // amount — which is why the keyword sweep missed it and the gate did not.
+                // `Number` of a Persian numeral is `NaN`, written as `null` by `JSON.stringify`,
+                // so `typedRials` folds the digits first.
+                const unitPriceIrr = typedRials(unitPrice);
+                if (unitPriceIrr === null) {
+                  setNotice(t("adminUi.amountDigitsOnly"));
+                  return;
+                }
+                setNotice(null);
+                setPending({
+                  kind: "price",
+                  input: { unitPriceIrr, pricingNote: note.trim() || null },
+                });
               }}
             >
               <h2 className="font-semibold" id="new-pricing-heading">
@@ -363,19 +416,20 @@ export default function AdminGoldOrderPage() {
                 className="space-y-3"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void act(async () => {
-                    await recordDispatch(orderId, phase.ifMatch, {
+                  setNotice(null);
+                  setPending({
+                    kind: "dispatch",
+                    input: {
                       dispatchType: dispatchType,
-                      goldWeight: dispatchWeight.trim() || null,
+                      // Folded: a Persian keyboard types «۱۲٫۵», and the trader's form folds its
+                      // weight the same way. Still a string, never a number.
+                      goldWeight: normalizeDigits(dispatchWeight).trim() || null,
                       weightUnit: phase.order.weight_unit,
                       recipientName: recipient.trim() || null,
                       // Absent means "do not override". An empty string would be a reason
                       // nobody wrote, recorded as though somebody had.
                       guardOverrideReason: overrideReason.trim() || null,
-                    });
-                    setDispatchWeight("");
-                    setRecipient("");
-                    setOverrideReason("");
+                    },
                   });
                 }}
               >
@@ -461,17 +515,132 @@ export default function AdminGoldOrderPage() {
               <button
                 className="rounded-control border border-default px-3 py-1"
                 disabled={busy}
-                onClick={() =>
-                  act(async () => {
-                    await closeOrder(orderId, phase.ifMatch, closureNote.trim() || null);
-                    setClosureNote("");
-                  })
-                }
+                onClick={() => {
+                  setNotice(null);
+                  setPending({ kind: "close", closureNote: closureNote.trim() || null });
+                }}
                 type="button"
               >
                 {t("dispatch.close")}
               </button>
             </section>
+
+            {/*
+              The owner's summary-first rule for money commands (2026-12-12). Every summary here
+              leads with the order and the two amounts the payment guard compares, the pair the
+              dispatch section already shows above its form. The unit price is shown as typed
+              and the expected amount as the server last computed it: the new figure is the
+              server's to derive, so nothing here multiplies.
+
+              **An override turns the dialog into a warning.** Filling the override reason is
+              the one field that changes what the server permits, so with a reason present the
+              summary says so in a sentence and the confirm button takes the danger colour.
+            */}
+            <ConfirmDialog
+              busy={busy}
+              confirmLabel={pending === null ? "" : t(PENDING_TITLE[pending.kind])}
+              description={
+                pending === null
+                  ? null
+                  : pending.kind === "price"
+                    ? t("pricing.explains")
+                    : pending.kind === "dispatch" && pending.input.guardOverrideReason
+                      ? t("adminUi.overrideWarning")
+                      : t("adminUi.checkBeforeRecording")
+              }
+              onCancel={() => setPending(null)}
+              onConfirm={confirmPending}
+              open={pending !== null}
+              testId="gold-order-confirm"
+              title={pending === null ? "" : t(PENDING_TITLE[pending.kind])}
+              tone={
+                pending?.kind === "dispatch" && pending.input.guardOverrideReason
+                  ? "danger"
+                  : "default"
+              }
+            >
+              {pending === null ? null : (
+                <>
+                  <SummaryRow label={t("gold.orderNumber")}>
+                    <BidiText>{phase.order.order_number}</BidiText>
+                  </SummaryRow>
+                  <SummaryRow label={t("gold.status")}>
+                    {goldOrderStatusLabel(phase.order.status)}
+                  </SummaryRow>
+                  {pending.kind === "price" ? (
+                    <>
+                      <SummaryRow label={t("gold.weight")}>
+                        <Weight unit={phase.order.weight_unit} value={phase.order.gold_weight} />
+                      </SummaryRow>
+                      <SummaryRow label={t("gold.purity")}>
+                        <BidiText>{phase.order.gold_purity}</BidiText>
+                      </SummaryRow>
+                      <SummaryRow emphasis label={t("pricing.unitPrice")}>
+                        <Amount unit="IRR" value={pending.input.unitPriceIrr} />
+                      </SummaryRow>
+                      <SummaryRow label={t("pricing.expectedAmount")}>
+                        {phase.order.expected_amount_irr === null ? (
+                          <span className="font-normal">{t("gold.notPricedYet")}</span>
+                        ) : (
+                          <Amount unit="IRR" value={phase.order.expected_amount_irr} />
+                        )}
+                      </SummaryRow>
+                      <SummaryRow label={t("adminUi.note")} wide>
+                        <span className="whitespace-pre-line font-normal">
+                          {pending.input.pricingNote ?? t("adminUi.notGiven")}
+                        </span>
+                      </SummaryRow>
+                    </>
+                  ) : (
+                    <>
+                      <SummaryRow label={t("dispatch.confirmedTotal")}>
+                        <Amount unit="IRR" value={phase.order.final_amount_irr ?? 0} />
+                      </SummaryRow>
+                      <SummaryRow label={t("dispatch.expectedAmount")}>
+                        {phase.order.expected_amount_irr === null ? (
+                          <span className="font-normal">{t("gold.notPricedYet")}</span>
+                        ) : (
+                          <Amount unit="IRR" value={phase.order.expected_amount_irr} />
+                        )}
+                      </SummaryRow>
+                    </>
+                  )}
+                  {pending.kind === "dispatch" ? (
+                    <>
+                      <SummaryRow emphasis label={t("dispatch.type")}>
+                        {pending.input.dispatchType}
+                      </SummaryRow>
+                      <SummaryRow emphasis label={t("adminUi.dispatchWeight")}>
+                        {pending.input.goldWeight ? (
+                          <Weight unit={phase.order.weight_unit} value={pending.input.goldWeight} />
+                        ) : (
+                          <span className="font-normal">{t("adminUi.notGiven")}</span>
+                        )}
+                      </SummaryRow>
+                      <SummaryRow label={t("adminUi.recipient")}>
+                        {pending.input.recipientName ?? (
+                          <span className="font-normal">{t("adminUi.notGiven")}</span>
+                        )}
+                      </SummaryRow>
+                      {pending.input.guardOverrideReason ? (
+                        <SummaryRow label={t("adminUi.overrideReason")} wide>
+                          <span className="whitespace-pre-line text-danger">
+                            {pending.input.guardOverrideReason}
+                          </span>
+                        </SummaryRow>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {pending.kind === "close" ? (
+                    <SummaryRow label={t("adminUi.closureNote")} wide>
+                      <span className="whitespace-pre-line font-normal">
+                        {pending.closureNote ?? t("adminUi.notGiven")}
+                      </span>
+                    </SummaryRow>
+                  ) : null}
+                </>
+              )}
+            </ConfirmDialog>
           </>
         ) : null}
       </section>
