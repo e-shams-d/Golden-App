@@ -9,6 +9,7 @@ import { useId, useState, type FormEvent } from "react";
 import { AuthBrand } from "../../components/auth-brand";
 import { CentrePhone } from "../../components/centre-phone";
 import { PasswordInput } from "../../components/password-input";
+import { ProblemSummary } from "../../components/problem-summary";
 import { normalisePhone } from "../../src/registration";
 import { recoverTraderPassword } from "../../src/recovery";
 
@@ -62,6 +63,8 @@ export default function TraderRecoverPasswordPage() {
 
   const [values, setValues] = useState(EMPTY);
   const [problems, setProblems] = useState<Problems>({});
+  // Raised on each refused submit, so the summary takes the focus again.
+  const [refusals, setRefusals] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
 
   function set(field: FieldName, value: string) {
@@ -76,6 +79,7 @@ export default function TraderRecoverPasswordPage() {
     setProblems(found);
     if (Object.keys(found).length > 0) {
       setPhase({ kind: "editing" });
+      setRefusals((count) => count + 1);
       return;
     }
 
@@ -112,7 +116,32 @@ export default function TraderRecoverPasswordPage() {
   }
 
   const submitting = phase.kind === "submitting";
-  const listed = Object.values(problems).filter(Boolean);
+  const fieldIds: Record<FieldName, string> = {
+    phone: phoneId,
+    temporary: temporaryId,
+    next: nextId,
+    again: againId,
+  };
+  const fieldLabels: Record<FieldName, string> = {
+    phone: t("trader.recovery.phone"),
+    temporary: t("trader.recovery.temporary"),
+    next: t("trader.recovery.newPassword"),
+    again: t("trader.recovery.repeatPassword"),
+  };
+  const listed = (["phone", "temporary", "next", "again"] as const).flatMap((field) => {
+    const message = problems[field];
+    return message ? [{ fieldId: fieldIds[field], label: fieldLabels[field], message }] : [];
+  });
+  /** The field's own objection, under it, and the ids that tie hint and objection to it. */
+  const problemId = (field: FieldName) => `${fieldIds[field]}-problem`;
+  const describedBy = (field: FieldName, hint?: string) =>
+    [hint, problems[field] ? problemId(field) : undefined].filter(Boolean).join(" ") || undefined;
+  const fieldProblem = (field: FieldName) =>
+    problems[field] ? (
+      <p className="mt-2 text-sm font-bold text-danger" id={problemId(field)}>
+        {problems[field]}
+      </p>
+    ) : null;
 
   return (
     <main className="trader-standalone-page trader-auth-page mx-auto w-full max-w-3xl" dir="rtl">
@@ -121,19 +150,7 @@ export default function TraderRecoverPasswordPage() {
         <h1 className="text-2xl font-black">{t("trader.recovery.setTitle")}</h1>
         <p className="mt-2 leading-7 text-muted">{t("trader.recovery.setIntro")}</p>
 
-        {listed.length > 0 ? (
-          <div
-            className="mt-6 rounded-card border border-danger bg-danger-subtle p-4 leading-7"
-            role="alert"
-          >
-            <h2 className="font-black">{t("trader.recovery.problemsTitle")}</h2>
-            <ul className="mt-2 list-disc pe-5">
-              {listed.map((message) => (
-                <li key={message}>{message}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <ProblemSummary attempt={refusals} problems={listed} title={t("trader.recovery.problemsTitle")} />
 
         {phase.kind === "failed" ? (
           <p
@@ -152,7 +169,7 @@ export default function TraderRecoverPasswordPage() {
             {t("trader.recovery.phoneHint")}
           </p>
           <input
-            aria-describedby={`${phoneId}-hint`}
+            aria-describedby={describedBy("phone", `${phoneId}-hint`)}
             aria-invalid={problems.phone ? true : undefined}
             autoComplete="tel"
             className="mt-2 w-full rounded-control border border-default bg-panel px-4 py-3 text-base"
@@ -167,6 +184,7 @@ export default function TraderRecoverPasswordPage() {
             type="text"
             value={values.phone}
           />
+          {fieldProblem("phone")}
         </div>
 
         <div className="mt-6">
@@ -179,7 +197,7 @@ export default function TraderRecoverPasswordPage() {
           {/* `current-password`: to a password manager this is the credential being replaced,
               and `new-password` would offer to save the temporary one. */}
           <PasswordInput
-            aria-describedby={`${temporaryId}-hint`}
+            aria-describedby={describedBy("temporary", `${temporaryId}-hint`)}
             aria-invalid={problems.temporary ? true : undefined}
             autoComplete="current-password"
             className="mt-2"
@@ -191,6 +209,7 @@ export default function TraderRecoverPasswordPage() {
             required
             value={values.temporary}
           />
+          {fieldProblem("temporary")}
         </div>
 
         <div className="mt-6">
@@ -198,6 +217,7 @@ export default function TraderRecoverPasswordPage() {
             {t("trader.recovery.newPassword")}
           </label>
           <PasswordInput
+            aria-describedby={describedBy("next")}
             aria-invalid={problems.next ? true : undefined}
             autoComplete="new-password"
             className="mt-2"
@@ -209,6 +229,7 @@ export default function TraderRecoverPasswordPage() {
             required
             value={values.next}
           />
+          {fieldProblem("next")}
         </div>
 
         <div className="mt-6">
@@ -216,6 +237,7 @@ export default function TraderRecoverPasswordPage() {
             {t("trader.recovery.repeatPassword")}
           </label>
           <PasswordInput
+            aria-describedby={describedBy("again")}
             aria-invalid={problems.again ? true : undefined}
             autoComplete="new-password"
             className="mt-2"
@@ -227,6 +249,7 @@ export default function TraderRecoverPasswordPage() {
             required
             value={values.again}
           />
+          {fieldProblem("again")}
         </div>
 
         <button

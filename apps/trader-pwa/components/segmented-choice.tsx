@@ -35,7 +35,8 @@ export function SegmentedChoice<T extends string>({
           return (
             <label
               className={`flex min-h-11 cursor-pointer items-center justify-center rounded-control px-4 text-center font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 ${
-                checked ? "border border-accent bg-panel text-accent" : "text-muted"
+                // Both states carry a border, so choosing an option moves nothing by a pixel.
+                checked ? "border border-accent bg-panel text-accent" : "border border-transparent text-muted"
               }`}
               key={option.value}
             >

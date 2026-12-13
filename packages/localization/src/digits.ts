@@ -44,12 +44,28 @@ export function toGroupedPersianDigits(value: string | number): string {
   return toPersianDigits(joined);
 }
 
+// The separators the server's `normalize_iban` drops (`app/security/identifiers.py`):
+// whitespace, `-().`, ZWNJ/ZWJ/LRM/RLM and the bidi embedding marks.
+const IBAN_SEPARATORS = /[\s\-().\u200C-\u200F\u202A-\u202E]/gu;
+
+/**
+ * An IBAN as a bank's app expects it: `IR` and twenty-four Latin digits, nothing between.
+ *
+ * A beneficiary's `iban` is stored **as the trader typed it** (`iban` keeps what was typed;
+ * `normalized_iban` is what the server compares), so it can arrive with Persian digits,
+ * spaces or a pasted bidi mark. This folds it the way the server folds it, which changes no
+ * character of the account, only how it is written. It does not validate: a value that is not
+ * an IBAN comes back compacted, not corrected.
+ */
+export function compactIban(iban: string): string {
+  return normalizeDigits(iban).replace(IBAN_SEPARATORS, "").toUpperCase();
+}
+
 /**
  * An IBAN in groups of four for reading, as doc 21 §4.6 asks ("use grouping for readability
- * without changing stored value"). Display only: what is copied or sent stays the raw value.
- * Latin digits stay Latin, because an IBAN is an identifier a person matches against a bank.
+ * without changing stored value"). Display only. Latin digits, because an IBAN is an
+ * identifier a person matches against a bank, so a typed `۸۲` is shown as `82`.
  */
 export function groupIbanForDisplay(iban: string): string {
-  const compact = iban.replace(/\s+/gu, "");
-  return compact.replace(/(.{4})(?=.)/gu, "$1 ");
+  return compactIban(iban).replace(/(.{4})(?=.)/gu, "$1 ");
 }

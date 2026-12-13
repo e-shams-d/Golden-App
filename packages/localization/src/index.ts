@@ -1,5 +1,6 @@
 export { errorMessage } from "./messages";
 export {
+  compactIban,
   groupIbanForDisplay,
   normalizeDigits,
   toGroupedPersianDigits,

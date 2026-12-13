@@ -2,11 +2,12 @@
 
 import { t } from "@gold/localization";
 import { ApplicationShell } from "@gold/ui";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { traderNavigation } from "../src/navigation";
-import { loadTraderSession, type TraderSession } from "../src/session";
+import { lastKnownTraderSession, loadTraderSession, type TraderSession } from "../src/session";
 import { NotificationBell } from "./notification-bell";
 
 /**
@@ -23,7 +24,7 @@ import { NotificationBell } from "./notification-bell";
  */
 export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
   const currentPath = usePathname();
-  const [session, setSession] = useState<TraderSession>({ kind: "loading" });
+  const [session, setSession] = useState<TraderSession>(lastKnownTraderSession);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,6 +34,61 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
         if (!controller.signal.aborted) setSession({ kind: "anonymous" });
       });
     return () => controller.abort();
+  }, []);
+
+  // The "more" panel is a `<details>`, which only its own button closes. A panel that stays
+  // open under a tap elsewhere, under Escape, or under Android's back gesture is not how any
+  // phone's menu behaves, so all three close it here, and so does following one of its links.
+  useEffect(() => {
+    const openPanel = () =>
+      document.querySelector<HTMLDetailsElement>("details.trader-navigation-more[open]");
+    let watcher: CloseWatcherLike | null = null;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const panel = openPanel();
+      if (panel && event.target instanceof Node && !panel.contains(event.target)) panel.open = false;
+    };
+    const onClick = (event: MouseEvent) => {
+      const panel = openPanel();
+      if (panel && event.target instanceof Element && event.target.closest(".trader-navigation-more-panel a")) {
+        panel.open = false;
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const panel = openPanel();
+      if (event.key !== "Escape" || panel === null) return;
+      panel.open = false;
+      panel.querySelector("summary")?.focus();
+    };
+    // `toggle` does not bubble, so it is caught on the way down.
+    const onToggle = (event: Event) => {
+      const panel = event.target;
+      if (!(panel instanceof HTMLDetailsElement) || !panel.classList.contains("trader-navigation-more")) {
+        return;
+      }
+      watcher?.destroy();
+      watcher = null;
+      const Watcher = (window as Window & { CloseWatcher?: new () => CloseWatcherLike }).CloseWatcher;
+      if (panel.open && Watcher) {
+        const created = new Watcher();
+        created.onclose = () => {
+          panel.open = false;
+        };
+        watcher = created;
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("toggle", onToggle, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("toggle", onToggle, true);
+      watcher?.destroy();
+    };
   }, []);
 
   return (
@@ -51,6 +107,8 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
       navigation={session.kind === "signed-in" ? traderNavigation : []}
       navigationLabel="ناوبری اصلی طلافروش"
       currentPath={currentPath}
+      // Client-side moves between tabs: the screen changes without reloading the app.
+      linkComponent={Link}
       moreNavigationLabel={t("trader.nav.more")}
       skipToContentLabel={t("common.skipToContent")}
       variant="trader"
@@ -59,3 +117,6 @@ export function TraderShell({ children }: Readonly<{ children: ReactNode }>) {
     </ApplicationShell>
   );
 }
+
+/** The part of the platform's `CloseWatcher` this shell uses (Chrome 120+, Android back). */
+type CloseWatcherLike = { onclose: (() => void) | null; destroy(): void };

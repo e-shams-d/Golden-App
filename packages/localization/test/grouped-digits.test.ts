@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupIbanForDisplay, toGroupedPersianDigits } from "../src";
+import { compactIban, groupIbanForDisplay, toGroupedPersianDigits } from "../src";
 
 describe("grouped Persian digits", () => {
   it("groups thousands in Persian digits without arithmetic", () => {
@@ -36,5 +36,24 @@ describe("IBAN display grouping", () => {
     const shown = groupIbanForDisplay(iban);
     expect(shown).toBe("IR82 0540 1026 8002 0817 9090 02");
     expect(shown.replace(/ /gu, "")).toBe(iban);
+  });
+});
+
+describe("IBAN as typed", () => {
+  // `iban` on a beneficiary keeps what the trader typed. What is copied into a bank's app and
+  // what is shown must be the account, written the one way a bank reads it.
+  it("folds Persian digits, drops spaces and bidi marks, and upper-cases", () => {
+    expect(compactIban("ir۸۲ ۰۵۴۰ ۱۰۲۶ ۸۰۰۲ ۰۸۱۷ ۹۰۹۰ ۰۲")).toBe("IR820540102680020817909002");
+    expect(compactIban("\u200EIR82-0540-1026-8002-0817-9090-02\u200F")).toBe(
+      "IR820540102680020817909002",
+    );
+  });
+
+  it("groups the folded form", () => {
+    expect(groupIbanForDisplay("ir۸۲ ۰۵۴۰۱۰۲۶۸۰۰۲۰۸۱۷۹۰۹۰۰۲")).toBe("IR82 0540 1026 8002 0817 9090 02");
+  });
+
+  it("does not pretend to validate", () => {
+    expect(compactIban("not an iban")).toBe("NOTANIBAN");
   });
 });

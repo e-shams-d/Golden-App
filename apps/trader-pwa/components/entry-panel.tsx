@@ -5,7 +5,7 @@ import { Icon, type IconName } from "@gold/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { loadTraderSession, type TraderSession } from "../src/session";
+import { lastKnownTraderSession, loadTraderSession, type TraderSession } from "../src/session";
 
 /**
  * The way in. Until this existed there was none.
@@ -23,7 +23,7 @@ import { loadTraderSession, type TraderSession } from "../src/session";
  * stop looking signed in now.
  */
 export function EntryPanel() {
-  const [session, setSession] = useState<TraderSession>({ kind: "loading" });
+  const [session, setSession] = useState<TraderSession>(lastKnownTraderSession);
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,10 +1,17 @@
 "use client";
 
-import { normalizeDigits, paymentRequestStatusLabel, t, toGroupedPersianDigits, toPersianDigits } from "@gold/localization";
+import {
+  compactIban,
+  normalizeDigits,
+  paymentRequestStatusLabel,
+  t,
+  toGroupedPersianDigits,
+  toPersianDigits,
+} from "@gold/localization";
 import { BidiText, StateView } from "@gold/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { IbanText } from "../../../components/iban-text";
 import { SegmentedChoice } from "../../../components/segmented-choice";
@@ -70,6 +77,16 @@ export default function TraderRequestPage() {
   const [notice, setNotice] = useState<string | undefined>(undefined);
   // The revision shown in the confirmation sheet; `null` while the sheet is closed.
   const [confirming, setConfirming] = useState<Revision | null>(null);
+  // Said after the server accepted the submit, never before it (§28 rule 30). Focused, because
+  // the button that opened the sheet is gone by then and the focus would otherwise fall to the
+  // top of the page with nothing said. Only once the sheet has closed: while it is open the page
+  // behind it is inert and refuses focus, and closing it hands focus back to its opener. The
+  // sheet's own effect runs first (a child's effects run before its parent's), so this lands last.
+  const [sent, setSent] = useState(false);
+  const sentNotice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (sent && confirming === null) sentNotice.current?.focus();
+  }, [sent, confirming]);
 
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState<AmountUnit>("TOMAN");
@@ -128,6 +145,7 @@ export default function TraderRequestPage() {
   const act = useCallback(
     async (what: "submit" | "correct", shownRevisionId?: string) => {
       setNotice(undefined);
+      setSent(false);
       setBusy(true);
       try {
         // Re-read for the precondition: one request old, not one page old.
@@ -142,10 +160,15 @@ export default function TraderRequestPage() {
             return;
           }
           await submitRequest(requestId, fresh.ifMatch);
+          setSent(true);
         } else {
           const digits = normalizeDigits(value).trim();
           if (!digits) {
             setNotice(t("trader.newRequest.amountRequired"));
+            return;
+          }
+          if (!/^\d+$/u.test(digits)) {
+            setNotice(t("money.digitsOnly"));
             return;
           }
           await createRevision(requestId, fresh.ifMatch, {
@@ -261,6 +284,17 @@ export default function TraderRequestPage() {
           </p>
         ) : null}
 
+        {sent ? (
+          <p
+            className="mt-4 rounded-card border border-success bg-panel p-4 font-bold leading-7 text-success"
+            ref={sentNotice}
+            role="status"
+            tabIndex={-1}
+          >
+            {t("trader.request.sent")}
+          </p>
+        ) : null}
+
         <section className="mt-6">
           <h2 className="text-xl font-black">{t("trader.request.history")}</h2>
           <ul className="mt-3 flex flex-col gap-3">
@@ -311,7 +345,7 @@ export default function TraderRequestPage() {
                         <IbanText value={revision.beneficiary_iban_snapshot} />
                         <CopyButton
                           label={t("trader.request.destinationIban")}
-                          value={revision.beneficiary_iban_snapshot}
+                          value={compactIban(revision.beneficiary_iban_snapshot)}
                         />
                       </dd>
                     </div>

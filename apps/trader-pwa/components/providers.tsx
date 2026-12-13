@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
+import { KeyboardWatcher } from "./keyboard-watcher";
 import { PwaRegistration } from "./pwa-registration";
 
 export function Providers({ children }: Readonly<{ children: ReactNode }>) {
@@ -27,6 +28,7 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
     <QueryClientProvider client={queryClient}>
       {children}
       <PwaRegistration />
+      <KeyboardWatcher />
     </QueryClientProvider>
   );
 }
