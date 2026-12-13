@@ -1,6 +1,7 @@
 # GitHub Actions adapter for the provider-neutral CI contract
-# (infra/ci/README.md). Pending owner approval before it becomes a required
-# check. Open governance decisions, marked TODO below where they bite:
+# (infra/ci/README.md). Its four jobs are required checks for merging to main,
+# enforced by the protect-main ruleset since 2026-08-01. Open governance
+# decisions, marked TODO below where they bite:
 #   - waiver process for an intentional OpenAPI breaking change
 #   - artifact retention policy and evidence storage location
 #   - container registry and digest-promotion workflow
@@ -11,12 +12,20 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Weekly as well, so gate 6 goes red when an advisory is published rather than
+  # at the next push, which twice came weeks later (see pnpm-workspace.yaml).
+  # Saturday 03:17 UTC; workflow_dispatch runs the same gates on demand.
+  schedule:
+    - cron: "17 3 * * 6"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: m1-verify-${{ github.ref }}
+  # The event is part of the key: the weekly run and a push to main share a ref,
+  # and neither should cancel the other.
+  group: m1-verify-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -38,11 +47,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gitleaks (maintained scanner, full history)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -84,8 +93,8 @@ jobs:
       INTEGRATION_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       REDIS_URL: redis://127.0.0.1:6379/0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Enable corepack pnpm
@@ -93,11 +102,11 @@ jobs:
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           pnpm --version
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
       - name: Install pinned uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
         with:
           version: ${{ env.UV_VERSION }}
       - name: Frozen frontend graph + Playwright Chromium (per CI contract)
@@ -142,7 +151,7 @@ jobs:
             echo "uv=$(uv --version)"
             echo "python=$(uv run --project services/backend --frozen python --version)"
           } | tee toolchain-versions.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: native-evidence
@@ -154,7 +163,7 @@ jobs:
     timeout-minutes: 10
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install pinned oasdiff
@@ -193,7 +202,7 @@ jobs:
     timeout-minutes: 60
     needs: [native]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Generate ephemeral CI-only .env (never committed, masked charset)
         run: |
           python3 - <<'EOF'
@@ -247,7 +256,7 @@ jobs:
       # from the run itself.
       - name: Capture stack diagnostics on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docker-stack-diagnostics
           path: .verify-diagnostics/
@@ -356,7 +365,7 @@ jobs:
       - name: Remove ephemeral .env (always)
         if: always()
         run: rm -f .env
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: docker-evidence

@@ -294,7 +294,7 @@ def test_slice_threes_flat_shape_still_works(world: dict[str, Any]) -> None:
 
     Making `amount` required and dropping the flat fields is a breaking request change.
     The oasdiff gate refuses one and its waiver is an unresolved `TODO(governance)` in
-    `.github/workflows/m1-verify.yml:182`, left open through M2 and M3 — and the M2 plan
+    `.github/workflows/m1-verify.yml:191`, left open through M2 and M3 — and the M2 plan
     records the strategy that follows: while no waiver exists, changes stay additive.
 
     So the flat trio is still accepted, and it must go through the same conversion. A

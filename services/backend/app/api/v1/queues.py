@@ -89,7 +89,7 @@ class RequestQueueRowResponse(QueueRowResponse):
     The endpoint is one day old and nothing consumes it, so the break would cost nothing in
     practice. It is avoided anyway, because the alternative was to add an ignore rule to the gate,
     and weakening a governance check to fit a change is the move this project refuses everywhere
-    else. `.github/workflows/m1-verify.yml:181` carries a `TODO(governance)` for exactly this — a
+    else. `.github/workflows/m1-verify.yml:191` carries a `TODO(governance)` for exactly this — a
     waiver needs a contract-version bump and recorded approval, and neither exists.
 
     So the compatibility fields are *added* rather than the new ones withheld: adding a property to

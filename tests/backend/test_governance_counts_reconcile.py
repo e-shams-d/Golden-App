@@ -471,7 +471,7 @@ def test_every_governed_document_matches_its_recorded_digest() -> None:
     `permission_catalog.yaml` without regenerating the manifest — a change that alters no
     behaviour, which is exactly why the governance documents are gated by a digest instead of by
     tests. Nothing failed. Tracing why produced the finding: `infra/scripts/m0_manifest.py` is
-    invoked from **one** place in the repository, `.github/workflows/m1-verify.yml:112`. Neither
+    invoked from **one** place in the repository, `.github/workflows/m1-verify.yml:121`. Neither
     `verify-native.sh` nor `verify-docker.sh` runs it, so the only checker of the checksum chain
     was a hosted runner — and while Actions billing is unavailable, that is no checker at all.
 
