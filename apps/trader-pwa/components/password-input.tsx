@@ -36,6 +36,10 @@ export function PasswordInput({
         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control px-3 text-sm font-bold text-accent hover:bg-accent-subtle disabled:opacity-60"
         disabled={input.disabled}
         onClick={() => setVisible((shown) => !shown)}
+        // A tap leaves the focus (and so the keyboard) in the field, as the platforms' own
+        // password fields do; without this, Android closed the keyboard on every show/hide.
+        // Tab still reaches the button, so a keyboard user loses nothing.
+        onMouseDown={(event) => event.preventDefault()}
         type="button"
       >
         {visible ? t("common.hidePassword") : t("common.showPassword")}

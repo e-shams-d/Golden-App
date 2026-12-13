@@ -146,8 +146,13 @@ export default function TraderGoldOrdersPage() {
             </p>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-2">
-                <span className="font-bold">{t("gold.type")}</span>
+              {/* `htmlFor`, not a wrapping label, where a hint sits between the two: wrapped,
+                  the hint became part of the field's name and was then read again as its
+                  description. */}
+              <div className="flex flex-col gap-2">
+                <label className="font-bold" htmlFor="gold-type">
+                  {t("gold.type")}
+                </label>
                 <span className="text-sm text-muted" id="gold-type-hint">
                   {t("gold.typeHint")}
                 </span>
@@ -155,11 +160,12 @@ export default function TraderGoldOrdersPage() {
                   aria-describedby="gold-type-hint"
                   className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   disabled={busy}
+                  id="gold-type"
                   onChange={(event) => setGoldType(event.target.value)}
                   required
                   value={goldType}
                 />
-              </label>
+              </div>
 
               <label className="flex flex-col gap-2">
                 <span className="font-bold">{t("gold.purity")}</span>
@@ -174,8 +180,10 @@ export default function TraderGoldOrdersPage() {
                 />
               </label>
 
-              <label className="flex flex-col gap-2">
-                <span className="font-bold">{t("gold.weight")}</span>
+              <div className="flex flex-col gap-2">
+                <label className="font-bold" htmlFor="gold-weight">
+                  {t("gold.weight")}
+                </label>
                 <span className="text-sm text-muted" id="gold-weight-hint">
                   {t("gold.weightHint")}
                 </span>
@@ -184,12 +192,13 @@ export default function TraderGoldOrdersPage() {
                   className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
+                  id="gold-weight"
                   inputMode="decimal"
                   onChange={(event) => setWeight(event.target.value)}
                   required
                   value={weight}
                 />
-              </label>
+              </div>
 
               <div className="self-end">
                 <SegmentedChoice

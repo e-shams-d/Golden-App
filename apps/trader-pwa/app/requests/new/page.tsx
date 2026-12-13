@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeDigits, t, toGroupedPersianDigits } from "@gold/localization";
+import { compactIban, normalizeDigits, t, toGroupedPersianDigits } from "@gold/localization";
 import { StateView } from "@gold/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -67,11 +67,20 @@ export default function NewTraderRequestPage() {
     return () => controller.abort();
   }, []);
 
+  // What the trader typed, with Persian digits folded; the readback below and the check in
+  // `save` read the same value.
+  const typedAmount = normalizeDigits(value.trim());
+  const typedIsDigits = /^\d+$/u.test(typedAmount);
+
   const save = async () => {
     setNotice(undefined);
     const digits = normalizeDigits(value).trim();
     if (!digits) {
       setNotice(t("trader.newRequest.amountRequired"));
+      return;
+    }
+    if (!/^\d+$/u.test(digits)) {
+      setNotice(t("money.digitsOnly"));
       return;
     }
 
@@ -165,7 +174,9 @@ export default function NewTraderRequestPage() {
                 <option value="">—</option>
                 {phase.beneficiaries.map((one) => (
                   <option key={one.id} value={one.id}>
-                    {one.full_name} — •••• {one.iban.slice(-4)}
+                    {/* The IBAN as typed may hold Persian digits or a trailing space; its
+                        last four are read from the folded form. */}
+                    {one.full_name} — •••• {compactIban(one.iban).slice(-4)}
                   </option>
                 ))}
               </select>
@@ -182,6 +193,8 @@ export default function NewTraderRequestPage() {
                     float can carry without rounding. The value stays a string all the way
                     to the wire. */}
                 <input
+                  aria-describedby="new-request-amount-readback"
+                  aria-invalid={typedAmount !== "" && !typedIsDigits}
                   className="w-full rounded-control border border-default bg-panel px-4 py-3"
                   dir="ltr"
                   disabled={busy}
@@ -209,15 +222,23 @@ export default function NewTraderRequestPage() {
                 chose. A ten-digit number typed into a phone is where a zero goes missing, and
                 this is the last look before the draft exists. **The same value in the same
                 unit, never a conversion**: no "= X ریال" here (`no-money-arithmetic.test.ts`). */}
-            <p aria-live="polite" className="-mt-2 min-h-6 text-sm text-muted">
-              {/^\d+$/u.test(normalizeDigits(value.trim())) ? (
+            <p
+              aria-live="polite"
+              className={`-mt-2 min-h-6 text-sm ${typedAmount !== "" && !typedIsDigits ? "font-bold text-danger" : "text-muted"}`}
+              id="new-request-amount-readback"
+            >
+              {typedIsDigits ? (
                 <>
                   {t("trader.newRequest.amountReadback")}{" "}
                   <span className="font-bold text-primary">
-                    {toGroupedPersianDigits(normalizeDigits(value.trim()))}{" "}
+                    {toGroupedPersianDigits(typedAmount)}{" "}
                     {unit === "TOMAN" ? t("money.unit.TOMAN") : t("money.unit.IRR")}
                   </span>
                 </>
+              ) : typedAmount !== "" ? (
+                // A comma or a dot typed as a thousands separator: said here, as it is typed,
+                // rather than after the form is sent.
+                t("money.digitsOnly")
               ) : null}
             </p>
 

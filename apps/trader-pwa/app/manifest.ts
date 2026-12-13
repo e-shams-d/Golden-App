@@ -3,8 +3,11 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    // A stable identity for the installed app, so a later change of `start_url` does not
+    // make Android treat it as a second app.
+    id: "/",
     name: t("trader.appName"),
-    short_name: "سامانه طلا",
+    short_name: t("trader.appShortName"),
     description: t("trader.shellDescription"),
     start_url: "/",
     scope: "/",

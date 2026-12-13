@@ -42,6 +42,9 @@ export type LoginFormProps = Readonly<{
   /** Renders the password field in place of the plain input, for an app with its own
    * show/hide control. It receives every attribute the plain input would have had. */
   renderPasswordInput?: (input: PasswordFieldProps) => ReactNode;
+  /** Shown right under the password field, where sign-in screens put "forgot password":
+   * a person whose password was refused looks there, not under the button. */
+  passwordAside?: ReactNode;
 }>;
 
 export type PasswordFieldProps = Readonly<{
@@ -71,6 +74,7 @@ export function LoginForm({
   footer,
   className = CARD,
   renderPasswordInput,
+  passwordAside,
 }: LoginFormProps) {
   const identifierId = useId();
   const passwordId = useId();
@@ -168,6 +172,7 @@ export function LoginForm({
             value={password}
           />
         )}
+        {passwordAside ? <div className="mt-1 flex justify-end">{passwordAside}</div> : null}
       </div>
 
       <button

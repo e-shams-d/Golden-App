@@ -3,6 +3,7 @@ export {
   visibleNavigation,
   type ApplicationShellProps,
   type NavigationItem,
+  type NavigationLinkProps,
 } from "./application-shell";
 export { BidiText, type BidiTextProps } from "./bidi-text";
 export {

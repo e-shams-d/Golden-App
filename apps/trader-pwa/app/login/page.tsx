@@ -9,6 +9,7 @@ import { AuthBrand } from "../../components/auth-brand";
 import { PasswordInput } from "../../components/password-input";
 
 import { login } from "../../src/auth";
+import { forgetTraderSession } from "../../src/session";
 
 /**
  * The trader login screen.
@@ -39,33 +40,36 @@ export default function TraderLoginPage() {
         className="trader-auth-form mx-auto w-full max-w-md"
         failureMessage={t("login.failure")}
         footer={
-          <div className="grid gap-3">
-            {/* Recovery is centre-assisted (no SMS provider): this starts a request that staff
-                answer by calling the registered number back. */}
-            <Link
-              className="inline-flex min-h-11 items-center justify-center underline underline-offset-4"
-              href="/forgot-password"
-            >
-              {t("trader.recovery.forgotLink")}
-            </Link>
-            <Link
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-3 text-center font-bold text-primary"
-              href="/register"
-            >
-              {t("trader.login.registerPrompt")}
-            </Link>
-          </div>
+          <Link
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control border border-default bg-panel px-4 py-3 text-center font-bold text-primary"
+            href="/register"
+          >
+            {t("trader.login.registerPrompt")}
+          </Link>
         }
         identifierHint={t("trader.login.identifierHint")}
         identifierInputMode="tel"
         identifierLabel={t("trader.login.identifier")}
         onSubmit={async (input) => {
           await login(input);
+          // The tab remembered "anonymous" from the screens before this one.
+          forgetTraderSession();
           router.refresh();
           router.replace("/");
         }}
         passwordLabel={t("login.password")}
         renderPasswordInput={(input) => <PasswordInput {...input} />}
+        // Under the password field, where a person whose password was refused looks.
+        // Recovery is centre-assisted (no SMS provider): it starts a request that staff answer
+        // by calling the registered number back.
+        passwordAside={
+          <Link
+            className="inline-flex min-h-11 items-center text-sm font-bold text-accent underline-offset-4 hover:underline"
+            href="/forgot-password"
+          >
+            {t("trader.recovery.forgotLink")}
+          </Link>
+        }
         submitLabel={t("login.submit")}
         submittingLabel={t("login.submitting")}
         title={t("trader.login.title")}

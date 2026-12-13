@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { traderAuthAdapter } from "../src/auth";
+import { forgetTraderSession } from "../src/session";
 
 /**
  * The trader app's way out.
@@ -33,6 +34,7 @@ export function SignOutButton() {
       // revoked, and leaving somebody on an authenticated-looking screen after they
       // pressed sign-out is the worse of the two mistakes.
     } finally {
+      forgetTraderSession();
       router.replace("/");
       router.refresh();
     }
