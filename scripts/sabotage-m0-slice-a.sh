@@ -185,7 +185,7 @@ probe "7. the catalogue still says nobody may prepare a correction"
 #
 #    **This came back NOT CAUGHT the first time it was run, and that was the finding.**
 #    `infra/scripts/m0_manifest.py` had exactly one caller in the repository —
-#    `.github/workflows/m1-verify.yml:112` — and neither verifier script ran it, so the checksum
+#    `.github/workflows/m1-verify.yml:121` — and neither verifier script ran it, so the checksum
 #    chain behind every M0 citation was checked only by a hosted runner. It is now also checked by
 #    `test_every_governed_document_matches_its_recorded_digest`, which imports the script rather
 #    than restating its convention. That test is what catches this control.

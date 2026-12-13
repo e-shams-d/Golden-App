@@ -135,7 +135,7 @@ class DraftRevisionResponse(BaseModel):
 
     The flat pair is redundant and deliberately kept. Removing a required response
     property is a breaking change, the oasdiff gate refuses one, and its waiver process
-    is an unresolved `TODO(governance)` in `.github/workflows/m1-verify.yml:182` — left
+    is an unresolved `TODO(governance)` in `.github/workflows/m1-verify.yml:191` — left
     open through M2 and M3. The M2 plan records the strategy that follows: while no
     waiver exists, changes stay **additive**.
 

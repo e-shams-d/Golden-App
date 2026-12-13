@@ -6,21 +6,24 @@ or skipping a failing step.
 ## Current adapter
 
 GitHub Actions, in `.github/workflows/m1-verify.yml`, implemented 2026-07-28. It
-runs every gate below on pull requests and on pushes to `main`. Tool versions are
+runs every gate below on pull requests and on pushes to `main`, weekly on Saturday at
+03:17 UTC so a newly published advisory fails gate 6 without waiting for a push, and
+on demand through `workflow_dispatch`. Tool versions are
 pinned in the workflow's `env` block and each downloaded binary is verified against
 its publisher's checksums file before use:
 
 | Purpose | Tool | Version |
 |---|---|---|
-| Repository secret scan | gitleaks-action | v2 |
+| Repository secret scan | gitleaks-action | v3 |
 | Dependency and image vulnerabilities | Trivy | 0.72.0 |
 | SBOM per application image | Syft | 1.49.0 |
 | OpenAPI breaking-change detection | oasdiff | 1.26.1 |
 
 These choices are implemented, not yet approved: `TODO(governance)` markers in the
 workflow record what the security owner still has to confirm or replace. The
-artifact registry, protected-branch rules, required status-check names, and evidence
-retention remain open decisions.
+artifact registry and evidence retention remain open decisions. Protected-branch
+rules and the required status-check names were settled on 2026-08-01 by the
+`protect-main` ruleset, which requires all four jobs before a merge to `main`.
 
 ## Service containers in the native job
 
